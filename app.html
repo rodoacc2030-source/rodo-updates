@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612241301,"native":1,"date":"2026-12-24T13:01:27Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612241356,"native":1,"date":"2026-12-24T13:56:45Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -254,15 +254,24 @@ window.RODO_APP={"version":"1.1.0","build":2612241301,"native":1,"date":"2026-12
 
     var KEY = 'rodo_bio_native_user';
     var avail = native;                                   /* optimistic: the real check below corrects it */
-    var lastReason = '';
+    var lastReason = '', lastRaw = '';
     var cachedPlugin = null;
 
+    /* The native plugin is registered as "BiometricAuthNative" (its methods are checkBiometry and
+       internalAuthenticate). "BiometricAuth" is only the JavaScript wrapper, which does not exist in this app. */
     function plugin() {
       if (cachedPlugin) return cachedPlugin;
       try {
+        var P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.BiometricAuthNative;
+        if (!P && window.Capacitor && typeof Capacitor.registerPlugin === 'function') P = Capacitor.registerPlugin('BiometricAuthNative');
+        if (P) cachedPlugin = P;
+        return P || null;
+      } catch (e) { return null; }
+    }
+    function legacyPlugin() {
+      try {
         var P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.BiometricAuth;
         if (!P && window.Capacitor && typeof Capacitor.registerPlugin === 'function') P = Capacitor.registerPlugin('BiometricAuth');
-        if (P) cachedPlugin = P;
         return P || null;
       } catch (e) { return null; }
     }
@@ -282,7 +291,7 @@ window.RODO_APP={"version":"1.1.0","build":2612241301,"native":1,"date":"2026-12
       return m ? (ar() ? m[0] : m[1]) : '';
     }
     function tell(code) {
-      var t = explain(code);
+      var t = explain(code) || ((ar() ? 'تعذر التحقق البيومتري: ' : 'Biometric check failed: ') + (lastRaw || code || '?'));
       if (t) setTimeout(function () { try { if (typeof window.toast === 'function') window.toast(t, 'warn', 6000); } catch (e) {} }, 400);
     }
 
@@ -303,17 +312,29 @@ window.RODO_APP={"version":"1.1.0","build":2612241301,"native":1,"date":"2026-12
         return Promise.resolve(window.rodoDesktopBio.prompt(reason)).then(function (ok) { return !!ok; }, function () { return false; });
       }
       var p = plugin();
-      if (!p || typeof p.authenticate !== 'function') { lastReason = 'biometryNotAvailable'; return Promise.resolve(false); }
-      return p.authenticate({
+      if (!p) { lastReason = 'biometryNotAvailable'; return Promise.resolve(false); }
+      var opts = {
         reason: reason,
         cancelTitle: ar() ? 'إلغاء' : 'Cancel',
         allowDeviceCredential: false,
         iosFallbackTitle: '',
         androidTitle: ar() ? 'الدخول إلى رودو' : 'Sign in to Rodo',
         androidSubtitle: reason,
-        androidConfirmationRequired: false
-      }).then(function () { lastReason = ''; return true; }, function (e) {
+        androidConfirmationRequired: false,
+        androidBiometryStrength: 1                      /* weak = fingerprint, face and iris are all accepted */
+      };
+      var run;
+      try { run = Promise.resolve(p.internalAuthenticate(opts)); } catch (e) { run = Promise.reject(e); }
+      return run.catch(function (e) {
+        var m = String((e && (e.message || e.code)) || '');
+        if (/not implemented|unimplemented/i.test(m)) {          /* very old plugin layout */
+          var q = legacyPlugin();
+          if (q && q.authenticate) return q.authenticate(opts);
+        }
+        throw e;
+      }).then(function () { lastReason = ''; lastRaw = ''; return true; }, function (e) {
         lastReason = (e && (e.code || e.message)) || 'authenticationFailed';
+        lastRaw = String((e && (e.message || e.code)) || '');
         return false;
       });
     }
@@ -4459,7 +4480,9 @@ async function G(tk,url,init){init=init||{};init.headers=Object.assign({authoriz
   try{r=await fetch(url,init)}catch(e){throw new Error(TT('تعذر الاتصال بـ Google Drive','Cannot reach Google Drive'))}
   if(r.status===401||r.status===403)throw new Error('NOTLINKED');if(!r.ok)throw new Error('Drive '+r.status);return r}
 /* link (with the saved e-mail as the Google sign-in hint) and wait until it is done */
-async function link(){
+var linkP=null;
+function link(){if(linkP)return linkP;linkP=link0();var done=function(){linkP=null};linkP.then(done,done);return linkP}
+async function link0(){
   if(direct()){var t0=otok(),em0=email();if(t0&&t0.rt&&(!t0.email||t0.email.toLowerCase()===em0.toLowerCase()))return {linked:true,email:t0.email};localStorage.removeItem(OT);return await olink()}
   var em=email();if(!okMail(em))throw new Error(TT('أدخل بريد Google الصحيح واحفظه أولًا','Enter and save a valid Google email first'));
   var s=await call({op:'drive-status'});
@@ -4470,9 +4493,10 @@ async function link(){
   var t0=Date.now();
   while(Date.now()-t0<3e5){await new Promise(function(z){setTimeout(z,2500)});try{var x=await call({op:'drive-status'});if(x.linked)return x}catch(e){}}
   throw new Error(TT('انتهت مهلة الربط، أعد المحاولة','Linking timed out, try again'))}
-async function token(){
-  if(direct()){try{var tk=await oaccess()}catch(e){if(e.message!=='NOTLINKED')throw e;await link();tk=await oaccess()}return {token:tk,folder:await ofolder(tk)}}
-  try{return await call({op:'bk-token'})}catch(e){if(e.message!=='NOTLINKED')throw e;await link();return await call({op:'bk-token'})}}
+/* interactive=true only when the user pressed a button (export / list / import). Background jobs (auto-backup, device sync) must NEVER open a new Google link on their own. */
+async function token(interactive){
+  if(direct()){try{var tk=await oaccess()}catch(e){if(e.message!=='NOTLINKED'||!interactive)throw e;await link();tk=await oaccess()}return {token:tk,folder:await ofolder(tk)}}
+  try{return await call({op:'bk-token'})}catch(e){if(e.message!=='NOTLINKED'||!interactive)throw e;await link();return await call({op:'bk-token'})}}
 function stamp(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return {date:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),time:p(d.getHours())+'-'+p(d.getMinutes())}}
 window.rodoBkSaveEmail=async function(){
   var v=($$('bkd_email')||{}).value.trim();if(v&&!okMail(v))return toast(TT('البريد غير صحيح','Invalid email'),'err');
@@ -4485,7 +4509,7 @@ window.rodoBkStatus=async function(){
 window.rodoBkExport=async function(){
   var em=email();if(!okMail(em))return toast(TT('أضف بريد Google واحفظه أولًا','Add and save your Google email first'),'err');
   if(!navigator.onLine)return toast(TT('يلزم اتصال بالإنترنت للتصدير إلى Drive','An internet connection is required to export to Drive'),'err');
-  try{say(TT('جاري التصدير…','Exporting…'));var k=await token(),co=(typeof coName==='function'?coName():'Rodo'),sp=stamp(),
+  try{say(TT('جاري التصدير…','Exporting…'));var k=await token(true),co=(typeof coName==='function'?coName():'Rodo'),sp=stamp(),
     nm=(co+'__'+sp.date+'__'+sp.time+'.json').replace(/[\\\/:*?"<>|]+/g,'-'),body=JSON.stringify(db),bd='rodo'+Math.random().toString(36).slice(2),
     meta={name:nm,parents:[k.folder],description:co+' — '+sp.date,appProperties:{company:co.slice(0,100),date:sp.date,time:sp.time.replace('-',':')}};
     await G(k.token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'content-type':'multipart/related; boundary='+bd},body:'--'+bd+'\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+bd+'--'});
@@ -4495,7 +4519,7 @@ function fmtSize(n){n=+n||0;return n>1048576?(n/1048576).toFixed(1)+' MB':Math.m
 window.rodoBkList=async function(){
   var em=email();if(!okMail(em))return toast(TT('أضف بريد Google واحفظه أولًا','Add and save your Google email first'),'err');
   if(!navigator.onLine)return toast(TT('يلزم اتصال بالإنترنت','An internet connection is required'),'err');
-  try{say(TT('جاري تحميل القائمة…','Loading list…'));var k=await token(),
+  try{say(TT('جاري تحميل القائمة…','Loading list…'));var k=await token(true),
     r=await(await G(k.token,'https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("'"+k.folder+"' in parents and trashed=false")+'&fields='+encodeURIComponent('files(id,name,size,createdTime,appProperties)')+'&orderBy=createdTime%20desc&pageSize=50')).json(),L=r.files||[];window.__bkTok=k.token;say('');
     showModal('☁️ '+TT('النسخ الموجودة في Google Drive','Backups in Google Drive'),
      L.length?'<div class="alert info">'+TT('اختر النسخة التي تريد استيرادها. سيتم استبدال بيانات هذا الجهاز بها بعد التأكيد.','Pick the backup to import. This device’s data will be replaced after you confirm.')+'</div><div class="table-wrap"><table><thead><tr><th>'+TT('الشركة','Company')+'</th><th>'+TT('التاريخ','Date')+'</th><th>'+TT('الحجم','Size')+'</th><th></th></tr></thead><tbody>'
@@ -4504,7 +4528,7 @@ window.rodoBkList=async function(){
       :'<div class="empty">'+TT('لا توجد نسخ في Drive بعد','No backups in Drive yet')+'</div>','<button class="btn ghost" onclick="closeModal()">'+TT('إغلاق','Close')+'</button>',true)
   }catch(e){var m=e.message==='NOTLINKED'?TT('تعذر الوصول لحساب Drive، أعد المحاولة','Could not access Drive, try again'):e.message;say(m,true);toast(m,'err')}};
 window.rodoBkImport=async function(id){
-  try{var k=await token(),t=await(await G(k.token,'https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media')).text();
+  try{var k=await token(true),t=await(await G(k.token,'https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media')).text();
     JSON.parse(t);closeModal();importBackup({files:[new Blob([t],{type:'application/json'})],value:''})
   }catch(e){toast(TT('تعذر قراءة النسخة: ','Could not read the backup: ')+e.message,'err')}};
 window.rodoBkDel=function(){
@@ -4522,7 +4546,7 @@ window.__rodoBkSetCfg=function(id){localStorage.setItem(OC,JSON.stringify({id:St
 window.__rodoBkClearCfg=function(){localStorage.removeItem(OC);localStorage.removeItem(OT);localStorage.removeItem(OF)};
 window.__rodoBkClearToken=function(){localStorage.removeItem(OT);localStorage.removeItem(OF);try{acc={t:'',e:0}}catch(e){}};
 window.__rodoBkLink=function(){return link()};
-window.__rodoBkToken=function(){return token()};
+window.__rodoBkToken=function(interactive){return token(!!interactive)};
 var _rs=window.renderSettings;
 window.renderSettings=function(){var h=_rs.apply(this,arguments);
   /* 2.5.1 — the backup card now exposes exactly one backup button and one
@@ -29055,7 +29079,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
   async function restore() {
     try {
       say(T('جارٍ البحث في Drive…', 'Searching Drive…'));
-      var k = await window.__rodoBkToken(), sets = {};
+      var k = await window.__rodoBkToken(true), sets = {};
       (await list(k.token)).forEach(function (f) { (sets[f.appProperties.set] = sets[f.appProperties.set] || []).push(f); });
       var rows = Object.keys(sets).map(function (id) {
         var fs = sets[id].sort(function (a, b) { return a.appProperties.n - b.appProperties.n; });
