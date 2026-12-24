@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612241356,"native":1,"date":"2026-12-24T13:56:45Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612242213,"native":1,"date":"2026-12-24T22:13:04Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -268,6 +268,18 @@ window.RODO_APP={"version":"1.1.0","build":2612241356,"native":1,"date":"2026-12
         return P || null;
       } catch (e) { return null; }
     }
+    /* Rodo's own Android plugin (added by scripts/patch-android.mjs). Missing on phones that still run an older APK. */
+    var noRodo = false;
+    function rodoPlugin() {
+      if (noRodo) return null;
+      try {
+        if (!(window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android')) return null;
+        var P = Capacitor.Plugins && Capacitor.Plugins.RodoBiometric;
+        if (!P && typeof Capacitor.registerPlugin === 'function') P = Capacitor.registerPlugin('RodoBiometric');
+        return P || null;
+      } catch (e) { return null; }
+    }
+    function isMissing(e) { return /not implemented|unimplemented|not available on android/i.test(String((e && (e.message || e.code)) || '')); }
     function legacyPlugin() {
       try {
         var P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.BiometricAuth;
@@ -299,6 +311,13 @@ window.RODO_APP={"version":"1.1.0","build":2612241356,"native":1,"date":"2026-12
       if (desktop) {
         return Promise.resolve(window.rodoDesktopBio.available()).then(function (v) { avail = !!v; return avail; }, function () { avail = false; return false; });
       }
+      var rp = rodoPlugin();
+      if (rp) {
+        return Promise.resolve(rp.check()).then(
+          function (r) { avail = !!(r && r.available); lastReason = avail ? '' : ((r && r.code) || ''); return avail; },
+          function (e) { if (isMissing(e)) { noRodo = true; return refresh(); } return avail; }
+        );
+      }
       var p = plugin();
       if (!p || typeof p.checkBiometry !== 'function') { return Promise.resolve(avail); }
       return p.checkBiometry().then(
@@ -310,6 +329,23 @@ window.RODO_APP={"version":"1.1.0","build":2612241356,"native":1,"date":"2026-12
     function ask(reason) {
       if (desktop) {
         return Promise.resolve(window.rodoDesktopBio.prompt(reason)).then(function (ok) { return !!ok; }, function () { return false; });
+      }
+      var rp = rodoPlugin();
+      if (rp) {
+        var run0;
+        try {
+          run0 = Promise.resolve(rp.authenticate({
+            title: ar() ? 'الدخول إلى رودو' : 'Sign in to Rodo',
+            subtitle: reason,
+            cancel: ar() ? 'إلغاء' : 'Cancel'
+          }));
+        } catch (e) { run0 = Promise.reject(e); }
+        return run0.then(function () { lastReason = ''; lastRaw = ''; return true; }, function (e) {
+          if (isMissing(e)) { noRodo = true; return ask(reason); }
+          lastReason = (e && (e.code || e.message)) || 'authenticationFailed';
+          lastRaw = String((e && (e.message || e.code)) || '');
+          return false;
+        });
       }
       var p = plugin();
       if (!p) { lastReason = 'biometryNotAvailable'; return Promise.resolve(false); }
@@ -3045,6 +3081,7 @@ function heading(card){var h=card.querySelector('h1,h2,h3,h4');return h?h.textCo
 function hubify(){var c=document.getElementById('content');
  if(!c||typeof state==='undefined'||state.page!=='settings'||c.querySelector('.rodo-hub'))return;
  if(window.rodoDisplayExtras)try{window.rodoDisplayExtras(c)}catch(e){}
+ if(window.rodoFixDisplay)try{window.rodoFixDisplay(c)}catch(e){}
  var cards=[].slice.call(c.children).filter(function(e){return e.classList.contains('card')});if(!cards.length)return;
  var tiles=[],used={};
  var about=document.createElement('div');about.className='card rodo-about';about.id='rodoAbout';about.innerHTML=aboutHtml();c.appendChild(about);cards.push(about);
@@ -3141,13 +3178,14 @@ function onPanel(e){var el=e.target.closest('[data-act]');if(!el)return;if(e.typ
   if(j>=0&&j<g.length){var x=c.o.indexOf(k),y=c.o.indexOf(g[j]);c.o[x]=g[j];c.o[y]=k}}
  put(c);apply();host.innerHTML=panelHtml()}
 window.rodoDisplayExtras=function(c){
- var disp=c.querySelector(':scope > .kh-display-card');if(!disp||disp.querySelector('.rodo-theme-in'))return;
+ var disp=c.querySelector(':scope > .kh-display-card')||c.querySelector('.kh-display-card');if(!disp)return;var hasTh=!!disp.querySelector('.rodo-theme-in'),hasTb=!!disp.querySelector('.rodo-tbp');if(hasTh&&hasTb)return;
  var th=[].slice.call(c.children).filter(function(e){return e.classList.contains('card')&&e!==disp}).filter(function(card){var h=card.querySelector('h1,h2,h3,h4');return h&&/المظهر|Appearance/i.test(h.textContent)})[0];
  var w=document.createElement('div');w.className='rodo-sub rodo-theme-in';
- if(th){var h=th.querySelector('h3,h4'),n=document.createElement('h4');n.textContent=h?h.textContent:'🎨 '+T('المظهر','Appearance');w.appendChild(n);
+ if(hasTh){}else if(th){var h=th.querySelector('h3,h4'),n=document.createElement('h4');n.textContent=h?h.textContent:'🎨 '+T('المظهر','Appearance');w.appendChild(n);
   [].slice.call(th.children).forEach(function(ch){if(ch!==h)w.appendChild(ch)});th.remove()}
  else{w.innerHTML='<h4>🎨 '+T('المظهر','Appearance')+'</h4><button class="btn green" onclick="setTheme(\'light\')">☀️</button> <button class="btn ghost" onclick="setTheme(\'dark\')">🌙</button>'}
- c.appendChild(disp);disp.appendChild(w);
+ if(disp.parentNode===c)c.appendChild(disp);if(!hasTh)disp.appendChild(w);
+ if(hasTb)return;
  var p=document.createElement('div');p.className='rodo-sub rodo-tbp';p.innerHTML=panelHtml();p.addEventListener('click',onPanel);p.addEventListener('change',onPanel);disp.appendChild(p)};
 /* ---- styles ---- */
 var s=document.createElement('style');s.textContent=
@@ -15081,7 +15119,7 @@ async function checkRemote(manual){
     if(f){
       var e = entry();
       var remote = Date.parse(f.modifiedTime||'') || 0;
-      var local = e.lastSync ? (Date.parse(e.lastSync)||0) : 0;
+      var local = Math.max(e.lastSync ? (Date.parse(e.lastSync)||0) : 0, (db.settings && db.settings.cloudSyncedAt) ? (Date.parse(db.settings.cloudSyncedAt)||0) : 0);
       setEntry({ remoteAt:f.modifiedTime||'', remoteId:f.id });
       if(remote && (!local || remote > local + 60000)) showUpdateBanner(f);
     }
@@ -15106,7 +15144,7 @@ function showUpdateBanner(f){
 window.rodoCloudRestore = function(){
   var p = window.__rodoCloudPending;
   if(!p || !p.id) return;
-  window.__rodoCloudIgnore();
+  try{ window.rodoCloudIgnore(); }catch(e){}
   try{
     if(typeof window.rodoBkImport === 'function') window.rodoBkImport(p.id);
     else toast(T('تعذر فتح النسخة السحابية','Could not open the cloud copy'),'err');
@@ -29296,7 +29334,24 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
 (function(){
   'use strict';
   var EN=function(){try{return localStorage.getItem('rodo_lang')==='en'}catch(e){return false}};
-  var opened={};
+  var opened={fonts:true,topbar:true,alerts:true};
+  /* One alerts block, always inside the display card (never a loose copy, never twice). */
+  window.rodoFixDisplay=function(c){
+    c=c||document.getElementById('content');if(!c)return;
+    var disp=c.querySelector('.kh-display-card');if(!disp)return;
+    if(!disp.querySelector('.rodo-tbp')||!disp.querySelector('.rodo-theme-in')){try{if(window.rodoDisplayExtras)window.rodoDisplayExtras(c)}catch(e){}}
+    var all=[].slice.call(c.querySelectorAll('.kh-alerts-card,.kh-alerts-block'));
+    var keep=disp.querySelector('.kh-alerts-block');
+    all.forEach(function(a){
+      if(a===keep)return;
+      if(!keep){
+        var w=document.createElement('div');w.className='kh-alerts-block';w.innerHTML=a.innerHTML;
+        disp.appendChild(w);keep=w;a.remove();
+      }else a.remove();
+    });
+    var tb=disp.querySelectorAll('.rodo-tbp');for(var i=1;i<tb.length;i++)tb[i].remove();
+    var fp=disp.querySelectorAll('#rodoFontsPanel');for(var j=1;j<fp.length;j++)fp[j].remove();
+  };
   function css(){
     if(document.getElementById('rodoFoldCss'))return;
     var st=document.createElement('style');st.id='rodoFoldCss';
@@ -29360,6 +29415,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
         d.hidden=!hasContent(b);
       });
       var c;
+      try{window.rodoFixDisplay()}catch(e){}
       if((c=sec('display'))){
         one(c.querySelector(':scope > #rodoFontsPanel'),'fonts','الخطوط وحجم النص','Fonts & text size');
         one(c.querySelector(':scope > .rodo-tbp'),'topbar','أزرار الشريط العلوي','Top-bar buttons');
