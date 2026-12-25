@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612242229,"native":1,"date":"2026-12-24T22:29:11Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612252110,"native":1,"date":"2026-12-25T21:10:42Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -32037,6 +32037,125 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       '<div class="muted" style="margin-bottom:8px">' + T('المستند (فاتورة/دفعة/مرتجع) هو المرجع؛ تُصحَّح حركة الخزينة لتطابقه. أي «قيد تسوية» يُسجَّل كقيد يدوي ظاهر في اليومية.', 'The document (invoice/payment/return) is the reference; treasury movements are corrected to match it. Any adjustment is a visible manual journal entry.') + '</div>' +
       head + body + '</div>';
   };
+})();
+
+</script>
+<script id="rodo-mod-health">
+/* rodo-health.js — «فحص سلامة المحاسبة»: فحوص للقراءة فقط (لا يغيّر أي بيانات).
+   يُعرض أعلى صفحة المطابقة والمراجعة. يتحقق من توازن القيود، سلامة الأرقام، التكرار، التواريخ،
+   الأرصدة السالبة والمراجع المفقودة. كل بند يذكر المستند بالتحديد. */
+(function () {
+  'use strict';
+  var T = function (a, b) { try { return KT(a, b); } catch (e) { return a; } };
+  var E = function (v) { try { return esc(v); } catch (e) { return String(v); } };
+  var F = function (v) { try { return fmt(v); } catch (e) { return String(v); } };
+  var N = function (v) { var x = parseFloat(v); return isFinite(x) ? x : 0; };
+  var arr = function (k) { try { return Array.isArray(db[k]) ? db[k] : []; } catch (e) { return []; } };
+  function day(d) { try { return dateOnly(d) || ''; } catch (e) { return String(d || '').slice(0, 10); } }
+  function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)); }
+
+  function run() {
+    var out = [];
+    var add = function (level, title, list, hint) { if (list.length) out.push({ level: level, title: title, list: list, hint: hint || '' }); };
+    var today = (typeof todayStr === 'function') ? todayStr() : new Date().toISOString().slice(0, 10);
+    var soon = new Date(Date.parse(today) + 2 * 864e5).toISOString().slice(0, 10);
+
+    /* 1) القيود */
+    var J = []; try { J = acJ(); } catch (e) { add('bad', T('تعذر بناء دفتر اليومية', 'Could not build the journal'), [String(e.message || e)]); }
+    var M = {}; try { M = acMap(); } catch (e) {}
+    var cashIds = {}; arr('cashAccounts').forEach(function (c) { cashIds['c:' + c.id] = 1; });
+    var unb = [], badAcc = [], oneSide = [], D = 0, C = 0;
+    J.forEach(function (e) {
+      var d = 0, c = 0;
+      (e.lines || []).forEach(function (l) {
+        d += N(l.d); c += N(l.c);
+        if (!isFinite(l.d) || !isFinite(l.c)) unb.push((e.no || e.id) + ' — ' + T('رقم غير صالح', 'invalid number'));
+        if (l.a && !M[l.a] && !cashIds[l.a]) badAcc.push((e.no || e.id) + ' → ' + l.a);
+        if (N(l.d) < 0 || N(l.c) < 0) oneSide.push((e.no || e.id) + ' — ' + T('مبلغ سالب', 'negative amount'));
+      });
+      D += d; C += c;
+      if (Math.abs(d - c) > 0.011) unb.push((e.no || e.id) + ' (' + E(e.memo || '') + ') ' + T('مدين', 'Dr') + ' ' + F(d) + ' ≠ ' + T('دائن', 'Cr') + ' ' + F(c));
+    });
+    add('bad', T('قيود غير متوازنة (المدين ≠ الدائن)', 'Unbalanced entries (Dr ≠ Cr)'), unb, T('القيد المزدوج يشترط تساوي المدين والدائن. عدّل القيد اليدوي أو المستند المصدر.', 'Double entry requires debits = credits. Fix the manual entry or the source document.'));
+    add('bad', T('قيود على حسابات غير موجودة', 'Entries on missing accounts'), badAcc, T('أعد إنشاء الحساب أو انقل القيد إلى حساب موجود.', 'Re-create the account or move the entry to an existing one.'));
+    add('bad', T('مبالغ سالبة في القيود', 'Negative amounts in entries'), oneSide);
+    if (Math.abs(D - C) > 0.05) add('bad', T('ميزان المراجعة غير متوازن', 'Trial balance does not balance'), [T('إجمالي المدين ', 'Total debit ') + F(D) + T(' مقابل الدائن ', ' vs credit ') + F(C)]);
+
+    /* 2) أرقام المستندات: تكرار */
+    [['sales', T('فواتير البيع', 'Sales invoices')], ['purchases', T('فواتير الشراء', 'Purchase invoices')],
+     ['salesReturns', T('مرتجعات البيع', 'Sales returns')], ['purchaseReturns', T('مرتجعات الشراء', 'Purchase returns')]].forEach(function (p) {
+      var seen = {}, dup = [];
+      arr(p[0]).forEach(function (x) { var k = String(x.number || ''); if (!k) return; if (seen[k]) dup.push(k); seen[k] = 1; });
+      add('warn', T('أرقام مكررة في ', 'Duplicate numbers in ') + p[1], dup.filter(function (v, i, a) { return a.indexOf(v) === i; }), T('تكرار الرقم يربك المراجعة والطباعة.', 'Duplicate numbers confuse audits and printing.'));
+    });
+
+    /* 3) التواريخ */
+    var badDate = [], future = [];
+    [['sales', T('بيع', 'Sale')], ['purchases', T('شراء', 'Purchase')], ['salesReturns', T('مرتجع بيع', 'Sales return')],
+     ['purchaseReturns', T('مرتجع شراء', 'Purchase return')], ['expenses', T('مصروف', 'Expense')], ['payments', T('دفعة', 'Payment')]].forEach(function (p) {
+      arr(p[0]).forEach(function (x) {
+        var d = day(x.date), nm = p[1] + ' ' + (x.number || x.invoiceNumber || x.type || x.id);
+        if (!validDate(d)) badDate.push(nm); else if (d > soon) future.push(nm + ' — ' + d);
+      });
+    });
+    add('bad', T('مستندات بتاريخ غير صالح أو فارغ', 'Documents with an invalid or empty date'), badDate, T('لن تظهر في الفترة الصحيحة. صحّح التاريخ.', 'They will not land in the right period. Correct the date.'));
+    add('warn', T('مستندات بتاريخ مستقبلي', 'Future-dated documents'), future, T('تأكد أنها مقصودة؛ قد تخرج من تقارير الفترة الحالية.', 'Make sure this is intended; they fall outside current-period reports.'));
+
+    /* 4) مبالغ */
+    var over = [], noCost = [], retOver = [];
+    arr('sales').forEach(function (s) {
+      var g = 0; try { g = N(saleNet(s)) + N(saleTax(s)); } catch (e) {}
+      if (N(s.paid) > g + 0.01) over.push(T('بيع ', 'Sale ') + s.number + ': ' + T('المدفوع ', 'paid ') + F(N(s.paid)) + ' > ' + F(g));
+      (s.items || []).forEach(function (it) { if (N(it.qty) > 0 && N(it.price) > 0 && !(N(it.cost) > 0)) noCost.push(s.number + ' — ' + (it.name || it.productId)); });
+      var rs = arr('salesReturns').filter(function (r) { return r.saleId === s.id; }).reduce(function (a, r) { return a + N(r.total) + N(r.tax); }, 0);
+      if (rs > g + 0.01) retOver.push(s.number + ': ' + T('المرتجعات ', 'returns ') + F(rs) + ' > ' + F(g));
+    });
+    arr('purchases').forEach(function (p) {
+      var g = 0; try { g = N(purchaseNet(p)) + N(purchaseTax(p)); } catch (e) {}
+      if (N(p.paid) > g + 0.01) over.push(T('شراء ', 'Purchase ') + p.number + ': ' + T('المدفوع ', 'paid ') + F(N(p.paid)) + ' > ' + F(g));
+    });
+    add('warn', T('مدفوع أكبر من قيمة الفاتورة', 'Paid more than the invoice total'), over, T('الزيادة لا تُسجَّل في الدفتر. سجّلها كدفعة مقدمة للطرف.', 'The excess is not posted. Record it as an advance payment to the party.'));
+    add('warn', T('مرتجعات تفوق قيمة الفاتورة', 'Returns exceed the invoice value'), retOver);
+    add('warn', T('أصناف مباعة بدون تكلفة (الربح مبالغ فيه)', 'Items sold with no cost (profit overstated)'), noCost.slice(0, 40), T('أدخل تكلفة الصنف في صفحة المنتجات حتى تُحسب تكلفة البضاعة المباعة.', 'Enter the product cost so COGS is calculated.'));
+
+    /* 5) مخزون ومراجع */
+    var neg = arr('products').filter(function (p) { return N(p.qty) < 0; }).map(function (p) { return (p.name || p.code || p.id) + ': ' + N(p.qty); });
+    add('warn', T('منتجات برصيد مخزون سالب', 'Products with negative stock'), neg, T('يعني بيعًا بلا شراء مسجَّل. راجع المشتريات أو نفّذ جردًا.', 'Means selling without a recorded purchase. Review purchases or run a stock count.'));
+    var cust = {}, sup = {}; arr('customers').forEach(function (c) { cust[c.id] = 1; }); arr('suppliers').forEach(function (c) { sup[c.id] = 1; });
+    var miss = [];
+    arr('sales').forEach(function (s) { if (s.customerId && !cust[s.customerId]) miss.push(T('بيع ', 'Sale ') + s.number); });
+    arr('purchases').forEach(function (p) { if (p.supplierId && !sup[p.supplierId]) miss.push(T('شراء ', 'Purchase ') + p.number); });
+    arr('payments').forEach(function (p) { var ok = p.partyType === 'customer' ? cust[p.partyId] : sup[p.partyId]; if (p.partyId && !ok) miss.push(T('دفعة ', 'Payment ') + (p.invoiceNumber || p.id)); });
+    add('bad', T('مستندات مرتبطة بعميل/مورد محذوف', 'Documents linked to a deleted customer/supplier'), miss, T('الرصيد يبقى في الدفتر دون اسم. أعد إنشاء الطرف.', 'The balance stays in the ledger with no name. Re-create the party.'));
+    var accs = {}; arr('cashAccounts').forEach(function (c) { accs[c.id] = 1; });
+    var noAcc = [];
+    arr('payments').forEach(function (p) { if (p.accountId && !accs[p.accountId]) noAcc.push(T('دفعة ', 'Payment ') + (p.invoiceNumber || p.id)); });
+    arr('expenses').forEach(function (x) { if (x.accountId && !accs[x.accountId]) noAcc.push(T('مصروف ', 'Expense ') + (x.type || x.id)); });
+    add('bad', T('حركات على خزينة/بنك محذوف', 'Movements on a deleted cash/bank account'), noAcc);
+    return out;
+  }
+
+  function html() {
+    var res; try { res = run(); } catch (e) { return ''; }
+    var bad = res.filter(function (r) { return r.level === 'bad'; }).length, warn = res.length - bad;
+    var head = !res.length
+      ? '<div class="alert success"><b>✔ ' + T('فحص سلامة المحاسبة: لا توجد ملاحظات', 'Accounting integrity check: no findings') + '</b> — ' + T('القيود متوازنة، لا تكرار، التواريخ سليمة.', 'entries balance, no duplicates, dates are valid.') + '</div>'
+      : '<div class="alert ' + (bad ? 'danger' : 'warn') + '"><b>🔎 ' + T('فحص سلامة المحاسبة', 'Accounting integrity check') + ':</b> ' + bad + T(' خطأ، ', ' error(s), ') + warn + T(' تنبيه', ' warning(s)') + '</div>';
+    var body = res.map(function (r) {
+      return '<details class="rodo-health-item" ' + (r.level === 'bad' ? 'open' : '') + ' style="border:1px solid var(--border);border-radius:10px;margin:8px 0;padding:8px 12px;background:var(--card)">'
+        + '<summary style="cursor:pointer;font-weight:700">' + (r.level === 'bad' ? '❌ ' : '⚠️ ') + E(r.title) + ' <span class="muted">(' + r.list.length + ')</span></summary>'
+        + (r.hint ? '<div class="muted" style="margin:6px 0">' + E(r.hint) + '</div>' : '')
+        + '<ul style="margin:6px 0;padding-inline-start:20px;line-height:1.8">' + r.list.slice(0, 60).map(function (x) { return '<li>' + E(x) + '</li>'; }).join('')
+        + (r.list.length > 60 ? '<li>… +' + (r.list.length - 60) + '</li>' : '') + '</ul></details>';
+    }).join('');
+    return '<div id="rodoHealth">' + head + body + '</div>';
+  }
+
+  window.rodoHealth = { run: run, html: html };
+  var prev = window.acChk;
+  if (typeof prev === 'function') {
+    window.acChk = function () { var h = ''; try { h = html(); } catch (e) {} return h + prev.apply(this, arguments); };
+  }
 })();
 
 </script>
