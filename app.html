@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612252110,"native":1,"date":"2026-12-25T21:10:42Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612261854,"native":1,"date":"2026-12-26T18:54:37Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -77,7 +77,7 @@ window.RODO_APP={"version":"1.1.0","build":2612252110,"native":1,"date":"2026-12
   } catch (e) {}
 
   var css = document.createElement('style');
-  css.textContent = '#rodoSyncCard,#rodoGateLinkBox{display:none!important}';
+  css.textContent = '#rodoSyncCard,#rodoGateLinkBox,.rodo-conn-adv,#rodoCloudM{display:none!important}';
   document.head.appendChild(css);
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -507,14 +507,11 @@ window.RODO_APP={"version":"1.1.0","build":2612252110,"native":1,"date":"2026-12
 
 <script id="rodo-defaults">
 /* Owner endpoints embedded at build time. The OAuth client ID and the
-   Supabase publishable key are public by design; the company code is the
+   legacy keys are removed; the company code is the
    data secret and must be replaced before distributing to another company. */
 window.RODO_GCLIENT={id:"448916096223-k7dhqpr9kod5m8fvgpul0553tnh8l020.apps.googleusercontent.com"};
 window.RODO_SYNC_DEFAULT={"url":"https://rodo-drive.local","key":"rodo-drive-gateway-key-not-a-secret-000","ref":"rododrive","code":""};
 window.RODO_DRIVE_EMAIL="";
-/* Central licence registry (revocation + activation). Public read only;
-   offline signature verification remains the source of truth. */
-window.RODO_LIC_REG={url:"https://tzaypnpxrbsmyaokjmkz.supabase.co",key:"sb_publishable_PduCZyX6fA3esVjF4T7k1Q_HAIr2ayx",code:"RODO-LICENSE-REGISTRY"};
 </script>
 <script id="rodo-key-migration">
 /* Move legacy khudra_* keys to rodo_* without losing existing data. */
@@ -2901,7 +2898,7 @@ body.kh-sidebar-mode .sidebar .rodo-side-head{gap:8px}
 .rodo-bar[hidden],.rodo-hub[hidden]{display:none!important}
 </style>
 <script id="rodo-v2-sync">
-/* ===== Rodo cloud sync: offline-first, record-level merge, Netlify (Functions + Blobs) transport, Supabase optional ===== */
+/* ===== Rodo cloud sync: offline-first, record-level merge, Netlify (Functions + Blobs) transport, Google Drive optional ===== */
 (function(){'use strict';
 var CK='rodo_sync_cfg',MK='rodo_sync_meta',SKIP={};
 var isEn=function(){return localStorage.getItem('rodo_lang')==='en'},T=function(a,e){return isEn()?e:a};
@@ -3000,10 +2997,10 @@ function schedule(ms){clearTimeout(timer);timer=setTimeout(function(){sync('time
 /* ---- settings dialog ---- */
 function dialog(){var c=cfg()||{p:'nl'},d=document.createElement('div');if(!cfg()){st.s='off';st.msg=''}d.id='rodoCloudMod';
  d.innerHTML='<div class="rc-box" dir="'+(isEn()?'ltr':'rtl')+'"><h3>☁️ '+T('المزامنة السحابية','Cloud sync')+'</h3><p>'+T('البيانات تُحفظ على الجهاز دائما ويعمل البرنامج بدون إنترنت. عند الاتصال تُدمج التغييرات مع باقي الأجهزة تلقائيا.','Data is always stored on this device and the app works offline. When online, changes are merged with your other devices automatically.')+'</p>'
- +'<label>'+T('الخدمة','Provider')+'</label><select id="rcP" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text)"><option value="sb">RODO Cloud (Supabase)</option></select>'
+ +'<label>'+T('الخدمة','Provider')+'</label><select id="rcP" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text)"><option value="sb">RODO Cloud (Google Drive)</option></select>'
  +'<div id="rcFb" style="display:none"></div>'
  +'<div id="rcGd" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rcD"'+(c.drive?' checked':'')+'> '+T('حفظ النسخة المشفّرة في Google Drive الخاص بشركتي','Store the encrypted copy in my company Google Drive')+'</label><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn ghost" id="rcDL" type="button">'+T('ربط Google Drive','Link Google Drive')+'</button><button class="btn ghost" id="rcDU" type="button">'+T('إلغاء الربط','Unlink')+'</button><span id="rcDs" style="font-size:13px"></span></div><small style="opacity:.75">'+T('يفتح متصفح الجهاز لتسجيل الدخول بحساب جوجل الخاص بالمؤسسة. يصل البرنامج فقط للملفات التي ينشئها هو داخل مجلد «Rodo Backup».','Opens the device browser to sign in with your organisation Google account. The app can only access files it creates inside the “Rodo Backup” folder.')+'</small></div>'
- +'<div id="rcSb"><label>Supabase URL</label><input id="rcU" placeholder="https://xxxx.supabase.co" value="'+(c.url||'')+'"><label>Supabase anon key</label><input id="rcK" value="'+(c.p==='sb'?c.key||'':'')+'"></div>'
+ +'<div id="rcSb"><label>Google Drive URL</label><input id="rcU" placeholder="https://xxxx.supabase.co" value="'+(c.url||'')+'"><label>Google Drive anon key</label><input id="rcK" value="'+(c.p==='sb'?c.key||'':'')+'"></div>'
  +'<label>'+T('رمز المزامنة (نفس الرمز على كل الأجهزة)','Sync code (same on every device)')+'</label><input id="rcC" value="'+(c.code||'')+'" placeholder="'+T('اضغط توليد رمز جديد أو الصق رمز جهازك الآخر','Generate a new code or paste the one from your other device')+'">'
  +'<div class="rc-st" id="rcSt"></div><div class="rc-row"><button class="btn green" id="rcSave">'+T('حفظ ومزامنة الآن','Save & sync now')+'</button><button class="btn ghost" id="rcGen">'+T('توليد رمز جديد','Generate code')+'</button><button class="btn ghost" id="rcOff">'+T('فصل المزامنة','Disconnect')+'</button><button class="btn ghost" id="rcX">'+T('إغلاق','Close')+'</button></div></div>';
  document.body.appendChild(d);var $=function(i){return document.getElementById(i)};
@@ -3028,7 +3025,7 @@ function dialog(){var c=cfg()||{p:'nl'},d=document.createElement('div');if(!cfg(
 function mount(){var anchor=document.getElementById('khLang');if(!anchor||document.getElementById('rodoCloud'))return;var b=document.createElement('button');b.id='rodoCloud';b.className='btn ghost sm';b.onclick=dialog;anchor.parentNode.insertBefore(b,anchor);paint()}
 function boot(){origSave=window.save;if(typeof origSave!=='function')return;
  window.save=function(){var r=origSave.apply(this,arguments);if(cfg()){dirty=true;clearTimeout(window.__rodoSt);window.__rodoSt=setTimeout(function(){stamp();schedule(2500)},300)}return r};
- /* Google Drive is the single cloud/backup option in 2.5.1: the old Netlify/Supabase header button is intentionally not mounted. */
+ /* Google Drive is the single cloud/backup option in 2.5.1: the old Netlify/Google Drive header button is intentionally not mounted. */
  window.addEventListener('online',function(){paint();sync('online')});window.addEventListener('offline',paint);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)sync('visible')});setInterval(function(){if(!document.hidden)sync('poll')},45000);
  var o=window.khSetLang;if(typeof o==='function')window.khSetLang=function(){var r=o.apply(this,arguments);setTimeout(paint,60);return r};
@@ -3067,7 +3064,7 @@ function aboutHtml(){var a=auth(),n=0,kb=0,sy=window.rodoSync&&rodoSync.status?r
  try{Object.keys(db).forEach(function(k){if(Array.isArray(db[k]))n+=db[k].length});kb=Math.round(((localStorage.getItem(LS_KEY)||'').length*2)/1024)}catch(e){}
  var sw='serviceWorker' in navigator&&navigator.serviceWorker.controller;
  var row=function(k,v){return '<div class="rodo-kv"><span>'+k+'</span><b>'+v+'</b></div>'};
- var cloud=!sy.on?T('غير مفعّلة','Not enabled'):(sy.p==='sb'?'Supabase':'Netlify')+' — '+(sy.last?new Date(sy.last).toLocaleString(isEn()?'en-US':'ar-EG'):T('بانتظار أول مزامنة','waiting for first sync'));
+ var cloud=!sy.on?T('غير مفعّلة','Not enabled'):(sy.p==='sb'?'Google Drive':'Netlify')+' — '+(sy.last?new Date(sy.last).toLocaleString(isEn()?'en-US':'ar-EG'):T('بانتظار أول مزامنة','waiting for first sync'));
  return '<div class="rodo-about-head"><div class="rodo-about-name">Rodo</div><div>'+T('برنامج حسابات ذكي','Smart accounting software')+'</div></div>'
  +'<div class="rodo-kvs">'
  +row(T('الإصدار','Version'),VER+(window.RODO_APP&&RODO_APP.build?' <small dir="ltr">(build '+RODO_APP.build+')</small>':''))+row(T('تاريخ آخر تحديث','Last updated'),relDate())
@@ -3079,7 +3076,8 @@ function aboutHtml(){var a=auth(),n=0,kb=0,sy=window.rodoSync&&rodoSync.status?r
  +'</div>'}
 function heading(card){var h=card.querySelector('h1,h2,h3,h4');return h?h.textContent:card.textContent.slice(0,40)}
 function hubify(){var c=document.getElementById('content');
- if(!c||typeof state==='undefined'||state.page!=='settings'||c.querySelector('.rodo-hub'))return;
+ if(!c||typeof state==='undefined'||state.page!=='settings')return;
+ if(c.querySelector('.rodo-hub')){if(window.rodoFixDisplay)try{window.rodoFixDisplay(c)}catch(e){}return}
  if(window.rodoDisplayExtras)try{window.rodoDisplayExtras(c)}catch(e){}
  if(window.rodoFixDisplay)try{window.rodoFixDisplay(c)}catch(e){}
  var cards=[].slice.call(c.children).filter(function(e){return e.classList.contains('card')});if(!cards.length)return;
@@ -4434,7 +4432,7 @@ var OC='rodo_bk_oauth_cfg',OT='rodo_bk_tok',OF='rodo_bk_folder',acc={t:'',e:0};
 function ocfg(){try{var c=JSON.parse(localStorage.getItem(OC)||'null')||{};if(window.RODO_GCLIENT&&window.RODO_GCLIENT.id)c=window.RODO_GCLIENT;return c.id?c:null}catch(e){return null}}
 function secOK(){try{return !!(window.rodoSecure&&window.rodoSecure.available&&window.rodoSecure.encrypt&&window.rodoSecure.decrypt)}catch(e){return false}}function otok(){try{var raw=localStorage.getItem(OT);if(!raw)return null;var o=JSON.parse(raw);if(o&&o.__enc&&secOK()){var d=window.rodoSecure.decrypt(o.d);if(!d)return null;var p=JSON.parse(d);return (p&&p.rt)?p:null}return o}catch(e){return null}}function saveTok(o){try{if(secOK()){var c=window.rodoSecure.encrypt(JSON.stringify(o));if(c){localStorage.setItem(OT,JSON.stringify({__enc:1,d:c}));return}}localStorage.setItem(OT,JSON.stringify(o))}catch(e){}}window.__rodoBkEmail=function(){var t=otok();return (t&&t.email)||""}
 function direct(){return !!ocfg()}
-async function gpost(url,o){var r;if(/\/token$/.test(url)){var cs=(window.RODO_GCLIENT&&window.RODO_GCLIENT.secret)||localStorage.getItem('rodo_bk_secret');if(cs)o=Object.assign({client_secret:cs},o)}try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(o)})}catch(e){throw new Error(TT('تعذر الاتصال بـ Google. تحقق من الإنترنت (أو استخدم زر «حفظ ملف ثم رفعه يدويًا»).','Cannot reach Google. Check your internet (or use “Save a file and upload manually”).'))}
+async function gpost(url,o){var r;if(/\/token$/.test(url)&&!(o&&pkceId()&&o.client_id===pkceId())){var cs=(window.RODO_GCLIENT&&window.RODO_GCLIENT.secret)||localStorage.getItem('rodo_bk_secret');if(cs)o=Object.assign({client_secret:cs},o)}try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(o)})}catch(e){throw new Error(TT('تعذر الاتصال بـ Google. تحقق من الإنترنت (أو استخدم زر «حفظ ملف ثم رفعه يدويًا»).','Cannot reach Google. Check your internet (or use “Save a file and upload manually”).'))}
   var j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j:j,status:r.status}}
 function gerr(n){var j=(n&&n.j)||{},c=String(j.error||''),d=String(j.error_description||''),m={
   invalid_client:TT('Client ID أو Client secret غير صحيح، أو نوع العميل ليس «TVs and Limited Input devices».','Wrong Client ID/secret, or the client type is not “TVs and Limited Input devices”.'),
@@ -4447,7 +4445,7 @@ function gerr(n){var j=(n&&n.j)||{},c=String(j.error||''),d=String(j.error_descr
   if(!c)c='http_'+(n&&n.status||'?');
   return (m||(TT('خطأ من Google: ','Google error: ')+c))+(d?' — '+d:'')+' ['+c+']'}
 async function oaccess(){var t=otok(),c=ocfg();if(!t||!t.rt||!c)throw new Error('NOTLINKED');if(acc.t&&acc.e>Date.now()+30000)return acc.t;
-  var r=await gpost('https://oauth2.googleapis.com/token',{client_id:c.id,refresh_token:t.rt,grant_type:'refresh_token'});
+  var r=await gpost('https://oauth2.googleapis.com/token',{client_id:t.cid||c.id,refresh_token:t.rt,grant_type:'refresh_token'});
   if(!r.ok){if(r.j.error==='invalid_grant'){localStorage.removeItem(OT);throw new Error('NOTLINKED')}throw new Error(TT('تعذر تجديد الاتصال بـ Google','Could not refresh the Google connection'))}
   acc={t:r.j.access_token,e:Date.now()+(r.j.expires_in||3000)*1000};return acc.t}
 async function ofolder(tk){var f=localStorage.getItem(OF);if(f)return f; async function findOrMake(name,parent){  var q="name='"+String(name).replace(/'/g,"\\'")+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"+(parent?" and '"+parent+"' in parents":'');  var l=await(await G(tk,'https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id)')).json();  var id=l.files&&l.files[0]&&l.files[0].id;  if(!id){var body={name:name,mimeType:'application/vnd.google-apps.folder'};if(parent)body.parents=[parent];   id=(await(await G(tk,'https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json()).id}  return id} var root=await findOrMake('RODO',null); var co='';try{co=(typeof coName==='function'?coName():'')||''}catch(e){} co=String(co||'company').replace(/[\\\/:*?"<>|]+/g,'-').trim().slice(0,80)||'company'; var comp=await findOrMake(co,root); var bk=await findOrMake('backups',comp); try{localStorage.setItem(OF,bk)}catch(e){} return bk}
@@ -4476,7 +4474,39 @@ try{var AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP&&AP.
 setTimeout(resumePending,2500);setInterval(resumePending,6000);
 var cancelLink=false,closeHelper=function(){try{if(window.rodoNative&&window.rodoNative.driveCodeClose)window.rodoNative.driveCodeClose()}catch(e){}};
 function copyText(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){return false});}catch(e){}try{var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();return Promise.resolve(ok)}catch(e){return Promise.resolve(false)}}
-async function olink(){var c=ocfg(),em=email();if(!okMail(em))throw new Error(TT('أدخل بريد Google الصحيح واحفظه أولًا','Enter and save a valid Google email first'));
+/* ---- Direct "Sign in with Google" (Android app): OAuth code + PKCE, returns to the app through its own link scheme. No code to type. ---- */
+function pkceId(){try{if(!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'))return '';return String((window.RODO_GCLIENT&&window.RODO_GCLIENT.androidId)||'').trim()}catch(e){return ''}}
+function pkceRedirect(id){return 'com.googleusercontent.apps.'+id.replace(/\.apps\.googleusercontent\.com$/,'')+':/oauth2redirect'}
+function b64u(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a)}
+var PKP='rodo_bk_pkce',pkceWait=null;
+async function olinkPkce(){var id=pkceId(),em=email();
+  var v=rnd(48),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),st=rnd(16);
+  try{localStorage.setItem(PKP,JSON.stringify({v:v,s:st,id:id,exp:Date.now()+600000}))}catch(e){}
+  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(id)+'&redirect_uri='+encodeURIComponent(pkceRedirect(id))+'&response_type=code&scope='+encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email')+'&code_challenge='+ch+'&code_challenge_method=S256&state='+st+'&access_type=offline&prompt=consent select_account'.replace(' ','%20')+(okMail(em)?'&login_hint='+encodeURIComponent(em):'');
+  say(TT('أكمل تسجيل الدخول في Google ثم سيعود البرنامج تلقائيًا…','Finish signing in with Google, the app will return automatically…'));
+  var wait=new Promise(function(ok,no){pkceWait={ok:ok,no:no};setTimeout(function(){if(pkceWait){pkceWait=null;no(new Error(TT('انتهت مهلة تسجيل الدخول، أعد المحاولة','Sign-in timed out, try again')))}},600000)});
+  ext(u);return await wait}
+async function pkceFinish(url){var m=String(url||'');var rd=pkceId();if(!rd||m.indexOf(pkceRedirect(rd).split(':')[0]+':')!==0)return false;
+  var q={};(m.split('?')[1]||'').split('#')[0].split('&').forEach(function(p){var k=p.split('=');if(k[0])q[decodeURIComponent(k[0])]=decodeURIComponent((k[1]||'').replace(/\+/g,' '))});
+  try{var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(B&&B.close)B.close()}catch(e){}
+  var P=null;try{P=JSON.parse(localStorage.getItem(PKP)||'null')}catch(e){}
+  var fail=function(msg){try{localStorage.removeItem(PKP)}catch(e){}toast(msg,'err',6000);if(pkceWait){var w=pkceWait;pkceWait=null;w.no(new Error(msg))}return true};
+  if(q.error)return fail(q.error==='access_denied'?TT('تم إلغاء تسجيل الدخول','Sign-in was cancelled'):TT('خطأ من Google: ','Google error: ')+q.error);
+  if(!P||P.s!==q.state||Date.now()>P.exp||!q.code)return fail(TT('تعذر إتمام تسجيل الدخول، أعد المحاولة','Could not complete sign-in, try again'));
+  var r=await gpost('https://oauth2.googleapis.com/token',{client_id:P.id,code:q.code,code_verifier:P.v,redirect_uri:pkceRedirect(P.id),grant_type:'authorization_code'});
+  if(!r.ok||!r.j.refresh_token)return fail(r.ok?TT('لم يُرجع Google مفتاح الاتصال، أعد المحاولة','Google returned no refresh token, try again'):gerr(r));
+  acc={t:r.j.access_token,e:Date.now()+(r.j.expires_in||3000)*1000};
+  var who='';try{who=((await(await G(acc.t,'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json()).user||{}).emailAddress||''}catch(e){}
+  try{localStorage.removeItem(PKP);localStorage.removeItem(OF)}catch(e){}
+  saveTok({rt:r.j.refresh_token,email:who,cid:P.id});
+  try{db.settings=db.settings||{};if(who){db.settings.bkEmail=who;db.settings.driveEmail=who;save()}}catch(e){}
+  toast(TT('✅ تم تسجيل الدخول وربط Google Drive','✅ Signed in and Google Drive linked'),'ok',4000);
+  try{document.dispatchEvent(new Event('rodo-drive-linked'))}catch(e){}
+  if(pkceWait){var w=pkceWait;pkceWait=null;w.ok({linked:true,email:who})}return true}
+try{var APK=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(APK&&APK.addListener){APK.addListener('appUrlOpen',function(e){pkceFinish(e&&e.url)});if(APK.getLaunchUrl)APK.getLaunchUrl().then(function(r){if(r&&r.url)pkceFinish(r.url)},function(){})}}catch(e){}
+async function olink(){if(pkceId())return await olinkPkce();return await olinkDevice()}
+async function olinkDevice(){var c=ocfg(),em=email();if(!okMail(em))throw new Error(TT('أدخل بريد Google الصحيح واحفظه أولًا','Enter and save a valid Google email first'));
   var d=await gpost('https://oauth2.googleapis.com/device/code',{client_id:c.id,scope:'https://www.googleapis.com/auth/drive.file'});
   if(!d.ok||!d.j.user_code)throw new Error(gerr(d));
   cancelLink=false;var url=d.j.verification_url||'https://www.google.com/device';
@@ -4584,6 +4614,7 @@ window.__rodoBkSetCfg=function(id){localStorage.setItem(OC,JSON.stringify({id:St
 window.__rodoBkClearCfg=function(){localStorage.removeItem(OC);localStorage.removeItem(OT);localStorage.removeItem(OF)};
 window.__rodoBkClearToken=function(){localStorage.removeItem(OT);localStorage.removeItem(OF);try{acc={t:'',e:0}}catch(e){}};
 window.__rodoBkLink=function(){return link()};
+window.__rodoBkPkce=function(){try{return !!pkceId()}catch(e){return false}};
 window.__rodoBkToken=function(interactive){return token(!!interactive)};
 var _rs=window.renderSettings;
 window.renderSettings=function(){var h=_rs.apply(this,arguments);
@@ -8209,7 +8240,7 @@ function restructure(html){
       try{ danger.remove(); }catch(e){}
     }
 
-    /* ---- 2.5.1: one cloud option only — Google Drive (Netlify/Supabase UI removed) ---- */
+    /* ---- 2.5.1: one cloud option only — Google Drive (Netlify/Google Drive UI removed) ---- */
   }
 
   return d.innerHTML;
@@ -9164,7 +9195,7 @@ function driveCardHtml(){
       : '<div class="rodo-drive-steps">'
         + '<div><span class="n">1</span>' + L('اضغط «ربط Google Drive» أدناه.','Press “Connect Google Drive” below.') + '</div>'
         + '<div><span class="n">2</span>' + L('سجّل الدخول بحساب Google الخاص بالشركة ووافق على الوصول.','Sign in with the company Google account and allow access.') + '</div>'
-        + '<div><span class="n">3</span>' + L('اكتب الرمز الظاهر على شاشة Google ثم عد إلى البرنامج.','Enter the code shown by Google, then return to the app.') + '</div>'
+        + '<div><span class="n">3</span>' + ((window.__rodoBkPkce && __rodoBkPkce()) ? L('اضغط «السماح» وسيعود البرنامج تلقائيًا، بدون أي رمز.','Tap “Allow” and the app returns automatically, no code needed.') : L('اكتب الرمز الظاهر على شاشة Google ثم عد إلى البرنامج.','Enter the code shown by Google, then return to the app.')) + '</div>'
         + '</div>')
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
     + (ready
@@ -9175,7 +9206,7 @@ function driveCardHtml(){
         + '<button class="btn ghost" onclick="naDriveSetup()">⚙ ' + L('إعداد جديد','Reconfigure') + '</button>'
         + '<button class="btn ghost" onclick="naDriveManual()">📁 ' + L('حفظ ملف ورفعه يدويًا','Save a file and upload manually') + '</button>'
         + '</div></details>'
-      : '<button class="btn green" onclick="naDriveConnect()">🔗 ' + L('ربط Google Drive','Connect Google Drive') + '</button>'
+      : '<button class="btn green" onclick="naDriveConnect()">' + ((window.__rodoBkPkce && __rodoBkPkce()) ? '🔐 ' + L('تسجيل الدخول بحساب Google','Sign in with Google') : '🔗 ' + L('ربط Google Drive','Connect Google Drive')) + '</button>'
         + '<button class="btn ghost" onclick="naDriveSetup()">⚙ ' + L('رمز إعداد البائع','Seller setup code') + '</button>'
         + '<button class="btn ghost" onclick="naDriveManual()">📁 ' + L('حفظ ملف ورفعه يدويًا','Save a file and upload manually') + '</button>')
     + '</div></div>';
@@ -9467,7 +9498,7 @@ else setTimeout(init, 60);
 </script>
 
 <script>/* =====================================================================
-   Rodo 2.7.0 — record-level sync over Supabase (offline-first)
+   Rodo 2.7.0 — record-level sync over Google Drive (offline-first)
    ---------------------------------------------------------------------
    How it works
    ------------
@@ -9475,7 +9506,7 @@ else setTimeout(init, 60);
    - Every record (products, sales, customers, settings, ...) is watched.
      A changed record gets a revision + a Lamport timestamp and is queued
      in a small outbox (metadata only — the payload is read from the DB).
-   - When the network is available the outbox is pushed to Supabase and
+   - When the network is available the outbox is pushed to Google Drive and
      remote changes (seq > last_seq, per company) are pulled and applied.
    - Conflicts are resolved first-writer-wins at the RECORD level using
      the timestamp. The losing device receives the server row instead of
@@ -9503,7 +9534,7 @@ else setTimeout(init, 60);
   var BASE = 'rodo_sync2_base';
   var CONF = 'rodo_sync2_conflicts';
   var PURGE = 'rodo_sync2_last_purge';
-  /* No embedded project: every company is bound to its own Supabase project
+  /* No embedded project: every company is bound to its own Google Drive project
      exclusively through the company link delivered by the seller. The URL and
      the public anon key travel inside that link (rodo-sync:2). */
   var CFG_DEFAULT = {
@@ -9561,7 +9592,7 @@ else setTimeout(init, 60);
     return s;
   }
   var keyCache = '';
-  /* The Supabase project a company lives in. A custom domain must carry an
+  /* The Google Drive project a company lives in. A custom domain must carry an
      explicit ref in the link: silently falling back to its hostname used to
      create a DIFFERENT company key and made an account look empty/wrong. */
   function projectRef(url, explicit) {
@@ -9580,7 +9611,7 @@ else setTimeout(init, 60);
     var ref = projectRef(c.url, c.ref);
     if (!ref) return '';       /* never derive a different company from a hostname */
     /* The key is scoped to the project *and* the company code, so the same
-       code in two different Supabase projects can never point at the same
+       code in two different Google Drive projects can never point at the same
        rows. There is no shared project any more. */
     var salt = 'rodo2:' + ref + ':' + c.code.trim().toUpperCase();
     var enc = new TextEncoder().encode(salt);
@@ -10692,20 +10723,20 @@ else setTimeout(init, 60);
   function explainSyncError(e) {
     var m = String((e && e.message) || e || '');
     if (/PGRST202|Could not find the function|schema cache/i.test(m)) {
-      return T('المشروع متصل لكن دوال Rodo غير منشورة عليه. افتح Supabase → SQL Editor وشغّل ملف supabase.sql من مجلد البائع ثم أعد المحاولة.',
-        'The project is reachable but the Rodo SQL is not deployed. Open Supabase → SQL Editor, run the seller’s supabase.sql, then retry.');
+      return T('المشروع متصل لكن دوال Rodo غير منشورة عليه. افتح Google Drive → SQL Editor وشغّل ملف supabase.sql من مجلد البائع ثم أعد المحاولة.',
+        'The project is reachable but the Rodo SQL is not deployed. Open Google Drive → SQL Editor, run the seller’s supabase.sql, then retry.');
     }
     if (/401|403|JWT|apikey|Invalid API key/i.test(m)) {
-      return T('المفتاح العام غير صحيح أو لا يخص هذا المشروع. انسخ مفتاح anon / publishable من نفس مشروع Supabase.',
-        'The public key is wrong or belongs to another project. Copy the anon / publishable key from the same Supabase project.');
+      return T('المفتاح العام غير صحيح أو لا يخص هذا المشروع. انسخ مفتاح anon / publishable من نفس مشروع Google Drive.',
+        'The public key is wrong or belongs to another project. Copy the anon / publishable key from the same Google Drive project.');
     }
     if (/404|Not Found/i.test(m)) {
       return T('عنوان المشروع غير صحيح. تأكد أنه ينتهي بـ .supabase.co مثل https://xxxx.supabase.co',
         'The project URL is wrong. It must end with .supabase.co, e.g. https://xxxx.supabase.co');
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
-      return T('تعذّر الوصول إلى الإنترنت أو إلى Supabase. تحقق من الاتصال ثم أعد المحاولة.',
-        'Could not reach the internet or Supabase. Check the connection and retry.');
+      return T('تعذّر الوصول إلى الإنترنت أو إلى Google Drive. تحقق من الاتصال ثم أعد المحاولة.',
+        'Could not reach the internet or Google Drive. Check the connection and retry.');
     }
     return m;
   }
@@ -10755,12 +10786,12 @@ else setTimeout(init, 60);
     var state = active() ? (st.err ? 'bad' : 'ok') : 'idle';
     var seller = sellerUnlocked();
     var advanced = seller
-      ? '<details class="rodo-conn-adv" open><summary>⚙ ' + T('إعداد البائع — Supabase', 'Seller setup — Supabase') + '</summary>'
+      ? '<details class="rodo-conn-adv" open><summary>⚙ ' + T('إعداد البائع — Google Drive', 'Seller setup — Google Drive') + '</summary>'
         + '<div class="rodo-conn-grid">'
-        + '<label class="rodo-conn-field"><span>' + T('مشروع Supabase (Project URL)', 'Supabase project URL') + '</span>'
+        + '<label class="rodo-conn-field"><span>' + T('مشروع Google Drive (Project URL)', 'Google Drive project URL') + '</span>'
         + '<input id="rsUrl" dir="ltr" inputmode="url" placeholder="https://xxxx.supabase.co" value="' + E(c.url) + '"></label>'
         + '<label class="rodo-conn-field"><span>' + T('المفتاح العام (anon / publishable)', 'Public key (anon / publishable)') + '</span>'
-        + '<div class="rodo-conn-with-btn"><input id="rsKey" dir="ltr" type="password" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…" value="' + E(shownKey) + '">'
+        + '<div class="rodo-conn-with-btn"><input id="rsKey" dir="ltr" type="password" autocomplete="off" spellcheck="false" placeholder="KEY" value="' + E(shownKey) + '">'
         + '<button type="button" class="rodo-conn-eye" onclick="rodoSyncToggleKey(this)" aria-label="' + T('إظهار/إخفاء المفتاح', 'Show / hide key') + '">👁</button></div>'
         + '<small class="rodo-conn-hint" id="rsKeyHint">' + (maskedKey ? T('محفوظ: ', 'Saved: ') + E(maskedKey) : T('الصق المفتاح العام فقط — لا تستخدم service_role أبدًا.', 'Paste the public key only — never the service_role key.')) + '</small></label>'
         + '<label class="rodo-conn-field"><span>' + T('كود الشركة (Company code)', 'Company code') + '</span>'
@@ -10837,7 +10868,7 @@ else setTimeout(init, 60);
 
   window.rodoSyncCopyCfg = function (btn) {
     var c = cfg();
-    var txt = 'RODO Supabase\nURL: ' + (c.url || '') + '\nKEY: ' + (c.key || '') + '\nCODE: ' + (c.code || '');
+    var txt = 'RODO Google Drive\nURL: ' + (c.url || '') + '\nKEY: ' + (c.key || '') + '\nCODE: ' + (c.code || '');
     var done = function () { say(T('تم نسخ بيانات الاتصال', 'Connection details copied'), 'ok'); if (btn) btn.textContent = '✓'; };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -10846,8 +10877,8 @@ else setTimeout(init, 60);
     } catch (e) { try { window.prompt('Copy', txt); } catch (e2) {} }
   };
 
-  /* Create a customer/device link for ONE dedicated Supabase project.
-     The seller must provision a fresh Supabase project and deploy the Rodo SQL
+  /* Create a customer/device link for ONE dedicated Google Drive project.
+     The seller must provision a fresh Google Drive project and deploy the Rodo SQL
      before issuing a new license. The link contains only the public anon key. */
   window.rodoSyncCreateLicenseLink = function (btn) {
     if (!sellerUnlocked()) { say(T('هذه العملية متاحة للبائع فقط', 'Seller only'), 'err'); return; }
@@ -10858,7 +10889,7 @@ else setTimeout(init, 60);
     var key = String(keyEl && keyEl.value || '').trim();
     var code = String(codeEl && codeEl.value || '').trim().toUpperCase();
     if (!/^https:\/\/[^\s]+$/i.test(url) || key.length < 30) {
-      say(T('أدخل رابط مشروع Supabase والمفتاح العام الصحيحين أولًا.', 'Enter the Supabase project URL and its public anon/publishable key first.'), 'err');
+      say(T('أدخل رابط مشروع Google Drive والمفتاح العام الصحيحين أولًا.', 'Enter the Google Drive project URL and its public anon/publishable key first.'), 'err');
       return;
     }
     if (!projectRef(url, '')) {
@@ -11077,7 +11108,7 @@ else setTimeout(init, 60);
       + '#rodoSyncMenu .rodo-sm-sep{height:1px;margin:5px 8px;background:var(--border,#e2e8f0)}'
       + '.rodo-ro-banner{display:none!important}'
       + 'body.rodo-readonly #content .btn.green,body.rodo-readonly #content .btn.red,body.rodo-readonly #content .btn.orange{cursor:not-allowed;filter:grayscale(.35);opacity:.72}'
-      /* visible cloud / Supabase connection card */
+      /* visible cloud / Google Drive connection card */
       + '.rodo-conn-card{margin-top:16px;padding:16px;border:1px solid var(--border,#e2e8f0);border-radius:16px;background:linear-gradient(140deg,color-mix(in srgb,var(--primary,#2272b7) 7%,var(--card,#fff)),var(--card,#fff))}'
       + '.rodo-conn-card[data-state="ok"]{border-color:color-mix(in srgb,var(--primary,#2272b7) 42%,var(--border,#e2e8f0))}'
       + '.rodo-conn-card[data-state="bad"]{border-color:rgba(239,68,68,.45)}'
@@ -11289,7 +11320,7 @@ else setTimeout(init, 60);
     if (autoSync) window.rodoSyncStop(); else window.rodoSyncStart();
   };
 
-  /* Which Supabase project / company identity this device is bound to. */
+  /* Which Google Drive project / company identity this device is bound to. */
   window.rodoSyncProject = function () {
     var c = cfg();
     return {
@@ -11558,7 +11589,7 @@ else setTimeout(init, 60);
 
    1) Company link  —  rodo-sync:2.<base64url>.  Pasted ONCE on the
       sign-in screen (or in Settings → Sync → "Company link").  It carries
-      the company's own Supabase Project URL, its public anon key and the
+      the company's own Google Drive Project URL, its public anon key and the
       company sync code, so every company keeps its data in its own project
       and no link can open another company's data.
 
@@ -11717,7 +11748,7 @@ else setTimeout(init, 60);
     } catch (e) {}
   }
 
-  /* The registry lives in the same Supabase project, in its own isolated
+  /* The registry lives in the same Google Drive project, in its own isolated
      record set (company_key derived from RODO-LICENSE-REGISTRY). This uses
      the existing sync RPCs, so no extra database deployment is needed. */
   async function registryCheck(force) {
@@ -11971,7 +12002,7 @@ else setTimeout(init, 60);
       } catch (e) { return null; }
     }
     /* every other form (old code-only links, raw codes, links without their
-       own Supabase project) is refused: there is no shared project any more,
+       own Google Drive project) is refused: there is no shared project any more,
        so such a link can never isolate one company from another. */
     return null;
   }
@@ -12129,7 +12160,7 @@ else setTimeout(init, 60);
       + '<input id="rodoGateLink" dir="ltr" placeholder="rodo-sync:2.…" style="width:100%;padding:8px 10px;border:1px solid var(--border,#e2e8f0);border-radius:8px;background:var(--input-bg,#fff);font-size:12px">'
       + '<button type="button" class="kh-b" id="rodoGateLinkGo" style="margin-top:6px">' + T('ربط مشروع الشركة', 'Connect company project') + '</button>'
       + '<div id="rodoGateLinkMsg" style="font-size:11.5px;margin-top:6px;line-height:1.7;color:var(--muted,#64748b)">'
-      + T('الصق رابط الشركة مرة واحدة، ثم أكمل الدخول ببريدك. كل شركة لها مشروع Supabase مستقل.', 'Paste the company link once, then sign in with your email. Each company has its own Supabase project.')
+      + T('الصق رابط الشركة مرة واحدة، ثم أكمل الدخول ببريدك. كل شركة لها مشروع Google Drive مستقل.', 'Paste the company link once, then sign in with your email. Each company has its own Google Drive project.')
       + '</div>';
     form.appendChild(box);
     var go = document.getElementById('rodoGateLinkGo');
@@ -14893,7 +14924,7 @@ function linked(){
 }
 function driveReady(){
   try{
-    /* A linked Drive account is ready on its own. Requiring a Supabase
+    /* A linked Drive account is ready on its own. Requiring a Google Drive
        project here was the reason a freshly connected account never made
        its first backup. */
     if(linked()) return true;
@@ -18999,7 +19030,8 @@ setTimeout(function(){
     var s = document.createElement('style');
     s.id = 'rodoCashJournalCss';
     s.textContent = ''
-      + '.rodo-jacc{display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:8px;background:var(--panel-bg,#f1f5f9);font-size:11.5px;line-height:1.7}'
+      + '.rodo-jacc{display:block;width:fit-content;max-width:100%;margin:3px 0;padding:3px 9px;border-radius:8px;background:var(--panel-bg,#f1f5f9);font-size:12px;line-height:1.7;white-space:normal;word-break:normal;overflow-wrap:break-word}'
+      + '.rodo-jacc-td{min-width:230px}.ac-journal-table td{vertical-align:middle}'
       + '.rodo-jacc small{opacity:.72;font-size:10px}'
       + '.ac-cashflow-table td .btn,.ac-journal-table td .btn{margin:2px 2px 2px 0}'
       + '.ac-cashflow-empty{font-size:12.5px;color:var(--muted);margin-top:8px}';
@@ -19568,6 +19600,7 @@ setTimeout(function(){
         cells.forEach(function (td, ci) { td.setAttribute('data-label', labels[ci] || ''); });
         if (e) {
           var tdAcc = document.createElement('td');
+          tdAcc.className = 'rodo-jacc-td';
           tdAcc.setAttribute('data-label', T('الحسابات', 'Accounts'));
           tdAcc.innerHTML = accountCell(e);
           tr.insertBefore(tdAcc, cells[Math.max(0, cells.length - 2)] || null);
@@ -25530,7 +25563,7 @@ if(!document.getElementById('calStyles')){
    ---------------------------------------------------------------------
    The seller password is a single secret shared by the seller’s own tools.
    Only its SHA-256 is stored in the application, never the password itself.
-   Everything seller-only (Supabase project setup, company creation and
+   Everything seller-only (Google Drive project setup, company creation and
    switching, license diagnostics) must call rodoRequireSeller() first.
 
    The unlock lives in sessionStorage, so it is forgotten when the app is
@@ -25707,7 +25740,7 @@ if(!document.getElementById('calStyles')){
 /* ================= IN-APP TABS + GLOBAL REFRESH (2.8.0) ====================
    Any action can be opened as a tab inside the same Rodo window, using the
    same application icon and chrome. Tabs keep their own navigation state but
-   share one local database and one Supabase pull: the refresh button pulls
+   share one local database and one Google Drive pull: the refresh button pulls
    first, then redraws the active tab. Profit/loss in Reports, the accounting
    income statement and the Financial Statements tab all use the same ledger
    figures and one shared date range.
@@ -29340,6 +29373,14 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     c=c||document.getElementById('content');if(!c)return;
     var disp=c.querySelector('.kh-display-card');if(!disp)return;
     if(!disp.querySelector('.rodo-tbp')||!disp.querySelector('.rodo-theme-in')){try{if(window.rodoDisplayExtras)window.rodoDisplayExtras(c)}catch(e){}}
+    /* any loose card that is really a display setting (fonts, theme, top-bar, alerts) goes inside the display card */
+    [].slice.call(c.children).forEach(function(x){
+      if(x===disp||!x.classList||!x.classList.contains('card')||x.classList.contains('rodo-sec')||x.classList.contains('rodo-about'))return;
+      var h=x.querySelector('h1,h2,h3,h4'),t=h?h.textContent:'';
+      if(x.querySelector('#rodoFontsPanel,.rodo-tbp,.rodo-theme-in')||/الخط|حجم النص|الشريط العلوي|أزرار الشريط|المظهر|الثيم|طريقة العرض|Font|Top bar|Appearance|Theme|Display/i.test(t)){
+        while(x.firstChild)disp.appendChild(x.firstChild);x.remove();
+      }
+    });
     var all=[].slice.call(c.querySelectorAll('.kh-alerts-card,.kh-alerts-block'));
     var keep=disp.querySelector('.kh-alerts-block');
     all.forEach(function(a){
@@ -32054,6 +32095,42 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   function day(d) { try { return dateOnly(d) || ''; } catch (e) { return String(d || '').slice(0, 10); } }
   function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)); }
 
+  /* ---------- قفل الفترة (رقابة اكتشاف): بصمة لكل مستند حتى تاريخ القفل ---------- */
+  var LOCK_COLL = [['sales', T('فاتورة بيع', 'Sale')], ['purchases', T('فاتورة شراء', 'Purchase')], ['salesReturns', T('مرتجع بيع', 'Sales return')],
+    ['purchaseReturns', T('مرتجع شراء', 'Purchase return')], ['expenses', T('مصروف', 'Expense')], ['payments', T('دفعة', 'Payment')]];
+  function hstr(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function fp(coll, x) {
+    var items = (x.items || []).map(function (i) { return [i.productId, N(i.qty), N(i.price), N(i.discount)].join(','); }).join(';');
+    var f = [day(x.date), x.number || x.invoiceNumber || '', x.customerId || x.supplierId || x.partyId || '', N(x.total), N(x.tax), N(x.amount),
+      x.type || '', x.partyType || '', items, N(x.discount), N(x.delivery), N(x.taxRate), x.accountId || ''];
+    if (coll === 'payments' || coll === 'expenses') f.push(N(x.amount));
+    return hstr(f.join('|'));
+  }
+  function snapshot(upTo) {
+    var m = {};
+    LOCK_COLL.forEach(function (c) { arr(c[0]).forEach(function (x) { if (day(x.date) && day(x.date) <= upTo) m[c[0] + ':' + x.id] = fp(c[0], x); }); });
+    return m;
+  }
+  function lockCheck() {
+    var st = (function () { try { return db.settings || {}; } catch (e) { return {}; } })(), up = st.lockDate, snap = st.lockSnap, res = { mod: [], del: [], add: [] };
+    if (!up || !snap) return res;
+    var cur = snapshot(up);
+    Object.keys(snap).forEach(function (k) { if (!(k in cur)) { var d = findDoc(k); (d && day(d.date) > up ? res.mod : res.del).push(label(k)); } else if (cur[k] !== snap[k]) res.mod.push(label(k)); });
+    Object.keys(cur).forEach(function (k) { if (!(k in snap)) res.add.push(label(k)); });
+    return res;
+  }
+  function findDoc(k) { var p = k.split(':'); return arr(p[0]).filter(function (x) { return String(x.id) === p.slice(1).join(':'); })[0]; }
+  function label(k) { var p = k.split(':'), nm = LOCK_COLL.filter(function (c) { return c[0] === p[0]; })[0], d = findDoc(k); return (nm ? nm[1] : p[0]) + ' ' + (d ? (d.number || d.invoiceNumber || d.type || d.id) : p.slice(1).join(':')) + (d ? ' — ' + day(d.date) : ''); }
+  function lockUi() {
+    var st = (function () { try { return db.settings || {}; } catch (e) { return {}; } })(), up = st.lockDate;
+    var h = '<div class="card" style="margin:10px 0;padding:12px"><h3 style="margin:0 0 6px">🔒 ' + T('قفل الفترة المحاسبية', 'Accounting period lock') + '</h3>';
+    if (up) h += '<div class="alert info">' + T('الفترة مقفلة حتى ', 'Period locked until ') + '<b>' + E(up) + '</b>. ' + T('أي إضافة أو تعديل أو حذف لمستند قبل هذا التاريخ سيظهر هنا كتنبيه.', 'Any add/edit/delete of a document before this date is reported here.') + '</div>'
+      + '<button class="btn ghost sm" onclick="rodoHealth.unlock()">🔓 ' + T('فك القفل', 'Unlock') + '</button>';
+    else h += '<div class="muted" style="margin-bottom:8px">' + T('اختر تاريخًا (مثل نهاية الشهر أو السنة بعد مراجعة القوائم). يُسجَّل لكل مستند حتى هذا التاريخ بصمة، ثم يُبلَّغ عن أي تغيير فيها لاحقًا. الدفعات والمستندات الجديدة بعد التاريخ لا تتأثر.', 'Pick a date (e.g. month/year end after reviewing statements). Each document up to it is fingerprinted, and later changes are reported. New documents after the date are unaffected.') + '</div>'
+      + '<input type="date" id="rodoLockD" value="' + E((typeof todayStr === 'function' ? todayStr() : '').slice(0, 8) + '01') + '" style="margin-inline-end:8px"> <button class="btn primary sm" onclick="rodoHealth.lock()">🔒 ' + T('قفل حتى هذا التاريخ', 'Lock up to this date') + '</button>';
+    return h + '</div>';
+  }
+
   function run() {
     var out = [];
     var add = function (level, title, list, hint) { if (list.length) out.push({ level: level, title: title, list: list, hint: hint || '' }); };
@@ -32132,6 +32209,10 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     arr('payments').forEach(function (p) { if (p.accountId && !accs[p.accountId]) noAcc.push(T('دفعة ', 'Payment ') + (p.invoiceNumber || p.id)); });
     arr('expenses').forEach(function (x) { if (x.accountId && !accs[x.accountId]) noAcc.push(T('مصروف ', 'Expense ') + (x.type || x.id)); });
     add('bad', T('حركات على خزينة/بنك محذوف', 'Movements on a deleted cash/bank account'), noAcc);
+    var lc = lockCheck();
+    add('bad', T('مستندات في فترة مقفلة تم تعديلها', 'Documents in a locked period were modified'), lc.mod, T('تغيّرت بعد القفل: القوائم المالية التي سُلّمت لم تعد مطابقة.', 'Changed after locking: statements already issued no longer match.'));
+    add('bad', T('مستندات في فترة مقفلة تم حذفها', 'Documents in a locked period were deleted'), lc.del);
+    add('bad', T('مستندات أُضيفت داخل فترة مقفلة', 'Documents added inside a locked period'), lc.add);
     return out;
   }
 
@@ -32148,10 +32229,22 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
         + '<ul style="margin:6px 0;padding-inline-start:20px;line-height:1.8">' + r.list.slice(0, 60).map(function (x) { return '<li>' + E(x) + '</li>'; }).join('')
         + (r.list.length > 60 ? '<li>… +' + (r.list.length - 60) + '</li>' : '') + '</ul></details>';
     }).join('');
-    return '<div id="rodoHealth">' + head + body + '</div>';
+    return '<div id="rodoHealth">' + head + body + lockUi() + '</div>';
   }
 
-  window.rodoHealth = { run: run, html: html };
+  window.rodoHealth = {
+    run: run, html: html, lockCheck: lockCheck,
+    lock: function () {
+      var el = document.getElementById('rodoLockD'), d = el && el.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return toast(T('اختر تاريخًا صحيحًا', 'Pick a valid date'), 'err');
+      var go_ = function () { db.settings = db.settings || {}; db.settings.lockDate = d; db.settings.lockSnap = snapshot(d); save(); toast(T('تم قفل الفترة حتى ', 'Period locked until ') + d, 'ok'); render(); };
+      if (typeof confirmDialog === 'function') confirmDialog(T('قفل كل المستندات حتى ', 'Lock all documents up to ') + d + '؟', go_); else go_();
+    },
+    unlock: function () {
+      var go_ = function () { delete db.settings.lockDate; delete db.settings.lockSnap; save(); toast(T('تم فك القفل', 'Unlocked'), 'ok'); render(); };
+      if (typeof confirmDialog === 'function') confirmDialog(T('فك قفل الفترة؟', 'Unlock the period?'), go_); else go_();
+    }
+  };
   var prev = window.acChk;
   if (typeof prev === 'function') {
     window.acChk = function () { var h = ''; try { h = html(); } catch (e) {} return h + prev.apply(this, arguments); };
