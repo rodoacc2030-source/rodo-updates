@@ -1,9 +1,9 @@
 {
   "version": "1.1.0",
-  "build": 2612261856,
+  "build": 2612262018,
   "minNative": 1,
-  "sha256": "7b05b2c63aa01937831d11e940e0da2ff6f6348fca22ebdf2ced466333cfe60d",
-  "size": 3434141,
+  "sha256": "8cbefe6fe307603292b8217f550f1c8002b8f546d8ae08e300b309f60e94451c",
+  "size": 3434202,
   "file": "app.html",
   "notes": "تسجيل الدخول المباشر بحساب Google على أندرويد، وإزالة Supabase، وإصلاح جدول القيود وإعدادات العرض",
   "download": ""
