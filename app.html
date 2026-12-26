@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612262032,"native":1,"date":"2026-12-26T20:32:46Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612262310,"native":1,"date":"2026-12-26T23:10:19Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -4483,7 +4483,7 @@ var PKP='rodo_bk_pkce',pkceWait=null;
 async function olinkPkce(){var id=pkceId(),em=email();
   var v=rnd(48),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),st=rnd(16);
   try{localStorage.setItem(PKP,JSON.stringify({v:v,s:st,id:id,exp:Date.now()+600000}))}catch(e){}
-  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(id)+'&redirect_uri='+encodeURIComponent(pkceRedirect(id))+'&response_type=code&scope='+encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email')+'&code_challenge='+ch+'&code_challenge_method=S256&state='+st+'&access_type=offline&prompt=consent select_account'.replace(' ','%20')+(okMail(em)?'&login_hint='+encodeURIComponent(em):'');
+  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(id)+'&redirect_uri='+encodeURIComponent(pkceRedirect(id))+'&response_type=code&scope='+encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email')+'&code_challenge='+ch+'&code_challenge_method=S256&state='+st+'&access_type=offline&prompt=consent select_account'.replace(' ','%20')+'';
   say(TT('أكمل تسجيل الدخول في Google ثم سيعود البرنامج تلقائيًا…','Finish signing in with Google, the app will return automatically…'));
   var wait=new Promise(function(ok,no){pkceWait={ok:ok,no:no};setTimeout(function(){if(pkceWait){pkceWait=null;no(new Error(TT('انتهت مهلة تسجيل الدخول، أعد المحاولة','Sign-in timed out, try again')))}},600000)});
   ext(u);return await wait}
@@ -29171,16 +29171,18 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     } catch (e) { say(e.message); }
   }
   async function connect() {
-    var mail = document.getElementById('drvMail').value.trim();
+    var direct = !!(window.__rodoBkPkce && window.__rodoBkPkce());
+    var mailEl = document.getElementById('drvMail');
+    var mail = mailEl ? mailEl.value.trim() : '';
     var sec = document.getElementById('drvSecret');
-    if (!/^\S+@\S+\.\S+$/.test(mail)) return say(T('اكتب بريد Google صحيحًا', 'Enter a valid Google email'));
+    if (!direct && !/^\S+@\S+\.\S+$/.test(mail)) return say(T('اكتب بريد Google صحيحًا', 'Enter a valid Google email'));
     if (sec && sec.value.trim()) localStorage.setItem('rodo_bk_secret', sec.value.trim());
-    if (!(window.RODO_GCLIENT && window.RODO_GCLIENT.secret) && !localStorage.getItem('rodo_bk_secret')) {
+    if (!direct && !(window.RODO_GCLIENT && window.RODO_GCLIENT.secret) && !localStorage.getItem('rodo_bk_secret')) {
       if (sec) { try { sec.focus(); } catch (e) {} }
       return say(T('اكتب Client Secret أولًا (خطوة البائع أعلاه)', 'Enter the Client Secret first (seller step above)'));
     }
     if (!navigator.onLine) return say(T('لا يوجد إنترنت', 'Offline'));
-    db.settings.bkEmail = mail; save();
+    if (mail) { db.settings.bkEmail = mail; save(); }
     try {
       await window.__rodoBkLink();
       localStorage.removeItem(stateKey());
@@ -29204,10 +29206,10 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
           + '<div class="row"><button type="button" class="btn green" id="drvUp">' + T('ارفع الآن', 'Back up now') + '</button>'
           + '<button type="button" class="btn ghost" id="drvDown">' + T('استعادة', 'Restore') + '</button>'
           + '<button type="button" class="btn ghost" id="drvOff">' + T('إلغاء الربط', 'Unlink') + '</button></div>'
-        : '<input type="email" id="drvMail" dir="ltr" placeholder="name@gmail.com" value="' + E(mail) + '">'
-          + (noSecret ? '<div class="alert warn" style="margin:8px 0;font-size:12.5px;line-height:1.8"><b>' + T('خطوة البائع (مرة واحدة)', 'Seller step (once)') + '</b><br>' + T('الصق Client Secret من Google Cloud ← Clients هنا، وبعدها اضغط «ربط الحساب». بدونه يرفض Google الربط (خطأ client_secret).', 'Paste the Client Secret from Google Cloud → Clients here, then press Link. Without it Google refuses (client_secret error).') + '<input type="password" id="drvSecret" dir="ltr" placeholder="Client Secret" style="margin-top:6px"></div>' : '')
-          + '<div class="row"><button type="button" class="btn green" id="drvLink">' + T('ربط الحساب', 'Link account') + '</button></div>'
-          + '<small>' + T('توافق على الوصول من Google مرة واحدة فقط، ثم يتم الرفع تلقائيًا.', 'Approve access once, then uploads are automatic.') + '</small>')
+        : ((window.__rodoBkPkce && window.__rodoBkPkce()) ? '' : '<input type="email" id="drvMail" dir="ltr" placeholder="name@gmail.com" value="' + E(mail) + '">')
+          + (noSecret && !(window.__rodoBkPkce && window.__rodoBkPkce()) ? '<div class="alert warn" style="margin:8px 0;font-size:12.5px;line-height:1.8"><b>' + T('خطوة البائع (مرة واحدة)', 'Seller step (once)') + '</b><br>' + T('الصق Client Secret من Google Cloud ← Clients هنا، وبعدها اضغط «ربط الحساب». بدونه يرفض Google الربط (خطأ client_secret).', 'Paste the Client Secret from Google Cloud → Clients here, then press Link. Without it Google refuses (client_secret error).') + '<input type="password" id="drvSecret" dir="ltr" placeholder="Client Secret" style="margin-top:6px"></div>' : '')
+          + '<div class="row"><button type="button" class="btn green" id="drvLink">' + ((window.__rodoBkPkce && window.__rodoBkPkce()) ? '🔐 ' + T('تسجيل الدخول بحساب Google', 'Sign in with Google') : T('ربط الحساب', 'Link account')) + '</button></div>'
+          + '<small>' + ((window.__rodoBkPkce && window.__rodoBkPkce()) ? T('ستظهر كل حسابات Google على هاتفك لتختار منها، ثم توافق مرة واحدة ويبدأ الرفع تلقائيًا.', 'Pick any Google account on this phone, approve once, and uploads start automatically.') : T('توافق على الوصول من Google مرة واحدة فقط، ثم يتم الرفع تلقائيًا.', 'Approve access once, then uploads are automatic.')) + '</small>')
       + '<label class="row" style="margin-top:10px"><input type="checkbox" id="drvAuto"' + (autoOn() ? ' checked' : '') + '> ' + T('رفع تلقائي', 'Automatic upload') + '</label>'
       + '<small id="drvMsg">' + E(message) + '</small>';
     var on_ = function (id, f) { var e = document.getElementById(id); if (e) e.onclick = f; };
