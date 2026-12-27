@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612271152,"native":1,"date":"2026-12-27T11:52:54Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612271156,"native":1,"date":"2026-12-27T11:56:42Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -4471,7 +4471,11 @@ function direct(){return !!ocfg()}
 async function gpost(url,o){var r;if(/\/token$/.test(url)&&!(o&&pkceId()&&pkceKind()!=='desktop'&&o.client_id===pkceId())){var cs=(window.RODO_GCLIENT&&window.RODO_GCLIENT.secret)||localStorage.getItem('rodo_bk_secret');if(cs)o=Object.assign({client_secret:cs},o)}try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(o)})}catch(e){throw new Error(TT('تعذر الاتصال بـ Google. تحقق من الإنترنت (أو استخدم زر «حفظ ملف ثم رفعه يدويًا»).','Cannot reach Google. Check your internet (or use “Save a file and upload manually”).'))}
   var j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j:j,status:r.status}}
 function gerr(n){var j=(n&&n.j)||{},c=String(j.error||''),d=String(j.error_description||''),m={
-  invalid_client:TT('Client ID أو Client secret غير صحيح، أو نوع العميل ليس «TVs and Limited Input devices».','Wrong Client ID/secret, or the client type is not “TVs and Limited Input devices”.'),
+  invalid_client:(pkceKind()==='desktop'
+    ?TT('Client secret غير صحيح أو ناقص. الصق Client secret الخاص بعميل «Desktop app» (وليس عميل TV) في بطاقة «🔑 مفتاح Google» ثم أعد المحاولة.','Wrong or missing Client secret. Paste the secret of the “Desktop app” client (not the TV client) in the “🔑 Google key” card and retry.')
+    :(window.rodoDesktopAuth&&!(window.RODO_GCLIENT&&window.RODO_GCLIENT.desktopId)
+      ?TT('هذه النسخة بُنيت بلا Desktop Client ID، فتعمل بطريقة الرمز القديمة (عميل TV). تأكد أن ملف config/desktop-client-id.txt فيه المعرّف ثم أعد البناء/النشر.','This build has no Desktop Client ID, so it uses the old code method (TV client). Make sure config/desktop-client-id.txt contains the ID, then rebuild/publish.')
+      :TT('Client ID أو Client secret غير صحيح، أو نوع العميل ليس «TVs and Limited Input devices».','Wrong Client ID/secret, or the client type is not “TVs and Limited Input devices”.'))),
   unauthorized_client:TT('نوع العميل لا يسمح بربط الأجهزة؛ أنشئ عميلًا من نوع «TVs and Limited Input devices».','This client type does not allow device linking; create a “TVs and Limited Input devices” client.'),
   invalid_scope:TT('النطاق drive.file غير مضاف أو غير معتمد في Data Access.','The drive.file scope is not added/approved in Data Access.'),
   invalid_grant:TT('الرمز مستخدم أو منتهٍ، أعد المحاولة برمز جديد.','The code is used or expired, retry with a new code.'),
