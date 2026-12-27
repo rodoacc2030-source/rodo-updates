@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612271148,"native":1,"date":"2026-12-27T11:48:51Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612271152,"native":1,"date":"2026-12-27T11:52:54Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -3083,9 +3083,35 @@ function aboutHtml(){var a=auth(),n=0,kb=0,sy=window.rodoSync&&rodoSync.status?r
  +row(T('حجم البيانات','Data size'),'<bdi>'+n+' '+T('سجل','records')+'</bdi> • <bdi dir="ltr">'+kb+' KB</bdi>')
  +'</div>'}
 function heading(card){var h=card.querySelector('h1,h2,h3,h4');return h?h.textContent:card.textContent.slice(0,40)}
+/* cards that appear AFTER the hub was built (barcode scanner, e-invoice...) are pulled into the hub, never left loose on the main page */
+function adoptLate(c){
+ var grid=c.querySelector('.rodo-hub .rodo-grid');if(!grid)return;
+ [].slice.call(c.children).forEach(function(e){
+  if(!e.classList||!e.classList.contains('card')||e.classList.contains('rodo-sec')||e.classList.contains('rodo-about')||e.id==='rodoAbout')return;
+  var k='',tile=null,t=heading(e).replace(/^[^\wء-ي]+/,'').trim();
+  if(e.id==='rodoEinvCard')k='tax';
+  else if(e.id==='rodoScCard'){k='scanner';tile={i:'🔌',ar:'ماسح الباركود',en:'Barcode scanner',da:'إعداد الماسح والكاميرا',de:'Scanner and camera setup'}}
+  else{S.some(function(x){if(!x.m&&x.re&&x.re.test(heading(e))&&grid.querySelector('.rodo-tile[data-k="'+x.k+'"]')){k=x.k;return true}});
+   if(!k){k='x'+Date.now().toString(36)+grid.children.length;tile={i:'⚙️',ar:t||'…',en:t||'…',da:'',de:''}}}
+  if(tile&&!grid.querySelector('.rodo-tile[data-k="'+k+'"]')){
+   var b=document.createElement('button');b.type='button';b.className='rodo-tile';b.dataset.k=k;
+   b.innerHTML='<span class="rodo-ti">'+tile.i+'</span><b>'+esc(T(tile.ar,tile.en))+'</b><small>'+esc(T(tile.da,tile.de))+'</small>';
+   var ab=grid.querySelector('.rodo-tile[data-k="about"]');if(ab)grid.insertBefore(b,ab);else grid.appendChild(b)}
+  e.classList.add('rodo-sec','rodo-hide');e.dataset.sec=k});
+}
+/* self-heal: the same panel can never appear twice on the settings page */
+function dedupeSettings(c){
+ var seen={};[].slice.call(c.querySelectorAll('[id]')).forEach(function(e){
+  var i=e.id;if(!i||!/^(DIV|SECTION|DETAILS)$/.test(e.tagName)||!e.children.length)return;
+  if(seen[i]){if(e.parentNode)e.parentNode.removeChild(e)}else seen[i]=1});
+ var sig={};[].slice.call(c.children).forEach(function(e){
+  if(!e.classList||!e.classList.contains('card')||e.classList.contains('rodo-about'))return;
+  var k=e.outerHTML.replace(/\s+/g,' ').replace(/ rodo-(hide|in)\b/g,'');if(k.length<200)return;
+  if(sig[k]){if(e.parentNode)e.parentNode.removeChild(e)}else sig[k]=1})}
 function hubify(){var c=document.getElementById('content');
  if(!c||typeof state==='undefined'||state.page!=='settings')return;
- if(c.querySelector('.rodo-hub')){if(window.rodoFixDisplay)try{window.rodoFixDisplay(c)}catch(e){}return}
+ try{dedupeSettings(c)}catch(e){}
+ if(c.querySelector('.rodo-hub')){if(window.rodoFixDisplay)try{window.rodoFixDisplay(c)}catch(e){}try{adoptLate(c)}catch(e){}return}
  if(window.rodoDisplayExtras)try{window.rodoDisplayExtras(c)}catch(e){}
  if(window.rodoFixDisplay)try{window.rodoFixDisplay(c)}catch(e){}
  var cards=[].slice.call(c.children).filter(function(e){return e.classList.contains('card')});if(!cards.length)return;
@@ -3105,12 +3131,14 @@ function hubify(){var c=document.getElementById('content');
  var bar=document.createElement('div');bar.className='rodo-bar';bar.hidden=true;bar.innerHTML='<button type="button" class="btn ghost" id="rodoBack">'+(isEn()?'← ':'→ ')+T('الإعدادات','Settings')+'</button><h2 id="rodoBarT"></h2>';
  var head=c.querySelector(':scope > .page-head');if(head)head.after(hub);else c.prepend(hub);hub.after(bar);
  var title={};tiles.forEach(function(s){title[s.k]=T(s.ar,s.en)});
- function show(k){sessionStorage.setItem(OK,k);hub.hidden=true;bar.hidden=false;document.getElementById('rodoBarT').textContent=title[k]||'';
-  cards.forEach(function(cd){cd.classList.toggle('rodo-hide',cd.dataset.sec!==k)});window.scrollTo(0,0)}
- function back(){sessionStorage.removeItem(OK);hub.hidden=false;bar.hidden=true;cards.forEach(function(cd){cd.classList.add('rodo-hide')})}
+ function live(){return [].slice.call(c.querySelectorAll(':scope > .rodo-sec'))}
+ function show(k){sessionStorage.setItem(OK,k);hub.hidden=true;bar.hidden=false;var tb=hub.querySelector('.rodo-tile[data-k="'+k+'"] b');document.getElementById('rodoBarT').textContent=title[k]||(tb?tb.textContent:'');
+  live().forEach(function(cd){cd.classList.toggle('rodo-hide',cd.dataset.sec!==k)});window.scrollTo(0,0)}
+ function back(){sessionStorage.removeItem(OK);hub.hidden=false;bar.hidden=true;live().forEach(function(cd){cd.classList.add('rodo-hide')})}
  hub.onclick=function(e){var b=e.target.closest('.rodo-tile');if(!b)return;if(b.dataset.k==='__cloud'){window.rodoSync&&rodoSync.open();return}show(b.dataset.k)};
  document.getElementById('rodoBack').onclick=back;
- var k=open();if(k&&title[k])show(k)}
+ try{adoptLate(c)}catch(e){}
+ var k=open();if(k&&(title[k]||hub.querySelector('.rodo-tile[data-k="'+k+'"]')))show(k)}
 function sched(){clearTimeout(sched.t);sched.t=setTimeout(hubify,60)}
 function start(){var c=document.getElementById('content');if(!c)return;new MutationObserver(sched).observe(c,{childList:true});
  // leaving or re-entering settings forgets the previously opened section,
@@ -10139,18 +10167,44 @@ else setTimeout(init, 60);
     return merged;
   }
 
-  var refreshTimer = null;
-  function refreshView() {
+  var refreshTimer = null, lastInputAt = 0;
+  ['input', 'keydown', 'paste', 'touchstart'].forEach(function (ev) {
+    try { document.addEventListener(ev, function () { lastInputAt = Date.now(); }, true); } catch (e) {}
+  });
+  /* true while the person is typing, searching or filling a form: a sync must never
+     re-draw the page under them (it would throw them out of the search / lose a draft) */
+  function userBusy() {
+    try {
+      var a = document.activeElement;
+      if (a && a !== document.body) {
+        var tg = a.tagName, ty = String(a.type || '').toLowerCase();
+        if (a.isContentEditable) return true;
+        if ((tg === 'TEXTAREA' || tg === 'SELECT') && !a.readOnly) return true;
+        if (tg === 'INPUT' && !a.readOnly && !/^(button|submit|checkbox|radio|file|range|color|hidden)$/.test(ty)) return true;
+      }
+      if (Date.now() - lastInputAt < 10000) return true;
+      var c = document.getElementById('content');
+      if (c) {
+        var els = c.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=date]):not([type=month]):not([type=time]):not([type=range]):not([type=color]), textarea');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (!el.readOnly && !el.disabled && el.value !== el.defaultValue) return true;   /* edited by the person */
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  function refreshView(delay) {
     if (refreshTimer) return;
     refreshTimer = setTimeout(function () {
       refreshTimer = null;
       try {
         var m = document.getElementById('modal');
-        if (m && m.classList.contains('show')) return;   /* never disturb an open form */
+        if ((m && m.classList.contains('show')) || userBusy()) { refreshView(4000); return; }   /* try again later, never disturb */
         if (typeof window.render === 'function' && !document.getElementById('khGate')) window.render();
       } catch (e) {}
       paintCard();
-    }, 700);
+    }, delay || 700);
   }
 
   /* ---------------------------------------------------------------- */
@@ -11197,7 +11251,18 @@ else setTimeout(init, 60);
     return null;
   }
 
+  function removeLegacyCloudUi() {
+    try {
+      ['rodoSyncCard', 'rsLinkBox', 'rodoGateLinkBox'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('details.rodo-acc[data-fold-key="sync"]'), function (d) { if (d.parentNode) d.parentNode.removeChild(d); });
+    } catch (e) {}
+  }
   function injectCard() {
+    /* the old cloud-sync card is removed for good: Google Drive is the only cloud */
+    removeLegacyCloudUi(); return;
     var host = backupHost();
     if (!host) return;
     var existing = document.getElementById('rodoSyncCard');
@@ -12103,7 +12168,8 @@ else setTimeout(init, 60);
      (and the identical lock inside the backup box). Linking a device no longer
      asks the user to choose between "view/edit" and "view-only". */
 
-  function injectSyncLink() {    var card = document.getElementById('rodoSyncCard');
+  function injectSyncLink() {    removeLegacyCloudUi(); return;
+    var card = document.getElementById('rodoSyncCard');
     if (!card || document.getElementById('rsLinkBox')) return;
     var st = document.getElementById('rsStatus');
     if (!st) return;
@@ -12147,6 +12213,7 @@ else setTimeout(init, 60);
     catch (e) { return false; }
   }
   function injectGateLink() {
+    removeLegacyCloudUi(); return;
     /* Offline builds do not talk to the cloud, so there is no project URL or
        company link to enter at the login gate. */
     if (window.RODO_OFFLINE_ONLY) {
