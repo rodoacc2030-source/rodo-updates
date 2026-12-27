@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612271156,"native":1,"date":"2026-12-27T11:56:42Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612271233,"native":1,"date":"2026-12-27T12:33:28Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -77,7 +77,7 @@ window.RODO_APP={"version":"1.1.0","build":2612271156,"native":1,"date":"2026-12
   } catch (e) {}
 
   var css = document.createElement('style');
-  css.textContent = '#rodoSyncCard,#rodoGateLinkBox,.rodo-conn-adv,#rodoCloudM{display:none!important}';
+  css.textContent = '#rodoSyncCard,#rodoGateLinkBox,.rodo-conn-adv,#rodoCloudM{display:none!important}html body #rodoLockBtn,html body .topbar #rodoLockBtn{display:none!important}';   /* the old padlock is replaced by «جهاز متابعة فقط» in the cloud menu */
   document.head.appendChild(css);
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -208,6 +208,15 @@ window.RODO_APP={"version":"1.1.0","build":2612271156,"native":1,"date":"2026-12
       var ds = window.rodoDriveSync.status(), ncf = window.rodoDriveSync.conflicts().length;
       item(T('دمج الآن (مزامنة الأجهزة)', 'Merge now (sync devices)'), ds.text, 'primary', function () { window.rodoDriveSync.syncNow(); });
       var fo = window.rodoDriveSync.followOnly();
+      try {
+        if (!fo && window.rodoGlobalLocked && window.rodoGlobalLocked()) {   /* leftover lock from the old padlock */
+          item(T('إلغاء قفل العرض', 'Remove view lock'), T('يتطلب دخول المالك', 'Requires the owner'), '', function () {
+            var c = window.__khCur && window.__khCur();
+            if (!c || !c.owner) { try { toast(T('يتطلب دخول المالك', 'Requires the owner'), 'err'); } catch (e) {} return; }
+            try { window.rodoSetViewOnly(false); } catch (e) {}
+          });
+        }
+      } catch (e) {}
       item(fo ? T('إيقاف وضع المتابعة', 'Turn off follow-only') : T('جهاز متابعة فقط', 'Follow-only device'),
         fo ? T('يتطلب دخول المالك', 'Requires the owner') : T('يستقبل التحديثات ولا يرفع شيئًا', 'Receives updates, never uploads'), '', function () { window.rodoDriveSync.setFollowOnly(!fo); });
       if (ncf) item('⚠️ ' + T('مراجعة التعارضات', 'Review conflicts') + ' (' + ncf + ')', T('سجلات تغيّرت على جهازين', 'Records changed on two devices'), '', function () { window.rodoDriveSync.openConflicts(); });
@@ -14115,7 +14124,7 @@ setTimeout(fixAppIcons, 2600);
         + '<span class="rodo-bk-lock-ico" aria-hidden="true">' + lockGlyph(locked) + '</span>'
         + '<span class="rodo-bk-lock-tx"><b>' + (locked ? T('وضع العرض فقط', 'View-only mode') : T('وضع التحرير', 'Editing mode')) + '</b>'
         + '<small>' + (locked
-          ? T('النسخ الاحتياطي والاستعادة مقفلان — افتح القفل لتنفيذهما.', 'Backup and restore are locked — unlock to use them.')
+          ? T('النسخ الاحتياطي والاستعادة مقفلان على جهاز المتابعة.', 'Backup and restore are locked — unlock to use them.')
           : T('القفل نفسه الموجود في الشريط العلوي، والحالة مشتركة بينهما.', 'Same lock as the top bar; the state is shared by both.')) + '</small></span>'
         + '<button type="button" class="rodo-bk-lock-btn' + (locked ? ' is-locked' : '') + '" onclick="rodoToggleLock()">'
         + (locked ? T('فتح التحرير', 'Unlock editing') : T('قفل التعديل', 'Lock editing')) + '</button>'
@@ -19124,8 +19133,8 @@ setTimeout(function(){
     }).join('');
   }
   function canWrite() {
-    try { if (window.rodoSyncReadOnly && rodoSyncReadOnly()) { toast(T('وضع العرض فقط — افتح القفل للتحرير.', 'View-only mode — unlock to edit.'), 'err', 3200); return false; } } catch (e) {}
-    try { if (window.rodoGlobalLocked && rodoGlobalLocked()) { toast(T('وضع العرض فقط — افتح القفل للتحرير.', 'View-only mode — unlock to edit.'), 'err', 3200); return false; } } catch (e) {}
+    try { if (window.rodoSyncReadOnly && rodoSyncReadOnly()) { toast(T('هذا الجهاز للمتابعة فقط (وضع العرض). يوقفه المالك من قائمة السحابة.', 'This is a follow-only device (view mode). The owner can turn it off from the cloud menu.'), 'err', 3200); return false; } } catch (e) {}
+    try { if (window.rodoGlobalLocked && rodoGlobalLocked()) { toast(T('هذا الجهاز للمتابعة فقط (وضع العرض). يوقفه المالك من قائمة السحابة.', 'This is a follow-only device (view mode). The owner can turn it off from the cloud menu.'), 'err', 3200); return false; } } catch (e) {}
     return true;
   }
   function invalidate() { try { if (window.__acInv) window.__acInv(); } catch (e) {} }
@@ -22370,7 +22379,7 @@ setTimeout(function(){
     var wrapped = function () {
       if (isLocked() && !window.__rodoAllowWrite) {
         rollback();
-        try { toast(L('وضع العرض فقط — لا يمكن حفظ أي تعديل. افتح القفل من الشريط العلوي للتحرير.', 'View-only mode — nothing can be saved. Unlock the top-bar padlock to edit.'), 'err', 3200); } catch (e) {}
+        try { toast(L('وضع العرض فقط — لا يمكن حفظ أي تعديل. يوقفه المالك من قائمة السحابة.', 'View-only mode — nothing can be saved. Unlock the top-bar padlock to edit.'), 'err', 3200); } catch (e) {}
         return false;
       }
       return orig.apply(this, arguments);
@@ -22409,7 +22418,7 @@ setTimeout(function(){
       if (typeof fn !== 'function' || fn.__rodoLocked) return;
       var w = function () {
         if (isLocked()) {
-          try { toast(L('وضع العرض فقط — هذه العملية تغيّر البيانات أو تنشئ نسخة. افتح القفل أولًا.', 'View-only mode — this operation changes data or creates a copy. Unlock first.'), 'err', 3400); } catch (e) {}
+          try { toast(L('وضع العرض فقط — هذه العملية تغيّر البيانات أو تنشئ نسخة، ولا تُنفَّذ من جهاز متابعة.', 'View-only mode — this operation changes data or creates a copy. Unlock first.'), 'err', 3400); } catch (e) {}
           return false;
         }
         return fn.apply(this, arguments);
@@ -26740,7 +26749,7 @@ if(!document.getElementById('calStyles')){
     return true;
   }
   function lockedToast() {
-    toast2(T('وضع العرض فقط — افتح القفل للتحرير.', 'View-only mode — unlock to edit.'), 'err');
+    toast2(T('هذا الجهاز للمتابعة فقط (وضع العرض). يوقفه المالك من قائمة السحابة.', 'This is a follow-only device (view mode). The owner can turn it off from the cloud menu.'), 'err');
   }
 
   /* ------------------------------------------------------------------ */
