@@ -1,10 +1,10 @@
 {
   "version": "1.1.0",
-  "build": 2612262310,
+  "build": 2612270700,
   "minNative": 1,
-  "sha256": "b56e2c5ef12c375f2d8604aea3d35ae7c10c0d906105182f1ccf08436f56da5c",
-  "size": 3434773,
+  "sha256": "87dd8ae0dbff051f39b7f9f29be3ca4f114e216e87c3ca77327f38cdc39ff55c",
+  "size": 3435560,
   "file": "app.html",
-  "notes": "زر تسجيل الدخول بحساب Google يعرض كل حسابات الهاتف بدون كتابة بريد",
+  "notes": "تسجيل الدخول بحساب Google على الكمبيوتر والآيفون أيضًا",
   "download": ""
 }

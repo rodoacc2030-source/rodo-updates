@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612262310,"native":1,"date":"2026-12-26T23:10:19Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612270700,"native":1,"date":"2026-12-27T07:00:28Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -509,7 +509,7 @@ window.RODO_APP={"version":"1.1.0","build":2612262310,"native":1,"date":"2026-12
 /* Owner endpoints embedded at build time. The OAuth client ID and the
    legacy keys are removed; the company code is the
    data secret and must be replaced before distributing to another company. */
-window.RODO_GCLIENT={androidId:"448916096223-l62dnul09r64evbdpnlmggd4dt1fvpdf.apps.googleusercontent.com",id:"448916096223-k7dhqpr9kod5m8fvgpul0553tnh8l020.apps.googleusercontent.com"};
+window.RODO_GCLIENT={id:"448916096223-k7dhqpr9kod5m8fvgpul0553tnh8l020.apps.googleusercontent.com"};
 window.RODO_SYNC_DEFAULT={"url":"https://rodo-drive.local","key":"rodo-drive-gateway-key-not-a-secret-000","ref":"rododrive","code":""};
 window.RODO_DRIVE_EMAIL="";
 </script>
@@ -4432,7 +4432,7 @@ var OC='rodo_bk_oauth_cfg',OT='rodo_bk_tok',OF='rodo_bk_folder',acc={t:'',e:0};
 function ocfg(){try{var c=JSON.parse(localStorage.getItem(OC)||'null')||{};if(window.RODO_GCLIENT&&window.RODO_GCLIENT.id)c=window.RODO_GCLIENT;return c.id?c:null}catch(e){return null}}
 function secOK(){try{return !!(window.rodoSecure&&window.rodoSecure.available&&window.rodoSecure.encrypt&&window.rodoSecure.decrypt)}catch(e){return false}}function otok(){try{var raw=localStorage.getItem(OT);if(!raw)return null;var o=JSON.parse(raw);if(o&&o.__enc&&secOK()){var d=window.rodoSecure.decrypt(o.d);if(!d)return null;var p=JSON.parse(d);return (p&&p.rt)?p:null}return o}catch(e){return null}}function saveTok(o){try{if(secOK()){var c=window.rodoSecure.encrypt(JSON.stringify(o));if(c){localStorage.setItem(OT,JSON.stringify({__enc:1,d:c}));return}}localStorage.setItem(OT,JSON.stringify(o))}catch(e){}}window.__rodoBkEmail=function(){var t=otok();return (t&&t.email)||""}
 function direct(){return !!ocfg()}
-async function gpost(url,o){var r;if(/\/token$/.test(url)&&!(o&&pkceId()&&o.client_id===pkceId())){var cs=(window.RODO_GCLIENT&&window.RODO_GCLIENT.secret)||localStorage.getItem('rodo_bk_secret');if(cs)o=Object.assign({client_secret:cs},o)}try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(o)})}catch(e){throw new Error(TT('تعذر الاتصال بـ Google. تحقق من الإنترنت (أو استخدم زر «حفظ ملف ثم رفعه يدويًا»).','Cannot reach Google. Check your internet (or use “Save a file and upload manually”).'))}
+async function gpost(url,o){var r;if(/\/token$/.test(url)&&!(o&&pkceId()&&pkceKind()!=='desktop'&&o.client_id===pkceId())){var cs=(window.RODO_GCLIENT&&window.RODO_GCLIENT.secret)||localStorage.getItem('rodo_bk_secret');if(cs)o=Object.assign({client_secret:cs},o)}try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(o)})}catch(e){throw new Error(TT('تعذر الاتصال بـ Google. تحقق من الإنترنت (أو استخدم زر «حفظ ملف ثم رفعه يدويًا»).','Cannot reach Google. Check your internet (or use “Save a file and upload manually”).'))}
   var j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j:j,status:r.status}}
 function gerr(n){var j=(n&&n.j)||{},c=String(j.error||''),d=String(j.error_description||''),m={
   invalid_client:TT('Client ID أو Client secret غير صحيح، أو نوع العميل ليس «TVs and Limited Input devices».','Wrong Client ID/secret, or the client type is not “TVs and Limited Input devices”.'),
@@ -4475,26 +4475,35 @@ setTimeout(resumePending,2500);setInterval(resumePending,6000);
 var cancelLink=false,closeHelper=function(){try{if(window.rodoNative&&window.rodoNative.driveCodeClose)window.rodoNative.driveCodeClose()}catch(e){}};
 function copyText(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){return false});}catch(e){}try{var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();return Promise.resolve(ok)}catch(e){return Promise.resolve(false)}}
 /* ---- Direct "Sign in with Google" (Android app): OAuth code + PKCE, returns to the app through its own link scheme. No code to type. ---- */
-function pkceId(){try{if(!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'))return '';return String((window.RODO_GCLIENT&&window.RODO_GCLIENT.androidId)||'').trim()}catch(e){return ''}}
+function pkceKind(){try{var G=window.RODO_GCLIENT||{},pf=(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform())||'';
+  if(pf==='android'&&G.androidId)return 'android';if(pf==='ios'&&G.iosId)return 'ios';
+  if(window.rodoDesktopAuth&&G.desktopId)return 'desktop';}catch(e){}return ''}
+function pkceId(){var G=window.RODO_GCLIENT||{},k=pkceKind();return String(k==='android'?G.androidId:k==='ios'?G.iosId:k==='desktop'?G.desktopId:'').trim()}
 function pkceRedirect(id){return 'com.googleusercontent.apps.'+id.replace(/\.apps\.googleusercontent\.com$/,'')+':/oauth2redirect'}
 function b64u(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a)}
 var PKP='rodo_bk_pkce',pkceWait=null;
 async function olinkPkce(){var id=pkceId(),em=email();
   var v=rnd(48),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),st=rnd(16);
-  try{localStorage.setItem(PKP,JSON.stringify({v:v,s:st,id:id,exp:Date.now()+600000}))}catch(e){}
-  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(id)+'&redirect_uri='+encodeURIComponent(pkceRedirect(id))+'&response_type=code&scope='+encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email')+'&code_challenge='+ch+'&code_challenge_method=S256&state='+st+'&access_type=offline&prompt=consent select_account'.replace(' ','%20')+'';
+  var desk=pkceKind()==='desktop',redir=pkceRedirect(id);
+  if(desk){var bg=await rodoDesktopAuth.begin();redir='http://127.0.0.1:'+bg.port}
+  try{localStorage.setItem(PKP,JSON.stringify({v:v,s:st,id:id,r:redir,exp:Date.now()+600000}))}catch(e){}
+  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(id)+'&redirect_uri='+encodeURIComponent(redir)+'&response_type=code&scope='+encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email')+'&code_challenge='+ch+'&code_challenge_method=S256&state='+st+'&access_type=offline&prompt=consent select_account'.replace(' ','%20')+'';
   say(TT('أكمل تسجيل الدخول في Google ثم سيعود البرنامج تلقائيًا…','Finish signing in with Google, the app will return automatically…'));
   var wait=new Promise(function(ok,no){pkceWait={ok:ok,no:no};setTimeout(function(){if(pkceWait){pkceWait=null;no(new Error(TT('انتهت مهلة تسجيل الدخول، أعد المحاولة','Sign-in timed out, try again')))}},600000)});
-  ext(u);return await wait}
-async function pkceFinish(url){var m=String(url||'');var rd=pkceId();if(!rd||m.indexOf(pkceRedirect(rd).split(':')[0]+':')!==0)return false;
+  if(desk){rodoDesktopAuth.open(u);rodoDesktopAuth.wait().then(function(q){pkceComplete(q||{})},function(e){pkceComplete({error:'failed'})})}
+  else ext(u);
+  return await wait}
+async function pkceFinish(url){var m=String(url||'');var rd=pkceId();if(!rd||pkceKind()==='desktop'||m.indexOf(pkceRedirect(rd).split(':')[0]+':')!==0)return false;
   var q={};(m.split('?')[1]||'').split('#')[0].split('&').forEach(function(p){var k=p.split('=');if(k[0])q[decodeURIComponent(k[0])]=decodeURIComponent((k[1]||'').replace(/\+/g,' '))});
+  return await pkceComplete(q)}
+async function pkceComplete(q){
   try{var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(B&&B.close)B.close()}catch(e){}
   var P=null;try{P=JSON.parse(localStorage.getItem(PKP)||'null')}catch(e){}
   var fail=function(msg){try{localStorage.removeItem(PKP)}catch(e){}toast(msg,'err',6000);if(pkceWait){var w=pkceWait;pkceWait=null;w.no(new Error(msg))}return true};
   if(q.error)return fail(q.error==='access_denied'?TT('تم إلغاء تسجيل الدخول','Sign-in was cancelled'):TT('خطأ من Google: ','Google error: ')+q.error);
   if(!P||P.s!==q.state||Date.now()>P.exp||!q.code)return fail(TT('تعذر إتمام تسجيل الدخول، أعد المحاولة','Could not complete sign-in, try again'));
-  var r=await gpost('https://oauth2.googleapis.com/token',{client_id:P.id,code:q.code,code_verifier:P.v,redirect_uri:pkceRedirect(P.id),grant_type:'authorization_code'});
+  var r=await gpost('https://oauth2.googleapis.com/token',{client_id:P.id,code:q.code,code_verifier:P.v,redirect_uri:P.r||pkceRedirect(P.id),grant_type:'authorization_code'});
   if(!r.ok||!r.j.refresh_token)return fail(r.ok?TT('لم يُرجع Google مفتاح الاتصال، أعد المحاولة','Google returned no refresh token, try again'):gerr(r));
   acc={t:r.j.access_token,e:Date.now()+(r.j.expires_in||3000)*1000};
   var who='';try{who=((await(await G(acc.t,'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json()).user||{}).emailAddress||''}catch(e){}
@@ -4615,6 +4624,7 @@ window.__rodoBkClearCfg=function(){localStorage.removeItem(OC);localStorage.remo
 window.__rodoBkClearToken=function(){localStorage.removeItem(OT);localStorage.removeItem(OF);try{acc={t:'',e:0}}catch(e){}};
 window.__rodoBkLink=function(){return link()};
 window.__rodoBkPkce=function(){try{return !!pkceId()}catch(e){return false}};
+window.__rodoBkNeedsSecret=function(){try{return pkceKind()==='desktop'}catch(e){return false}};
 window.__rodoBkToken=function(interactive){return token(!!interactive)};
 var _rs=window.renderSettings;
 window.renderSettings=function(){var h=_rs.apply(this,arguments);
@@ -29177,7 +29187,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     var sec = document.getElementById('drvSecret');
     if (!direct && !/^\S+@\S+\.\S+$/.test(mail)) return say(T('اكتب بريد Google صحيحًا', 'Enter a valid Google email'));
     if (sec && sec.value.trim()) localStorage.setItem('rodo_bk_secret', sec.value.trim());
-    if (!direct && !(window.RODO_GCLIENT && window.RODO_GCLIENT.secret) && !localStorage.getItem('rodo_bk_secret')) {
+    if ((!direct || (window.__rodoBkNeedsSecret && window.__rodoBkNeedsSecret())) && !(window.RODO_GCLIENT && window.RODO_GCLIENT.secret) && !localStorage.getItem('rodo_bk_secret')) {
       if (sec) { try { sec.focus(); } catch (e) {} }
       return say(T('اكتب Client Secret أولًا (خطوة البائع أعلاه)', 'Enter the Client Secret first (seller step above)'));
     }
@@ -29207,7 +29217,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
           + '<button type="button" class="btn ghost" id="drvDown">' + T('استعادة', 'Restore') + '</button>'
           + '<button type="button" class="btn ghost" id="drvOff">' + T('إلغاء الربط', 'Unlink') + '</button></div>'
         : ((window.__rodoBkPkce && window.__rodoBkPkce()) ? '' : '<input type="email" id="drvMail" dir="ltr" placeholder="name@gmail.com" value="' + E(mail) + '">')
-          + (noSecret && !(window.__rodoBkPkce && window.__rodoBkPkce()) ? '<div class="alert warn" style="margin:8px 0;font-size:12.5px;line-height:1.8"><b>' + T('خطوة البائع (مرة واحدة)', 'Seller step (once)') + '</b><br>' + T('الصق Client Secret من Google Cloud ← Clients هنا، وبعدها اضغط «ربط الحساب». بدونه يرفض Google الربط (خطأ client_secret).', 'Paste the Client Secret from Google Cloud → Clients here, then press Link. Without it Google refuses (client_secret error).') + '<input type="password" id="drvSecret" dir="ltr" placeholder="Client Secret" style="margin-top:6px"></div>' : '')
+          + (noSecret && (!(window.__rodoBkPkce && window.__rodoBkPkce()) || (window.__rodoBkNeedsSecret && window.__rodoBkNeedsSecret())) ? '<div class="alert warn" style="margin:8px 0;font-size:12.5px;line-height:1.8"><b>' + T('خطوة البائع (مرة واحدة)', 'Seller step (once)') + '</b><br>' + T('الصق Client Secret من Google Cloud ← Clients هنا، وبعدها اضغط «ربط الحساب». بدونه يرفض Google الربط (خطأ client_secret).', 'Paste the Client Secret from Google Cloud → Clients here, then press Link. Without it Google refuses (client_secret error).') + '<input type="password" id="drvSecret" dir="ltr" placeholder="Client Secret" style="margin-top:6px"></div>' : '')
           + '<div class="row"><button type="button" class="btn green" id="drvLink">' + ((window.__rodoBkPkce && window.__rodoBkPkce()) ? '🔐 ' + T('تسجيل الدخول بحساب Google', 'Sign in with Google') : T('ربط الحساب', 'Link account')) + '</button></div>'
           + '<small>' + ((window.__rodoBkPkce && window.__rodoBkPkce()) ? T('ستظهر كل حسابات Google على هاتفك لتختار منها، ثم توافق مرة واحدة ويبدأ الرفع تلقائيًا.', 'Pick any Google account on this phone, approve once, and uploads start automatically.') : T('توافق على الوصول من Google مرة واحدة فقط، ثم يتم الرفع تلقائيًا.', 'Approve access once, then uploads are automatic.')) + '</small>')
       + '<label class="row" style="margin-top:10px"><input type="checkbox" id="drvAuto"' + (autoOn() ? ' checked' : '') + '> ' + T('رفع تلقائي', 'Automatic upload') + '</label>'
