@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612271233,"native":1,"date":"2026-12-27T12:33:28Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.2.0","build":2612271255,"native":1,"date":"2026-12-27T12:55:30Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -224,6 +224,11 @@ window.RODO_APP={"version":"1.1.0","build":2612271233,"native":1,"date":"2026-12
     var sep = document.createElement('div'); sep.className = 'rodo-sm-sep'; m.appendChild(sep);
     if (on && lsGet('rodo_follow_only') !== '1') item(T('استبدال كامل من Drive (طوارئ)', 'Full replace from Drive (emergency)'), T('يمسح بيانات هذا الجهاز ويضع نسخة Drive، بتأكيد مضاعف', 'Wipes this device data and loads the Drive copy, double-confirmed'), '', window.rodoDriveRestoreLatest);
     item(on ? T('إعدادات Google Drive', 'Google Drive settings') : T('ربط Google Drive', 'Link Google Drive'), T('النسخ الاحتياطي والربط والاستعادة', 'Backup, linking and restore'), on ? '' : 'primary', openDriveSettings);
+    try {   /* build stamp: shows at a glance whether the latest update reached this device */
+      var vb = document.createElement('div'); vb.style.cssText = 'text-align:center;font-size:11px;opacity:.55;padding:6px 0 2px';
+      vb.textContent = T('الإصدار ', 'Version ') + ((window.RODO_APP && window.RODO_APP.version) || '—') + ' · build ' + ((window.RODO_APP && window.RODO_APP.build) || '—');
+      m.appendChild(vb);
+    } catch (e) {}
     document.body.appendChild(m);
     var r = anchor.getBoundingClientRect(), w = m.offsetWidth || 276;
     var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, (window.innerWidth || 360) - w - 8));
@@ -14119,7 +14124,7 @@ setTimeout(fixAppIcons, 2600);
             + '<div class="rodo-bk-note">' + T('بعد النسخ تُفتح نافذة المشاركة/الإرسال إلى هذا البريد تلقائيًا. النسخة كاملة وتشمل المرفقات.', 'After the backup, the share/send window opens for this email automatically. The copy is complete and includes attachments.') + '</div>'
             : '<div class="rodo-bk-note">' + T('الوجهة: ', 'Destination: ') + E(dest) + ' • ' + T('يُحفظ أحدث 3 نسخ فقط.', 'Only the newest 3 copies are kept.') + '</div>')
       + '</div>'
-      + (off ? '' :
+      + (true ? '' :
         '<div class="rodo-bk-lock' + (locked ? ' on' : '') + '" role="group" aria-label="' + T('وضع التعديل والنسخ', 'Editing and backup mode') + '">'
         + '<span class="rodo-bk-lock-ico" aria-hidden="true">' + lockGlyph(locked) + '</span>'
         + '<span class="rodo-bk-lock-tx"><b>' + (locked ? T('وضع العرض فقط', 'View-only mode') : T('وضع التحرير', 'Editing mode')) + '</b>'
