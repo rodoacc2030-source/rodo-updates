@@ -1,9 +1,9 @@
 {
   "version": "1.1.0",
-  "build": 2612270700,
+  "build": 2612270702,
   "minNative": 1,
-  "sha256": "87dd8ae0dbff051f39b7f9f29be3ca4f114e216e87c3ca77327f38cdc39ff55c",
-  "size": 3435560,
+  "sha256": "7d4025022e9a39d8fa4811ad4548df4e4019e720b236ff807a20a3249a460844",
+  "size": 3435645,
   "file": "app.html",
   "notes": "تسجيل الدخول بحساب Google على الكمبيوتر والآيفون أيضًا",
   "download": ""
