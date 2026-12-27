@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.1.0","build":2612270702,"native":1,"date":"2026-12-27T07:02:14Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.1.0","build":2612270803,"native":1,"date":"2026-12-27T08:03:20Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -87,7 +87,7 @@ window.RODO_APP={"version":"1.1.0","build":2612270702,"native":1,"date":"2026-12
   function debounceMs() { return window.RODO_DRIVE_DEBOUNCE_MS || 8000; }
   function driveReady() {
     try {
-      return lsGet('rodo_drv_auto') !== '0' && window.__rodoDrive && typeof window.__rodoDrive.upload === 'function'
+      return lsGet('rodo_follow_only') !== '1' && lsGet('rodo_drv_auto') !== '0' && window.__rodoDrive && typeof window.__rodoDrive.upload === 'function'
         && typeof window.__rodoBkLinked === 'function' && window.__rodoBkLinked();
     } catch (e) { return false; }
   }
@@ -117,6 +117,11 @@ window.RODO_APP={"version":"1.1.0","build":2612270702,"native":1,"date":"2026-12
   /* ---- 3) Restore newest backup in one tap ------------------------------ */
   window.rodoDriveRestoreLatest = function () {
     if (!window.__rodoDrive || typeof window.__rodoDrive.restore !== 'function') return;
+    /* الاستعادة تستبدل بيانات هذا الجهاز كلها: تأكيد مضاعف، وللطوارئ فقط */
+    try {
+      if (!confirm(T('تنبيه: الاستعادة تستبدل كل بيانات هذا الجهاز بنسخة Drive، وأي تعديل لم يُرفع سيضيع.\nللحصول على الجديد فقط استخدم «مزامنة الأجهزة الآن».\n\nهل تريد الاستبدال الكامل؟', 'Warning: restore replaces ALL data on this device with the Drive copy; unsent edits will be lost.\nTo get only what is new, use "Sync devices now".\n\nReplace everything?'))) return;
+      if (!confirm(T('تأكيد أخير: استبدال كامل لبيانات هذا الجهاز؟', 'Final confirmation: replace all data on this device?'))) return;
+    } catch (e) {}
     window.__rodoDrive.restore();
     var n = 0, iv = setInterval(function () {
       var b = document.querySelector('#modalBody [data-set="0"]');
@@ -198,14 +203,17 @@ window.RODO_APP={"version":"1.1.0","build":2612270702,"native":1,"date":"2026-12
     }
     if (on) {
       item(T('رفع نسخة الآن', 'Back up now'), T('يرفع آخر التغييرات فورًا', 'Uploads the latest changes immediately'), 'primary', function () { window.__rodoDrive.upload(true); });
-      item(T('استعادة آخر نسخة', 'Restore latest backup'), T('تنزيل أحدث نسخة من Drive', 'Download the newest copy from Drive'), '', window.rodoDriveRestoreLatest);
     }
     if (on && window.rodoDriveSync) {
       var ds = window.rodoDriveSync.status(), ncf = window.rodoDriveSync.conflicts().length;
-      item(T('مزامنة الأجهزة الآن', 'Sync devices now'), ds.text, 'primary', function () { window.rodoDriveSync.syncNow(); });
+      item(T('دمج الآن (مزامنة الأجهزة)', 'Merge now (sync devices)'), ds.text, 'primary', function () { window.rodoDriveSync.syncNow(); });
+      var fo = window.rodoDriveSync.followOnly();
+      item(fo ? T('إيقاف وضع المتابعة', 'Turn off follow-only') : T('جهاز متابعة فقط', 'Follow-only device'),
+        fo ? T('يتطلب دخول المالك', 'Requires the owner') : T('يستقبل التحديثات ولا يرفع شيئًا', 'Receives updates, never uploads'), '', function () { window.rodoDriveSync.setFollowOnly(!fo); });
       if (ncf) item('⚠️ ' + T('مراجعة التعارضات', 'Review conflicts') + ' (' + ncf + ')', T('سجلات تغيّرت على جهازين', 'Records changed on two devices'), '', function () { window.rodoDriveSync.openConflicts(); });
     }
     var sep = document.createElement('div'); sep.className = 'rodo-sm-sep'; m.appendChild(sep);
+    if (on && lsGet('rodo_follow_only') !== '1') item(T('استبدال كامل من Drive (طوارئ)', 'Full replace from Drive (emergency)'), T('يمسح بيانات هذا الجهاز ويضع نسخة Drive، بتأكيد مضاعف', 'Wipes this device data and loads the Drive copy, double-confirmed'), '', window.rodoDriveRestoreLatest);
     item(on ? T('إعدادات Google Drive', 'Google Drive settings') : T('ربط Google Drive', 'Link Google Drive'), T('النسخ الاحتياطي والربط والاستعادة', 'Backup, linking and restore'), on ? '' : 'primary', openDriveSettings);
     document.body.appendChild(m);
     var r = anchor.getBoundingClientRect(), w = m.offsetWidth || 276;
@@ -15174,14 +15182,39 @@ function showUpdateBanner(f){
   bar.id = 'rodoCloudUpdate';
   var when = '';
   try{ when = new Date(f.modifiedTime).toLocaleString(localStorage.getItem('rodo_lang')==='en'?'en-GB':'ar-EG'); }catch(e){ when = f.modifiedTime||''; }
-  bar.innerHTML = '<span class="ico">☁️</span>'
-    + '<div class="tx"><b>'+T('يوجد تحديث أحدث لهذه الشركة على Google Drive','A newer copy for this company is on Google Drive')+'</b>'
-    + '<small>'+E(when)+' — '+T('الاستعادة تستبدل قاعدة هذا الجهاز. إذا كانت لديك تعديلات محلية غير مرفوعة، صدّر نسخة محلية منها أولًا.','Restoring replaces this device database. If you have local edits that are not uploaded, export a local backup first.')+'</small></div>'
-    + '<div class="acts"><button type="button" class="btn green sm" onclick="rodoCloudRestore()">'+T('استعادة الأحدث','Restore latest')+'</button>'
-    + '<button type="button" class="btn ghost sm" onclick="rodoCloudIgnore()">'+T('لاحقًا','Later')+'</button></div>';
+  var merge = false;
+  try{ merge = !!(window.rodoDriveSync && window.rodoDriveSync.configured && window.rodoDriveSync.configured()); }catch(e){}
+  if(merge){
+    /* device sync is on: the default action MERGES new changes and never replaces local data */
+    bar.innerHTML = '<span class="ico">☁️</span>'
+      + '<div class="tx"><b>'+T('تحديثات جديدة من جهاز آخر','New updates from another device')+'</b>'
+      + '<small>'+E(when)+' — '+T('الدمج يضيف الجديد فقط ولا يمسح شيئًا من بيانات هذا الجهاز.','Merging adds only what is new and never removes anything from this device.')+'</small></div>'
+      + '<div class="acts"><button type="button" class="btn green sm" onclick="rodoCloudMerge()">'+T('دمج الآن','Merge now')+'</button>'
+      + '<button type="button" class="btn ghost sm" onclick="rodoCloudIgnore()">'+T('لاحقًا','Later')+'</button></div>';
+  }else{
+    bar.innerHTML = '<span class="ico">☁️</span>'
+      + '<div class="tx"><b>'+T('يوجد تحديث أحدث لهذه الشركة على Google Drive','A newer copy for this company is on Google Drive')+'</b>'
+      + '<small>'+E(when)+' — '+T('الاستعادة تستبدل قاعدة هذا الجهاز. إذا كانت لديك تعديلات محلية غير مرفوعة، صدّر نسخة محلية منها أولًا.','Restoring replaces this device database. If you have local edits that are not uploaded, export a local copy first.')+'</small></div>'
+      + '<div class="acts"><button type="button" class="btn green sm" onclick="rodoCloudRestore()">'+T('استعادة الأحدث','Restore latest')+'</button>'
+      + '<button type="button" class="btn ghost sm" onclick="rodoCloudIgnore()">'+T('لاحقًا','Later')+'</button></div>';
+  }
   document.body.appendChild(bar);
   window.__rodoCloudPending = { id:f.id, at:f.modifiedTime||new Date().toISOString() };
 }
+window.__rodoShowUpdateBanner = showUpdateBanner;
+window.rodoCloudMerge = function(){
+  var p = window.__rodoCloudPending;
+  try{ window.rodoCloudIgnore(); }catch(e){}
+  try{
+    var r = window.rodoDriveSync && window.rodoDriveSync.syncNow();
+    toast(T('جارٍ دمج التحديثات…','Merging updates…'),'ok');
+    Promise.resolve(r).then(function(){
+      if(p){ setEntry({ lastSync:p.at, pending:false, remoteAt:p.at }); }
+      update();
+      toast(T('تم الدمج','Merged'),'ok');
+    },function(){ toast(T('تعذر الدمج الآن، أعد المحاولة','Could not merge now, try again'),'err'); });
+  }catch(e){ toast(String(e.message||e),'err'); }
+};
 window.rodoCloudRestore = function(){
   var p = window.__rodoCloudPending;
   if(!p || !p.id) return;
@@ -32310,6 +32343,33 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   function safeDev(d) { return String(d || 'dev').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'dev'; }
 
   /* ======================================================================
+     0) وضع «جهاز متابعة فقط» (للمدراء): يستقبل ويدمج كل جديد ولا يرفع شيئًا
+        - يُقفل القفل العلوي (وضع العرض) ويُعاد قفله إن فُتح
+        - لا يكتب إلى Drive (لا دفعات ولا نسخ احتياطية)
+        - إيقافه يتطلب المالك
+     ====================================================================== */
+  var FOLLOW_KEY = 'rodo_follow_only';
+  function followOnly() { try { return localStorage.getItem(FOLLOW_KEY) === '1'; } catch (e) { return false; } }
+  function lockedNow() { try { return !!(window.rodoGlobalLocked && window.rodoGlobalLocked()); } catch (e) { return false; } }
+  function enforceFollow() {
+    if (!followOnly() || lockedNow()) return;
+    try { if (window.rodoSetViewOnly) window.rodoSetViewOnly(true); } catch (e) {}
+  }
+  function isOwner() { try { var c = window.__khCur && window.__khCur(); return !!(c && c.owner); } catch (e) { return false; } }
+  function say(m, k) { try { if (typeof toast === 'function') toast(m, k || 'ok'); } catch (e) {} }
+  function setFollow(on) {
+    if (!on && !isOwner()) { say(T('إيقاف وضع المتابعة يتطلب دخول المالك', 'Turning off follow-only mode requires the owner'), 'err'); return false; }
+    try { if (on) localStorage.setItem(FOLLOW_KEY, '1'); else localStorage.removeItem(FOLLOW_KEY); } catch (e) {}
+    if (on) enforceFollow();
+    else { try { if (window.rodoSetViewOnly) window.rodoSetViewOnly(false); } catch (e) {} }
+    say(on ? T('هذا الجهاز الآن للمتابعة فقط: يستقبل ولا يرفع', 'This device is now follow-only: it receives and never uploads')
+           : T('تم إيقاف وضع المتابعة', 'Follow-only mode turned off'), 'ok');
+    return true;
+  }
+  document.addEventListener('rodo-lock-change', function () { setTimeout(enforceFollow, 50); });
+  setInterval(enforceFollow, 2000);
+
+  /* ======================================================================
      1) محوّل التخزين: Google Drive الحقيقي (REST) — يمكن استبداله في الاختبار
      ====================================================================== */
   function driveAdapter() {
@@ -32489,6 +32549,8 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     /* ---- rodo_push ---- */
     function push(args) {
       return serial(async function () {
+        /* جهاز متابعة فقط: لا يكتب أي شيء في Drive أبدًا (ضمان صلب مهما حدث في الواجهة) */
+        if (followOnly()) return { v: 2, applied: [], conflicts: [] };
         await refresh();
         var self = String(args.p_device || dev()), items = args.p_changes || [], applied = [], conflicts = [], batch = [];
         items.forEach(function (it) {
@@ -32659,6 +32721,8 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   window.__rodoDriveSync = true;
   window.rodoDriveSync = {
     enable: enable,
+    followOnly: followOnly,
+    setFollowOnly: setFollow,
     configured: configured,
     linked: linked,
     conflicts: conflicts,
@@ -32670,6 +32734,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     status: function () {
       var cf = conflicts().length, p = pendingCount();
       if (!linked()) return { level: 'bad', text: T('Drive غير مرتبط', 'Drive not linked') };
+      if (followOnly()) return { level: 'ok', text: T('جهاز متابعة: يستقبل ولا يرفع', 'Follow-only device: receives, never uploads') };
       if (!configured()) return { level: 'off', text: T('المزامنة لم تُفعَّل بعد', 'Sync not enabled yet') };
       if (cf) return { level: 'warn', text: cf + ' ' + T('تعارض للمراجعة', 'conflict(s) to review') };
       if (p) return { level: 'busy', text: p + ' ' + T('تغيير بانتظار الإرسال', 'pending change(s)') };
