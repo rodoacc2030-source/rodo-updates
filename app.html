@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.2.0","build":2612271307,"native":1,"date":"2026-12-27T13:07:15Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.3.0","build":2612280506,"native":1,"date":"2026-12-28T05:06:11Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -777,7 +777,7 @@ for(var o in m){try{var n=m[o];if(localStorage.getItem(n)===null&&localStorage.g
 
 <script>(function(){document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(k==='i'||k==='j'||k==='c'))){e.preventDefault();return false}},true)})();</script>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src blob:; connect-src https:; worker-src 'self'; manifest-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://api.groq.com https://*.github.io https://rodo-drive.local https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1769d2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -3277,7 +3277,7 @@ window.rodoFixOrphans=function(){return false};
 var PCSS="\n    @page { size: A4; margin: 12mm; }\n    * { box-sizing: border-box; }\n    body { font-family: 'Tajawal','Segoe UI', Tahoma, Arial, sans-serif; direction: rtl; color:#1b2635; margin:0; padding:0; font-size:12px; line-height:1.55; font-variant-numeric: tabular-nums; }\n    .phead { display:flex; align-items:center; gap:14px; border-bottom:2px solid #1b2f4b; padding-bottom:12px; margin-bottom:16px; }\n    .plogo { width:56px; height:56px; flex:0 0 56px; border:1px solid #d5dce5; border-radius:8px; overflow:hidden; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:24px; color:#1b2f4b; }\n    .plogo img { width:100%; height:100%; object-fit:contain; }\n    .plogo.dark { background:#000; border-color:#000; }\n    .plogo.mono { background:#1b2f4b; color:#fff; border-color:#1b2f4b; }\n    .ptitle { flex:1; }\n    .ptitle h1 { margin:0; font-size:21px; color:#1b2f4b; font-weight:800; }\n    .ptitle .psub { display:inline-block; margin-top:5px; padding:2px 10px; border:1px solid #1b2f4b; border-radius:4px; font-size:12px; font-weight:700; color:#1b2f4b; }\n    .pmeta { text-align:left; font-size:11px; color:#4b5a6b; line-height:1.8; }\n    .pmeta b { color:#1b2635; font-weight:700; }\n    .pinfo { display:grid; grid-template-columns:1fr 1fr; gap:6px 24px; margin-bottom:14px; font-size:12.5px; background:#f6f8fa; border:1px solid #dfe5ec; border-radius:6px; padding:12px 14px; }\n    .pinfo b { color:#4b5a6b; font-weight:600; }\n    table { width:100%; border-collapse:collapse; margin-bottom:14px; }\n    th { background:#eef2f6; color:#1b2635; padding:8px 6px; text-align:right; font-size:11.5px; font-weight:700; border:1px solid #c9d2dc; }\n    td { padding:7px 6px; border:1px solid #d5dce5; font-size:12px; }\n    tbody tr:nth-child(even) { background:#fafbfc; }\n    tfoot td, tfoot th { background:#eef2f6; font-weight:800; }\n    .ptotals { display:flex; flex-direction:column; align-items:flex-start; margin-right:auto; width:60%; margin-left:auto; border:1px solid #dfe5ec; border-radius:6px; padding:12px 14px; background:#f6f8fa; }\n    .ptotals > div { display:flex; justify-content:space-between; width:100%; padding:4px 0; font-size:12.5px; }\n    .ptotals > div.big { border-top:2px solid #1b2f4b; margin-top:6px; padding-top:8px; font-size:16px; font-weight:800; color:#1b2f4b; }\n    .pnotes { background:#fdf6e7; border:1px solid #f1dca5; border-radius:6px; padding:10px; font-size:12px; margin-bottom:14px; }\n    .psign { display:flex; justify-content:space-between; margin-top:50px; font-size:12.5px; }\n    .psign > div { border-top:1px solid #94a3b8; padding-top:6px; width:180px; text-align:center; color:#4b5a6b; }\n    @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }\n  \n    thead { display: table-header-group; }\n    tr, .ptotals, .pinfo, .psign, .pnotes { break-inside: avoid; page-break-inside: avoid; }\n    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }";
 function fullDoc(title,body){
   var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>'+ESC(title)+'</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><style>'+PCSS+'</style><style id="rodoPrintFont">'+(window.rodoFontCss?window.rodoFontCss():'')+'</style></head><body>'+(window.khStripForPrint?khStripForPrint(body):body)+'</body></html>';
-  if(window.khPrintDoc){var out=html;try{khPrintDoc({open:function(){},close:function(){},fonts:null,write:function(h){out=h}}).write(html)}catch(e){}html=out}
+  if(window.khPrintDoc&&!(window.__rodoPrintLock&&window.__rodoPrintLock.raw)){var out=html;try{khPrintDoc({open:function(){},close:function(){},fonts:null,write:function(h){out=h}}).write(html)}catch(e){}html=out}
   return html;
 }
 function blobUrl(html){return URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))}
@@ -3322,7 +3322,7 @@ function webSave(blob,name,file){
 }
 function anchorSave(blob,name){
   var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';a.dataset.raw='1';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(u)},60000);return 'download';
+  setTimeout(function(){URL.revokeObjectURL(u)},60000);return Promise.resolve('download');
 }
 
 /* ---- PDF engine: same fonts, colours and layout as the printed page ---- */
@@ -3351,16 +3351,53 @@ function tajawalCss(){
 function cleanCss(css){
   return css.replace(/@page\s*\{[^}]*\}/g,'').replace(/@media\s+print\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'').replace(/(^|[}\s,])(body|html)(?=\s*\{)/g,'$1.rpdf');
 }
-function mkPdf2(pages,mg){
-  var enc=new TextEncoder(),parts=[],off=0,xr=[],N=pages.length,PW=595.28,PH=841.89,W=PW-2*mg;
+/* ---- print options: paper, orientation, margins, scale, text size, quality (remembered on this device) ---- */
+var PAPERS={A3:[297,420],A4:[210,297],A5:[148,210],A6:[105,148],Letter:[215.9,279.4],Legal:[215.9,355.6],Executive:[184.1,266.7],R80:[80,0],R76:[76,0],R58:[58,0]};
+var PNAME={A3:'A3',A4:'A4',A5:'A5',A6:'A6',Letter:'Letter',Legal:'Legal',Executive:'Executive',R80:['إيصال حراري 80 مم','Thermal receipt 80 mm'],R76:['إيصال 76 مم','Receipt 76 mm'],R58:['إيصال حراري 58 مم','Thermal receipt 58 mm'],custom:['مقاس مخصص','Custom size']};
+var PO_KEY='rodo_print_opts_v1',PO_DEF={paper:'A4',orient:'p',margin:12,scale:100,fs:100,q:'std',cw:210,ch:297};
+function clampPO(o){
+  o.margin=Math.min(30,Math.max(0,+o.margin||0));o.scale=Math.min(150,Math.max(40,+o.scale||100));o.fs=Math.min(160,Math.max(70,+o.fs||100));
+  o.cw=Math.min(1000,Math.max(30,+o.cw||210));o.ch=Math.min(2000,Math.max(0,+o.ch||0));
+  if(!PAPERS[o.paper]&&o.paper!=='custom')o.paper='A4';if(o.orient!=='l')o.orient='p';if(o.q!=='hi')o.q='std';return o}
+function getPO(){var o={},k,s=null;for(k in PO_DEF)o[k]=PO_DEF[k];try{s=JSON.parse(localStorage.getItem(PO_KEY)||'null')}catch(e){}if(s)for(k in PO_DEF)if(s[k]!=null)o[k]=s[k];return clampPO(o)}
+function setPO(o){try{localStorage.setItem(PO_KEY,JSON.stringify(clampPO(o)))}catch(e){}}
+/* page geometry in mm. roll = continuous paper (receipt printers): the height follows the content */
+function geom(o,lk){
+  if(lk&&lk.w)return {w:lk.w,h:lk.h||0,roll:!lk.h,mg:lk.margin||0};
+  var d=o.paper==='custom'?[o.cw,o.ch]:PAPERS[o.paper],w=d[0],h=d[1],roll=!h;
+  if(!roll&&o.orient==='l'){var t=w;w=h;h=t}
+  return {w:w,h:h,roll:roll,mg:roll?Math.min(o.margin,6):o.margin};
+}
+var ROLLCSS='.phead{flex-direction:column;text-align:center;gap:4px;padding-bottom:6px;margin-bottom:8px}.plogo{width:40px;height:40px;flex:0 0 40px}.ptitle h1{font-size:15px}.pmeta{text-align:center;font-size:10px;line-height:1.5}'
+ +'.pinfo{grid-template-columns:1fr;gap:2px;padding:6px 8px;font-size:11px;margin-bottom:8px}table{margin-bottom:8px}th,td{padding:3px 2px;font-size:10px}tbody tr:nth-child(even){background:#fff}'
+ +'.ptotals{width:100%;padding:6px 8px;margin:0 0 8px}.ptotals>div{font-size:11px}.ptotals>div.big{font-size:13px}.pnotes{font-size:10.5px;padding:6px}.psign{margin-top:18px;font-size:10.5px}.psign>div{width:44%}';
+/* mode 'print' (iframe / system dialog): real @page + zoom. mode 'pdf' (own PDF engine): only text sizes; page size/margins/scale are applied by the engine */
+function applyPO(html,o,lk,mode){
+  var G=geom(o,lk),raw=!!(lk&&lk.raw),f=raw?1:o.fs/100,z=raw?1:o.scale/100,cwmm=G.w-2*G.mg,css='';
+  html=String(html).replace(/@page\s*\{[^}]*\}/g,'').replace(/<style id="rodoPO">[\s\S]*?<\/style>/,'');
+  if(mode==='print'){
+    css+='@page{'+(G.roll?'':'size:'+G.w+'mm '+G.h+'mm;')+'margin:'+G.mg+'mm}';
+    css+='html,body{margin:0}body{width:'+(cwmm/z).toFixed(2)+'mm'+(z!==1?';zoom:'+z:'')+'}';
+    css+='@media screen{html{background:#dfe4ea}body{background:#fff;padding:'+(G.mg/z).toFixed(2)+'mm;box-sizing:content-box;margin:0 auto!important;min-height:'+(G.roll?'20':((G.h-2*G.mg)/z).toFixed(2))+'mm}}';
+  }
+  if(!raw){
+    if(f!==1)css+='body{font-size:'+(12*f).toFixed(2)+'px}td{font-size:'+(12*f).toFixed(2)+'px}th{font-size:'+(11.5*f).toFixed(2)+'px}.pinfo{font-size:'+(12.5*f).toFixed(2)+'px}.ptotals>div{font-size:'+(12.5*f).toFixed(2)+'px}.pnotes,.psign{font-size:'+(12*f).toFixed(2)+'px}';
+    if(G.roll)css+=ROLLCSS.replace(/(\d+(?:\.\d+)?)px/g,function(m,n){return (+n*f).toFixed(2)+'px'});
+  }
+  return html.replace('</head>','<style id="rodoPO">'+css+'</style></head>');
+}
+
+function mkPdf2(pages,PWmm,PHmm,roll,mgmm,cw){
+  var enc=new TextEncoder(),parts=[],off=0,xr=[],N=pages.length,K=72/25.4,PW=PWmm*K,mg=mgmm*K,W=PW-2*mg;
   function push(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);off+=b.length}
   function obj(n,s){xr[n]=off;push(n+' 0 obj\n'+s+'\nendobj\n')}
+  function f2(v){return v.toFixed(2)}
   push('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
   var kids=[];for(var i=0;i<N;i++)kids.push((3+i*3)+' 0 R');
   obj(2,'<< /Type /Pages /Count '+N+' /Kids ['+kids.join(' ')+'] >>');
   pages.forEach(function(p,i){
-    var b=3+i*3,h=p.pxH*(W/p.cw),cs='q '+W.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+mg.toFixed(2)+' '+(PH-mg-h).toFixed(2)+' cm /Im'+i+' Do Q';
-    obj(b,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im'+i+' '+(b+2)+' 0 R >> >> /Contents '+(b+1)+' 0 R >>');
+    var b=3+i*3,h=p.pxH*(W/cw),PH=roll?(h+2*mg):PHmm*K,cs='q '+f2(W)+' 0 0 '+f2(h)+' '+f2(mg)+' '+f2(PH-mg-h)+' cm /Im'+i+' Do Q';
+    obj(b,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources << /XObject << /Im'+i+' '+(b+2)+' 0 R >> >> /Contents '+(b+1)+' 0 R >>');
     obj(b+1,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
     xr[b+2]=off;push((b+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.b.length+' >>\nstream\n');push(p.b);push('\nendstream\nendobj\n');
   });
@@ -3369,9 +3406,13 @@ function mkPdf2(pages,mg){
   push('trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
   return new Blob(parts,{type:'application/pdf'});
 }
-/* html -> A4 PDF with 12 mm margins; pages never cut through a table row or a block */
+/* html -> PDF of any page size (opts.G = {w,h,roll,mg} in mm, opts.z = scale, opts.q = 'hi'|'std').
+   Without opts.G: A4 with 12 mm margins (margin:0 = full bleed). Pages never cut through a table row or a block. */
 function pdfFromHtml2(html,opts){
-  opts=opts||{};var margin=opts.margin===0?0:34.02,CW=margin?703:794,PHPX=margin?1031:1123,S=2;
+  opts=opts||{};
+  var G=opts.G||{w:210,h:297,roll:false,mg:opts.margin===0?0:12},z=opts.z||1,S=opts.q==='hi'?3:2,JQ=opts.q==='hi'?.95:.92;
+  function px(mm){return mm*96/25.4}
+  var CW=Math.max(60,Math.round(px(G.w-2*G.mg)/z)),PHPX=G.roll?12000:Math.max(200,Math.floor(px(G.h-2*G.mg)/z));
   return tajawalCss().then(function(fonts){
     var doc=new DOMParser().parseFromString(html,'text/html'),ser=new XMLSerializer();
     var css=cleanCss([].map.call(doc.querySelectorAll('style'),function(s){return s.textContent}).join('\n'));
@@ -3395,22 +3436,32 @@ function pdfFromHtml2(html,opts){
       svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+CW+'" height="'+h+'"><foreignObject x="0" y="0" width="'+CW+'" height="'+h+'">'+x+'</foreignObject></svg>',img=new Image();
       img.onload=function(){try{
         var c=document.createElement('canvas');c.width=CW*S;c.height=Math.round(h*S);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
-        var d=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),u=new Uint8Array(d.length),k;for(k=0;k<d.length;k++)u[k]=d.charCodeAt(k);
-        ok({b:u,w:c.width,h:c.height,pxH:h,cw:CW});
+        var d=atob(c.toDataURL('image/jpeg',JQ).split(',')[1]),u=new Uint8Array(d.length),k;for(k=0;k<d.length;k++)u[k]=d.charCodeAt(k);
+        ok({b:u,w:c.width,h:c.height,pxH:h});
       }catch(e){no(e)}};
       img.onerror=function(){no(new Error('render'))};
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     })}
     var out=[],p=Promise.resolve();
     cuts.forEach(function(seg){p=p.then(function(){return page(seg)}).then(function(r){out.push(r)})});
-    return p.then(function(){return mkPdf2(out,margin)});
+    return p.then(function(){return mkPdf2(out,G.w,G.h,G.roll,G.mg,CW)});
   });
 }
 window.rodoPdf2=pdfFromHtml2;window.rodoPdfFromHtml=pdfFromHtml2;
+/* the saved print options decide the page; lk = fixed page of a special document (barcode labels) */
+function pdfJob(html,lk){var o=getPO(),G=geom(o,lk);return {html:applyPO(html,o,lk,'pdf'),G:G,z:(lk&&lk.raw)?1:o.scale/100,q:o.q,o:o,printHtml:applyPO(html,o,lk,'print')}}
+function desktopPdf(job){
+  if(!(window.rodoDesktopPdf&&window.rodoDesktopPdf.make))return Promise.reject(new Error('no-desktop-pdf'));
+  return tajawalCss().then(function(fonts){
+    var h=job.printHtml.replace('</head>','<style>'+(fonts||'')+'</style></head>');
+    return window.rodoDesktopPdf.make({html:h,w:job.G.w,h:job.G.h,roll:job.G.roll,mg:job.G.mg});
+  }).then(function(b64){var d=atob(b64),u=new Uint8Array(d.length),k;for(k=0;k<d.length;k++)u[k]=d.charCodeAt(k);return new Blob([u],{type:'application/pdf'})});
+}
 function exportPdf(title,html,opts){
+  opts=opts||{};var lk=opts.lock!==undefined?opts.lock:null,job=pdfJob(html,lk);
   toast(TT('جارٍ تجهيز ملف PDF…','Preparing PDF…'),'ok',2000);
-  return pdfFromHtml2(html,opts)
-    .catch(function(e){console.error('pdf2',e);return typeof legacyPdf==='function'?legacyPdf(html):Promise.reject(e)})
+  return desktopPdf(job)
+    .catch(function(){return pdfFromHtml2(job.html,{G:job.G,z:job.z,q:job.q}).catch(function(e){console.error('pdf2',e);return typeof legacyPdf==='function'?legacyPdf(job.html):Promise.reject(e)})})
     .then(function(b){return saveFile(b,safeName(title)+' '+todayStr()+'.pdf').then(function(r){
         if(r==='cancel')return;
         if(r==='saved')toast(TT('تم حفظ ملف PDF في مجلد التنزيلات (Downloads)','PDF saved to your Downloads folder'),'ok',4500);
@@ -3419,25 +3470,34 @@ function exportPdf(title,html,opts){
       })})
     .catch(function(e){
       console.error('pdf',e);
-      if(window.AndroidPrint&&typeof AndroidPrint.printCurrentPage==='function'){toast(TT('اختر «حفظ كملف PDF» من شاشة الطباعة','Choose “Save as PDF” in the print screen'),'warn',4000);return printNative(title,html)}
+      if(window.AndroidPrint&&typeof AndroidPrint.printCurrentPage==='function'){toast(TT('اختر «حفظ كملف PDF» من شاشة الطباعة','Choose “Save as PDF” in the print screen'),'warn',4000);return printNative(title,job.html)}
       toast(TT('تعذر إنشاء ملف PDF','Could not create the PDF')+' ('+(e&&e.message||e)+')','err',6000);
     });
 }
 window.rodoExportPdf=exportPdf;
 
+
 /* ---- print: preview window with Print / Download PDF ---- */
 var CAP=null,LAST=null;
+/* a special document (barcode labels...) can fix the page: set window.__rodoPrintLock = {w,h,margin,raw,hideOpts,title} just before printHTML */
 window.printHTML=function(title,body){
-  var html=fullDoc(title,body);
-  LAST={title:title,html:html};
+  var html=fullDoc(title,body),lk=window.__rodoPrintLock||null;window.__rodoPrintLock=null;
+  LAST={title:title,html:html,lock:lk};
   if(CAP){CAP.data=LAST;return}
-  openPreview(title,html);
+  openPreview(title,html,lk);
 };
 var PPCSS='#rodoPP{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.72);display:flex;flex-direction:column}'
 +'#rodoPP .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:calc(10px + max(env(safe-area-inset-top,0px),var(--wv-top,0px))) calc(14px + env(safe-area-inset-right,0px)) 10px calc(14px + env(safe-area-inset-left,0px));background:var(--card,#fff);border-bottom:1px solid var(--border,#e2e8f0)}'
 +'#rodoPP .bar b{flex:1;min-width:140px;font-size:14px}'
 +'#rodoPP .note{padding:8px 14px;background:#fef3c7;color:#92400e;font-size:12.5px}'
-+'#rodoPP iframe{flex:1;width:100%;border:0;background:#fff}'
++'#rodoPP .opts{display:none;gap:10px 14px;flex-wrap:wrap;align-items:flex-end;padding:10px 14px;background:var(--card,#fff);border-bottom:1px solid var(--border,#e2e8f0);max-height:42vh;overflow:auto}'
++'#rodoPP .opts.on{display:flex}#rodoPP .opts label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted,#64748b)}'
++'#rodoPP .opts select,#rodoPP .opts input{min-width:96px;padding:6px 8px;border-radius:8px;border:1px solid var(--border,#cbd5e1);background:var(--bg,#fff);color:var(--text,#0f172a);font:inherit;font-size:13px}'
++'#rodoPP .opts input[type=number]{width:84px;min-width:0}#rodoPP .opts .chips{display:flex;gap:6px;flex-wrap:wrap;width:100%}'
++'#rodoPP .opts .chip{padding:5px 11px;border-radius:99px;border:1px solid var(--border,#cbd5e1);background:var(--bg,#fff);color:var(--text,#0f172a);font:inherit;font-size:12px;cursor:pointer}#rodoPP .opts .chip.on{background:#1b2f4b;color:#fff;border-color:#1b2f4b}'
++'#rodoPP .stage{flex:1;overflow:auto;background:#cfd6df;padding:12px;-webkit-overflow-scrolling:touch}'
++'#rodoPP .sheet{margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.28);position:relative}'
++'#rodoPP iframe{border:0;background:#fff;position:absolute;top:0;left:0;transform-origin:0 0}'
 +'.rodo-dl{white-space:nowrap}';
 if(IS_WV){var _r=document.documentElement.style;
   /* Capacitor app: the native theme keeps the WebView below the system bars (see scripts/patch-android.mjs), so env() is exact and no extra padding is added.
@@ -3450,9 +3510,9 @@ if(IS_WV){var _r=document.documentElement.style;
 (function(){var _d=document.createElement('style');_d.textContent='.rodo-bottombar{justify-content:flex-start!important}html[dir=rtl] .rodo-bottombar,html[dir=rtl] #rodoPP .bar{direction:rtl}html[dir=ltr] .rodo-bottombar,html[dir=ltr] #rodoPP .bar{direction:ltr}';document.head.appendChild(_d)})();
 (function(){var s=document.createElement('style');s.textContent=PPCSS;document.head.appendChild(s)})();
 function closePreview(){try{var _r=document.getElementById('rodoPrintRoot');if(_r)_r.remove()}catch(e){}var o=g('rodoPP');if(o){var f=o.querySelector('iframe');if(f&&f.dataset.u)URL.revokeObjectURL(f.dataset.u);o.remove()}}
-function doPrint(f,title,html){
+function doPrint(f,title,html,lk){
   try{f.contentWindow.focus();f.contentWindow.print()}
-  catch(e){toast(TT('تعذر فتح نافذة الطباعة — جارٍ تجهيز PDF','Print dialog unavailable — preparing PDF'),'warn',3000);exportPdf(title,html)}
+  catch(e){toast(TT('تعذر فتح نافذة الطباعة — جارٍ تجهيز PDF','Print dialog unavailable — preparing PDF'),'warn',3000);exportPdf(title,html,{lock:lk})}
 }
 function rmPrintRoot(){var o=document.getElementById('rodoPrintRoot');if(o)o.remove()}
 /* APK: print the report through Android's print screen (printer / Save as PDF) */
@@ -3473,22 +3533,61 @@ function printNative(title,html){
     setTimeout(rmPrintRoot,120000);
   });
 }
-function openPreview(title,html){
+function openPreview(title,html,lk){
   closePreview();
   var o=document.createElement('div');o.id='rodoPP';
+  var PO=getPO(),locked=!!(lk&&lk.w),fixed=!!(lk&&lk.hideOpts);
+  function opt(v,txt,cur){return '<option value="'+v+'"'+(cur===v?' selected':'')+'>'+txt+'</option>'}
+  function pname(k){var n=PNAME[k];return typeof n==='string'?n:TT(n[0],n[1])}
+  function panel(){
+    var s='<div class="chips">'
+      +[['A4','A4'],['A5','A5'],['R80',TT('إيصال 80 مم','Receipt 80 mm')],['R58',TT('إيصال 58 مم','Receipt 58 mm')]].map(function(c){return '<button type="button" class="chip'+(PO.paper===c[0]?' on':'')+'" data-p="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div>';
+    s+='<label>'+TT('الورق','Paper')+'<select data-k="paper">'+Object.keys(PAPERS).map(function(k){return opt(k,pname(k),PO.paper)}).join('')+opt('custom',pname('custom'),PO.paper)+'</select></label>';
+    if(PO.paper==='custom')s+='<label>'+TT('العرض (مم)','Width (mm)')+'<input type="number" data-k="cw" min="30" max="1000" value="'+PO.cw+'"></label><label>'+TT('الارتفاع (مم، 0 = رول)','Height (mm, 0 = roll)')+'<input type="number" data-k="ch" min="0" max="2000" value="'+PO.ch+'"></label>';
+    if(!geom(PO).roll)s+='<label>'+TT('الاتجاه','Orientation')+'<select data-k="orient">'+opt('p',TT('عمودي','Portrait'),PO.orient)+opt('l',TT('أفقي','Landscape'),PO.orient)+'</select></label>';
+    s+='<label>'+TT('الهوامش (مم)','Margins (mm)')+'<select data-k="margin">'+[[0,TT('بلا','None')],[3,'3'],[6,TT('ضيقة 6','Narrow 6')],[12,TT('عادية 12','Normal 12')],[20,TT('واسعة 20','Wide 20')]].map(function(m){return opt(String(m[0]),m[1],String(PO.margin))}).join('')+'</select></label>';
+    s+='<label>'+TT('التكبير %','Scale %')+'<input type="number" data-k="scale" min="40" max="150" step="5" value="'+PO.scale+'"></label>';
+    s+='<label>'+TT('حجم الخط %','Text size %')+'<input type="number" data-k="fs" min="70" max="160" step="5" value="'+PO.fs+'"></label>';
+    s+='<label>'+TT('جودة PDF','PDF quality')+'<select data-k="q">'+opt('std',TT('عادية','Standard'),PO.q)+opt('hi',TT('عالية (ملف أكبر)','High (bigger file)'),PO.q)+'</select></label>';
+    return s;
+  }
   o.innerHTML='<div class="bar"><b>'+ESC(title)+'</b>'
    +'<button class="btn green" data-a="print">🖨 '+TT('طباعة','Print')+'</button>'
+   +'<button class="btn" data-a="pdf">⬇ PDF</button>'
+   +(fixed?'':'<button class="btn gray" data-a="opts">⚙ '+TT('خيارات الطباعة','Print options')+'</button>')
    +'<button class="btn red" data-a="close">✕ '+TT('إغلاق','Close')+'</button></div>'
-   +'<iframe></iframe>';
+   +(fixed?'':'<div class="opts" id="rodoPPopts"></div>')
+   +'<div class="stage"><div class="sheet"><iframe></iframe></div></div>';
   document.body.appendChild(o);
-  var f=o.querySelector('iframe'),u=blobUrl(String(html).replace('</head>','<style>@media screen{html{background:#e5e9ef}body{padding:12mm;max-width:210mm;margin:0 auto!important;box-sizing:border-box;background:#fff;min-height:100vh}}</style></head>'));f.dataset.u=u;f.src=u;
+  var f=o.querySelector('iframe'),sheet=o.querySelector('.sheet'),stage=o.querySelector('.stage'),pan=o.querySelector('#rodoPPopts'),cur='',tm=0;
+  function cur_html(mode){return applyPO(html,PO,lk,mode||'print')}
+  function load(){
+    var G=geom(PO,lk),Wpx=Math.round(G.w*96/25.4),fit=1;
+    cur=cur_html('print');
+    f.style.width=Wpx+'px';f.style.height='1100px';
+    f.onload=function(){try{
+      var h=Math.max(300,f.contentDocument.documentElement.scrollHeight+4);
+      fit=Math.min(1,(stage.clientWidth-24)/Wpx);if(!(fit>0))fit=1;
+      f.style.height=h+'px';f.style.transform='scale('+fit+')';
+      sheet.style.width=Math.round(Wpx*fit)+'px';sheet.style.height=Math.round(h*fit)+'px';
+    }catch(e){}};
+    f.srcdoc=cur;   /* srcdoc keeps the page's own origin, so the height can be measured even when the app runs from file:// (desktop) */
+  }
+  function again(){clearTimeout(tm);tm=setTimeout(load,160)}
+  if(pan){pan.innerHTML=panel();
+    pan.addEventListener('change',function(e){var t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;PO[k]=t.type==='number'?+t.value:t.value;if(k==='paper'&&PAPERS[PO.paper]&&PAPERS[PO.paper][1]===0&&PO.margin>6)PO.margin=3;PO=clampPO(PO);setPO(PO);pan.innerHTML=panel();again()});
+    pan.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;PO.paper=c.dataset.p;if(PAPERS[PO.paper][1]===0&&PO.margin>6)PO.margin=3;if(PAPERS[PO.paper][1]!==0&&PO.margin<3)PO.margin=12;PO=clampPO(PO);setPO(PO);pan.innerHTML=panel();again()});
+  }
   o.addEventListener('click',function(e){
     var b=e.target.closest('button[data-a]');if(!b)return;var a=b.dataset.a;
     if(a==='close')closePreview();
-    else if(a==='print'){if(IS_WV){if(window.AndroidPrint&&typeof AndroidPrint.printCurrentPage==='function')printNative(title,html).catch(function(){exportPdf(title,html)});else exportPdf(title,html)}else doPrint(f,title,html)}
+    else if(a==='opts'){pan.classList.toggle('on');setTimeout(load,60)}
+    else if(a==='pdf')exportPdf(title,html,{lock:lk});
+    else if(a==='print'){if(IS_WV){if(window.AndroidPrint&&typeof AndroidPrint.printCurrentPage==='function')printNative(title,cur_html('pdf')).catch(function(){exportPdf(title,html,{lock:lk})});else exportPdf(title,html,{lock:lk})}else doPrint(f,title,html,lk)}
   });
+  window.addEventListener('resize',function rs(){if(!g('rodoPP')){window.removeEventListener('resize',rs);return}again()});
   document.addEventListener('keydown',function esc(e){if(e.key==='Escape'&&g('rodoPP')){closePreview()}if(!g('rodoPP'))document.removeEventListener('keydown',esc)});
-  if(!IS_WV)f.addEventListener('load',function(){setTimeout(function(){if(g('rodoPP'))doPrint(f,title,html)},700)},{once:true});
+  load();
 }
 window.rodoPrintPreview=openPreview;
 window.rodoClosePreview=closePreview;
@@ -32826,6 +32925,436 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       return { level: 'ok', text: T('الأجهزة متزامنة', 'Devices in sync') };
     }
   };
+})();
+
+</script>
+<script id="rodo-mod-labels">
+/* rodo-labels.js — flexible barcode label printing (offline encoders: Code128, EAN-13, EAN-8, QR) */
+(function () {
+  'use strict';
+  var C128 = ["212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312", "132212", "221213", "221312", "231212", "112232", "122132", "122231", "113222", "123122", "123221", "223211", "221132", "221231", "213212", "223112", "312131", "311222", "321122", "321221", "312212", "322112", "322211", "212123", "212321", "232121", "111323", "131123", "131321", "112313", "132113", "132311", "211313", "231113", "231311", "112133", "112331", "132131", "113123", "113321", "133121", "313121", "211331", "231131", "213113", "213311", "213131", "311123", "311321", "331121", "312113", "312311", "332111", "314111", "221411", "431111", "111224", "111422", "121124", "121421", "141122", "141221", "112214", "112412", "122114", "122411", "142112", "142211", "241211", "221114", "413111", "241112", "134111", "111242", "121142", "121241", "114212", "124112", "124211", "411212", "421112", "421211", "212141", "214121", "412121", "111143", "111341", "131141", "114113", "114311", "411113", "411311", "113141", "114131", "311141", "411131", "211412", "211214", "211232", "2331112"];
+  function L(a, e) { try { if (typeof KT === 'function') return KT(a, e); } catch (x) {} return a; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function DB() { try { return db; } catch (e) { return {}; } }
+  function toast(m, k) { try { if (typeof window.toast === 'function') return window.toast(m, k); } catch (e) {} try { alert(m); } catch (e) {} }
+
+  /* ---------------- encoders: each returns a string of bar/space widths (bar first) ---------------- */
+  function code128(str) {
+    str = String(str);
+    var vals = [], start;
+    if (/^\d+$/.test(str) && str.length % 2 === 0 && str.length >= 2) {
+      start = 105;
+      for (var i = 0; i < str.length; i += 2) vals.push(parseInt(str.substr(i, 2), 10));
+    } else {
+      start = 104;
+      for (var j = 0; j < str.length; j++) {
+        var c = str.charCodeAt(j);
+        if (c < 32 || c > 126) return null;
+        vals.push(c - 32);
+      }
+    }
+    var sum = start;
+    for (var k = 0; k < vals.length; k++) sum += vals[k] * (k + 1);
+    var all = [start].concat(vals, [sum % 103, 106]);
+    return all.map(function (v) { return C128[v]; }).join('');
+  }
+  var EL = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+  function inv(s) { return s.replace(/[01]/g, function (c) { return c === '0' ? '1' : '0'; }); }
+  function rev(s) { return s.split('').reverse().join(''); }
+  var PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+  function eanCheck(d) { // d: digits without check
+    var s = 0, n = d.length;
+    for (var i = 0; i < n; i++) s += (+d[i]) * (((n - i) % 2) ? 3 : 1);
+    return String((10 - s % 10) % 10);
+  }
+  function bitsToWidths(bits) { // run-length of 0/1 string starting with a bar (1)
+    var out = '', cur = bits[0], n = 0;
+    if (cur !== '1') return null;
+    for (var i = 0; i < bits.length; i++) { if (bits[i] === cur) n++; else { out += n; cur = bits[i]; n = 1; } }
+    return out + n;
+  }
+  function ean13(s) {
+    s = String(s);
+    if (!/^\d{12,13}$/.test(s)) return null;
+    if (s.length === 12) s += eanCheck(s);
+    else if (eanCheck(s.slice(0, 12)) !== s[12]) return null;
+    var p = PAR[+s[0]], bits = '101';
+    for (var i = 0; i < 6; i++) { var l = EL[+s[1 + i]]; bits += p[i] === 'L' ? l : rev(inv(l)); }
+    bits += '01010';
+    for (var j = 0; j < 6; j++) bits += inv(EL[+s[7 + j]]);
+    bits += '101';
+    return { w: bitsToWidths(bits), text: s };
+  }
+  function ean8(s) {
+    s = String(s);
+    if (!/^\d{7,8}$/.test(s)) return null;
+    if (s.length === 7) s += eanCheck(s);
+    else if (eanCheck(s.slice(0, 7)) !== s[7]) return null;
+    var bits = '101';
+    for (var i = 0; i < 4; i++) bits += EL[+s[i]];
+    bits += '01010';
+    for (var j = 4; j < 8; j++) bits += inv(EL[+s[j]]);
+    bits += '101';
+    return { w: bitsToWidths(bits), text: s };
+  }
+  function barsSvg(widths, quiet) {
+    var x = quiet, rects = '', bar = true;
+    for (var i = 0; i < widths.length; i++) {
+      var w = +widths[i];
+      if (bar) rects += '<rect x="' + x + '" y="0" width="' + w + '" height="1"/>';
+      x += w; bar = !bar;
+    }
+    var total = x + quiet;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' 1" preserveAspectRatio="none" shape-rendering="crispEdges" style="display:block;width:100%;height:100%" fill="#000">' + rects + '</svg>';
+  }
+  function makeCode(value, type) {
+    value = String(value || '').trim();
+    if (!value) return null;
+    var t = type || 'auto';
+    if (t === 'auto') {
+      if (/^\d{13}$/.test(value) && ean13(value)) t = 'ean13';
+      else if (/^\d{8}$/.test(value) && ean8(value)) t = 'ean8';
+      else if (/^[\x20-\x7E]+$/.test(value)) t = 'code128';
+      else t = 'qr';
+    }
+    var r;
+    if (t === 'ean13') { r = ean13(value); if (r) return { kind: 'bars', svg: barsSvg(r.w, 9), text: r.text, type: t }; t = 'code128'; }
+    if (t === 'ean8') { r = ean8(value); if (r) return { kind: 'bars', svg: barsSvg(r.w, 7), text: r.text, type: t }; t = 'code128'; }
+    if (t === 'code128') { r = code128(value); if (r) return { kind: 'bars', svg: barsSvg(r, 10), text: value, type: t }; t = 'qr'; }
+    if (t === 'qr') {
+      try {
+        var q = window.RodoQR.svg(value, { size: 200 });
+        q = String(q).replace(/<svg\b([^>]*)>/, function (m, a) {
+          a = a.replace(/\s(width|height)="[^"]*"/g, '');
+          if (!/viewBox/.test(a)) a += ' viewBox="0 0 200 200"';
+          return '<svg' + a + ' style="display:block;width:100%;height:100%" preserveAspectRatio="xMidYMid meet">';
+        });
+        return { kind: 'qr', svg: q, text: value, type: 'qr' };
+      } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /* ---------------- presets ---------------- */
+  var ROLLS = [
+    ['r50x30', '50×30', 50, 30], ['r40x30', '40×30', 40, 30], ['r40x25', '40×25', 40, 25], ['r38x25', '38×25', 38, 25],
+    ['r58x40', '58×40', 58, 40], ['r60x40', '60×40', 60, 40], ['r30x20', '30×20', 30, 20], ['r100x50', '100×50', 100, 50], ['r100x150', '100×150', 100, 150]
+  ];
+  var SHEETS = [
+    ['s3x8', 'A4 — 3×8 (70×37)', 3, 8, 70, 37, 0, 0, 0, 0],
+    ['s4x10', 'A4 — 4×10 (52.5×29.7)', 4, 10, 52.5, 29.7, 0, 0, 0, 0],
+    ['s2x7', 'A4 — 2×7 (99.1×38.1)', 2, 7, 99.1, 38.1, 15.15, 4.65, 2.5, 0],
+    ['s5x13', 'A4 — 5×13 (38.1×21.2)', 5, 13, 38.1, 21.2, 10.7, 4.7, 2.5, 0],
+    ['s3x7', 'A4 — 3×7 (63.5×38.1)', 3, 7, 63.5, 38.1, 15.15, 7.2, 2.5, 0],
+    ['s3x6', 'A4 — 3×6 (70×49.5)', 3, 6, 70, 49.5, 0, 0, 0, 0]
+  ];
+  var KEY = 'rodo_label_opts_v1';
+  var DEF = {
+    mode: 'roll', preset: 'r50x30', w: 50, h: 30, cols: 3, rows: 8, mt: 0, ml: 0, gx: 0, gy: 0, sheetW: 210, sheetH: 297,
+    type: 'auto', co: true, name: true, price: true, code: true, cat: false, unit: false, font: 100, bh: 100, align: 'center',
+    border: 'none', copies: 'one', fixedN: 1, startAt: 1, pad: 1
+  };
+  function getO() {
+    var o = {}, k, s = {};
+    try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    for (k in DEF) o[k] = s[k] != null ? s[k] : DEF[k];
+    return o;
+  }
+  function setO(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function num(v, a, b, d) { v = parseFloat(v); if (!isFinite(v)) v = d; return Math.min(b, Math.max(a, v)); }
+  function clean(o) {
+    o.w = num(o.w, 15, 300, 50); o.h = num(o.h, 10, 300, 30);
+    o.cols = Math.round(num(o.cols, 1, 12, 3)); o.rows = Math.round(num(o.rows, 1, 40, 8));
+    o.mt = num(o.mt, 0, 60, 0); o.ml = num(o.ml, 0, 60, 0); o.gx = num(o.gx, 0, 30, 0); o.gy = num(o.gy, 0, 30, 0);
+    o.sheetW = num(o.sheetW, 50, 500, 210); o.sheetH = num(o.sheetH, 50, 700, 297);
+    o.font = num(o.font, 60, 180, 100); o.bh = num(o.bh, 40, 200, 100); o.fixedN = Math.round(num(o.fixedN, 1, 500, 1));
+    o.startAt = Math.round(num(o.startAt, 1, 400, 1)); o.pad = num(o.pad, 0, 6, 1);
+    return o;
+  }
+
+  /* ---------------- label HTML ---------------- */
+  function fmtPrice(v) { var n = Number(v || 0); return (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function coName() { try { return typeof window.coName === 'function' ? window.coName() : ''; } catch (e) { return ''; } }
+  function curSym() { try { return typeof CUR !== 'undefined' ? CUR : ''; } catch (e) { return ''; } }
+
+  function labelHtml(p, o, w, h) {
+    var minSide = Math.min(w, h), f = o.font / 100;
+    var base = Math.max(1.6, Math.min(4.2, minSide * 0.11)) * f; // mm
+    var value = p.barcode || p.code || '';
+    var cd = makeCode(value, o.type);
+    var al = o.align;
+    var head = '';
+    if (o.co && coName()) head += '<div class="c" style="font-size:' + (base * 0.8).toFixed(2) + 'mm;font-weight:700;color:#333">' + esc(coName()) + '</div>';
+    if (o.name) head += '<div class="n" style="font-size:' + (base * 1.05).toFixed(2) + 'mm;font-weight:800">' + esc(p.name) + '</div>';
+    var tail = '';
+    if (o.code && cd && cd.kind === 'bars') tail += '<div class="t" style="font-size:' + (base * 0.85).toFixed(2) + 'mm;direction:ltr;letter-spacing:.3mm">' + esc(cd.text) + '</div>';
+    var meta = [];
+    if (o.cat && p.category) meta.push(esc(p.category));
+    if (o.unit && p.unit) meta.push(esc(p.unit));
+    if (meta.length) tail += '<div class="m" style="font-size:' + (base * 0.75).toFixed(2) + 'mm;color:#444">' + meta.join(' • ') + '</div>';
+    if (o.price) tail += '<div class="p" style="font-size:' + (base * 1.3).toFixed(2) + 'mm;font-weight:800">' + esc(fmtPrice(p.salePrice)) + ' ' + esc(curSym()) + '</div>';
+    var bcBlock;
+    if (cd) {
+      var hh = cd.kind === 'qr' ? 'flex:1 1 0;min-height:0' : 'flex:' + (o.bh / 100).toFixed(2) + ' 1 0;min-height:' + (minSide * 0.18).toFixed(1) + 'mm';
+      bcBlock = '<div style="' + hh + ';width:' + (cd.kind === 'qr' ? '100%' : '100%') + ';overflow:hidden;' + (cd.kind === 'qr' ? 'align-self:center;' : '') + '">' + cd.svg + '</div>';
+    } else {
+      bcBlock = '<div style="flex:1 1 0;display:flex;align-items:center;justify-content:center;font-size:' + base.toFixed(2) + 'mm;color:#a00">' + esc(L('لا يوجد باركود', 'No barcode')) + '</div>';
+    }
+    var bd = o.border === 'solid' ? 'border:.2mm solid #000;' : (o.border === 'dash' ? 'border:.2mm dashed #888;' : '');
+    return '<div class="lb" style="width:' + w + 'mm;height:' + h + 'mm;padding:' + o.pad + 'mm;' + bd + 'text-align:' + al + '">' + head + bcBlock + tail + '</div>';
+  }
+  var LCSS = '*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff;color:#000;font-family:Tajawal,Arial,Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + '.lb{display:flex;flex-direction:column;justify-content:space-between;gap:.4mm;overflow:hidden;line-height:1.15;direction:rtl}'
+    + '.lb .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}'
+    + '.lb .c,.lb .t,.lb .m,.lb .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.pg{overflow:hidden;position:relative;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}'
+    + '.cell{position:absolute;overflow:hidden}';
+  function px(mm) { return Math.floor(mm * 96 / 25.4); }
+
+  function expand(rows, o) { // rows: [{p,n}] -> flat list of products
+    var list = [];
+    rows.forEach(function (r) {
+      var n = r.n;
+      if (o.copies === 'fixed') n = o.fixedN;
+      else if (o.copies === 'qty') n = Math.max(1, Math.round(Number(r.p.qty) || 0));
+      n = Math.max(0, Math.min(1000, n));
+      for (var i = 0; i < n; i++) list.push(r.p);
+    });
+    return list;
+  }
+  function build(rows, o) {
+    var list = expand(rows, o), body = '', lock;
+    if (!list.length) return null;
+    if (o.mode === 'roll') {
+      var H = px(o.h);
+      body = list.map(function (p) { return '<div class="pg" style="width:' + o.w + 'mm;height:' + H + 'px">' + labelHtml(p, o, o.w, o.h) + '</div>'; }).join('');
+      lock = { w: o.w, h: o.h, margin: 0, raw: true, hideOpts: true };
+    } else {
+      var per = o.cols * o.rows, pad = []; var i;
+      for (i = 0; i < o.startAt - 1; i++) pad.push(null);
+      var all = pad.concat(list), pages = [];
+      for (i = 0; i < all.length; i += per) pages.push(all.slice(i, i + per));
+      var PH = px(o.sheetH);
+      body = pages.map(function (pg) {
+        var cells = pg.map(function (p, idx) {
+          if (!p) return '';
+          var c = idx % o.cols, r = Math.floor(idx / o.cols);
+          var x = o.ml + c * (o.w + o.gx), y = o.mt + r * (o.h + o.gy);
+          return '<div class="cell" style="left:' + x.toFixed(2) + 'mm;top:' + y.toFixed(2) + 'mm;width:' + o.w + 'mm;height:' + o.h + 'mm">' + labelHtml(p, o, o.w, o.h) + '</div>';
+        }).join('');
+        return '<div class="pg" style="width:' + o.sheetW + 'mm;height:' + PH + 'px">' + cells + '</div>';
+      }).join('');
+      lock = { w: o.sheetW, h: o.sheetH, margin: 0, raw: true, hideOpts: true };
+    }
+    return { html: '<style>' + LCSS + '</style>' + body, lock: lock, count: list.length };
+  }
+
+  /* ---------------- dialog ---------------- */
+  var st = { sel: {}, q: '' };
+  function products() { return (DB().products || []).filter(function (p) { return p && !p.deleted; }); }
+  function opt(v, t, cur) { return '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>'; }
+  function chk(id, label, on) { return '<label class="rl-chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '> ' + esc(label) + '</label>'; }
+  function css() {
+    if (document.getElementById('rodoLblCss')) return;
+    var s = document.createElement('style'); s.id = 'rodoLblCss';
+    s.textContent = '#rodoLbl{position:fixed;inset:0;z-index:99000;background:rgba(15,23,42,.55);display:flex;align-items:stretch;justify-content:center;direction:rtl;font-family:inherit}'
+      + '#rodoLbl .rl-box{background:var(--card,#fff);color:var(--text,#111);width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:14px;margin:auto;overflow:hidden;height:100%}'
+      + '@media(min-width:900px){#rodoLbl .rl-box{height:min(92vh,860px)}}'
+      + '#rodoLbl .rl-h{padding:12px 16px;border-bottom:1px solid rgba(128,128,128,.25);display:flex;gap:8px;align-items:center}#rodoLbl .rl-h b{flex:1;font-size:16px}'
+      + '#rodoLbl .rl-b{flex:1;overflow:auto;padding:12px 16px;display:grid;gap:14px;grid-template-columns:1fr}'
+      + '@media(min-width:800px){#rodoLbl .rl-b{grid-template-columns:1fr 1fr}}'
+      + '#rodoLbl .rl-f{padding:10px 16px;border-top:1px solid rgba(128,128,128,.25);display:flex;gap:8px;flex-wrap:wrap;align-items:center}'
+      + '#rodoLbl h4{margin:0 0 6px;font-size:13px;opacity:.8}#rodoLbl .rl-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
+      + '#rodoLbl label{font-size:12px;display:block}#rodoLbl select,#rodoLbl input[type=text],#rodoLbl input[type=number],#rodoLbl input[type=search]{width:100%;padding:7px;border-radius:8px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-size:14px}'
+      + '#rodoLbl .rl-chk{display:flex;align-items:center;gap:6px;padding:4px 0}#rodoLbl .rl-chk input{width:auto}'
+      + '#rodoLbl .rl-list{max-height:300px;overflow:auto;border:1px solid rgba(128,128,128,.3);border-radius:8px;margin-top:6px}'
+      + '#rodoLbl .rl-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.15);font-size:13px}#rodoLbl .rl-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      + '#rodoLbl .rl-row input[type=number]{width:62px}#rodoLbl .rl-row input[type=checkbox]{width:auto}'
+      + '#rodoLbl .rl-pv{background:#e5e7eb;border-radius:8px;padding:12px;display:flex;justify-content:center;overflow:auto;min-height:90px}#rodoLbl .rl-pv>div{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}'
+      + '#rodoLbl button.rl-btn{padding:9px 16px;border-radius:9px;border:0;font-size:14px;cursor:pointer;background:#0f766e;color:#fff}#rodoLbl button.rl-sec{background:rgba(128,128,128,.2);color:inherit}'
+      + '#rodoLbl .rl-note{font-size:11.5px;opacity:.75;margin-top:4px}';
+    document.head.appendChild(s);
+  }
+  function selectedRows() {
+    var rows = [];
+    products().forEach(function (p) { if (st.sel[p.id]) rows.push({ p: p, n: st.sel[p.id] }); });
+    return rows;
+  }
+  function readOpts(root) {
+    var o = getO(), g = function (id) { return root.querySelector('#' + id); };
+    o.mode = g('rl_mode').value; o.preset = g('rl_preset').value;
+    o.w = g('rl_w').value; o.h = g('rl_h').value; o.cols = g('rl_cols').value; o.rows = g('rl_rows').value;
+    o.mt = g('rl_mt').value; o.ml = g('rl_ml').value; o.gx = g('rl_gx').value; o.gy = g('rl_gy').value;
+    o.sheetW = g('rl_sw').value; o.sheetH = g('rl_sh').value;
+    o.type = g('rl_type').value; o.co = g('rl_co').checked; o.name = g('rl_name').checked; o.price = g('rl_price').checked;
+    o.code = g('rl_code').checked; o.cat = g('rl_cat').checked; o.unit = g('rl_unit').checked;
+    o.font = g('rl_font').value; o.bh = g('rl_bh').value; o.align = g('rl_align').value; o.border = g('rl_border').value;
+    o.copies = g('rl_copies').value; o.fixedN = g('rl_fixed').value; o.startAt = g('rl_start').value; o.pad = g('rl_pad').value;
+    return clean(o);
+  }
+  function applyPreset(o, id) {
+    var r = ROLLS.filter(function (x) { return x[0] === id; })[0];
+    if (r) { o.mode = 'roll'; o.w = r[2]; o.h = r[3]; return; }
+    var s = SHEETS.filter(function (x) { return x[0] === id; })[0];
+    if (s) { o.mode = 'sheet'; o.cols = s[2]; o.rows = s[3]; o.w = s[4]; o.h = s[5]; o.mt = s[6]; o.ml = s[7]; o.gx = s[8]; o.gy = s[9]; o.sheetW = 210; o.sheetH = 297; }
+  }
+  function open(preId) {
+    css();
+    var old = document.getElementById('rodoLbl'); if (old) old.remove();
+    var ps = products();
+    if (!ps.length) return toast(L('لا توجد أصناف', 'No products'), 'err');
+    st.sel = {}; st.q = '';
+    if (preId) st.sel[preId] = 1;
+    var o = getO();
+    var root = document.createElement('div'); root.id = 'rodoLbl';
+    var presetOpts = '<optgroup label="' + esc(L('رول ملصقات (حراري)', 'Label roll')) + '">' + ROLLS.map(function (r) { return opt(r[0], r[1] + ' mm', o.preset); }).join('') + '</optgroup>'
+      + '<optgroup label="' + esc(L('ورق A4 ملصقات', 'A4 label sheets')) + '">' + SHEETS.map(function (r) { return opt(r[0], r[1], o.preset); }).join('') + '</optgroup>'
+      + opt('custom', L('مقاس مخصص', 'Custom'), o.preset);
+    function field(id, label, val, step) { return '<div><label>' + esc(label) + '<input type="number" id="' + id + '" value="' + esc(val) + '" step="' + (step || 1) + '"></label></div>'; }
+    root.innerHTML = '<div class="rl-box"><div class="rl-h"><b>🏷️ ' + esc(L('طباعة ملصقات الباركود', 'Print barcode labels')) + '</b><button class="rl-btn rl-sec" id="rl_x">✕</button></div>'
+      + '<div class="rl-b"><div><h4>1) ' + esc(L('اختر الأصناف وعدد النسخ', 'Pick products and copies')) + '</h4>'
+      + '<input type="search" id="rl_q" placeholder="' + esc(L('بحث بالاسم أو الباركود…', 'Search name or barcode…')) + '">'
+      + '<div style="display:flex;gap:8px;margin-top:6px"><button class="rl-btn rl-sec" id="rl_all">' + esc(L('تحديد الظاهر', 'Select shown')) + '</button><button class="rl-btn rl-sec" id="rl_none">' + esc(L('إلغاء الكل', 'Clear')) + '</button></div>'
+      + '<div class="rl-list" id="rl_list"></div><div class="rl-note" id="rl_cnt"></div></div>'
+      + '<div><h4>2) ' + esc(L('المقاس والخيارات', 'Size and options')) + '</h4>'
+      + '<label>' + esc(L('مقاس الملصق', 'Label size')) + '<select id="rl_preset">' + presetOpts + '</select></label>'
+      + '<div class="rl-g" style="margin-top:8px"><div><label>' + esc(L('النوع', 'Type')) + '<select id="rl_mode">' + opt('roll', L('رول (ملصق لكل صفحة)', 'Roll'), o.mode) + opt('sheet', L('ورقة ملصقات', 'Sheet'), o.mode) + '</select></label></div>'
+      + field('rl_w', L('عرض الملصق mm', 'Width mm'), o.w, 0.1) + field('rl_h', L('ارتفاع الملصق mm', 'Height mm'), o.h, 0.1)
+      + '</div><div id="rl_sheetbox"><div class="rl-g" style="margin-top:8px">'
+      + field('rl_cols', L('أعمدة', 'Columns'), o.cols) + field('rl_rows', L('صفوف', 'Rows'), o.rows)
+      + field('rl_mt', L('هامش علوي mm', 'Top mm'), o.mt, 0.1) + field('rl_ml', L('هامش أيسر mm', 'Left mm'), o.ml, 0.1)
+      + field('rl_gx', L('مسافة أفقية mm', 'Gap X mm'), o.gx, 0.1) + field('rl_gy', L('مسافة رأسية mm', 'Gap Y mm'), o.gy, 0.1)
+      + field('rl_sw', L('عرض الورقة mm', 'Sheet W'), o.sheetW) + field('rl_sh', L('ارتفاع الورقة mm', 'Sheet H'), o.sheetH)
+      + field('rl_start', L('ابدأ من ملصق رقم', 'Start at label #'), o.startAt) + '</div>'
+      + '<div class="rl-note">' + esc(L('جرّب طباعة صفحة واحدة بحجم 100% (بدون "ملاءمة الصفحة") للتأكد من التطابق مع ورق الملصقات.', 'Test-print one page at 100% scale (no "fit to page").')) + '</div></div>'
+      + '<div class="rl-g" style="margin-top:8px"><div><label>' + esc(L('نوع الباركود', 'Barcode type')) + '<select id="rl_type">' + opt('auto', L('تلقائي (موصى به)', 'Auto'), o.type) + opt('code128', 'Code 128', o.type) + opt('ean13', 'EAN-13', o.type) + opt('ean8', 'EAN-8', o.type) + opt('qr', 'QR', o.type) + '</select></label></div>'
+      + '<div><label>' + esc(L('عدد النسخ', 'Copies')) + '<select id="rl_copies">' + opt('one', L('كما حددت بجانب كل صنف', 'As set per product'), o.copies) + opt('qty', L('حسب كمية المخزون', 'By stock quantity'), o.copies) + opt('fixed', L('عدد ثابت للجميع', 'Fixed for all'), o.copies) + '</select></label></div>'
+      + field('rl_fixed', L('العدد الثابت', 'Fixed count'), o.fixedN)
+      + field('rl_font', L('حجم الخط %', 'Font %'), o.font, 5) + field('rl_bh', L('ارتفاع الباركود %', 'Barcode height %'), o.bh, 5) + field('rl_pad', L('حشوة داخلية mm', 'Padding mm'), o.pad, 0.5)
+      + '<div><label>' + esc(L('المحاذاة', 'Align')) + '<select id="rl_align">' + opt('center', L('وسط', 'Center'), o.align) + opt('right', L('يمين', 'Right'), o.align) + opt('left', L('يسار', 'Left'), o.align) + '</select></label></div>'
+      + '<div><label>' + esc(L('الإطار', 'Border')) + '<select id="rl_border">' + opt('none', L('بدون', 'None'), o.border) + opt('solid', L('خط متصل', 'Solid'), o.border) + opt('dash', L('خط متقطع (دليل قص)', 'Dashed'), o.border) + '</select></label></div></div>'
+      + '<div style="margin-top:8px">' + chk('rl_co', L('اسم المنشأة', 'Company'), o.co) + chk('rl_name', L('اسم الصنف', 'Product name'), o.name) + chk('rl_price', L('السعر', 'Price'), o.price) + chk('rl_code', L('رقم الباركود', 'Code text'), o.code) + chk('rl_cat', L('التصنيف', 'Category'), o.cat) + chk('rl_unit', L('الوحدة', 'Unit'), o.unit) + '</div>'
+      + '<h4 style="margin-top:10px">' + esc(L('معاينة أول ملصق', 'Preview')) + '</h4><div class="rl-pv" id="rl_pv"></div></div></div>'
+      + '<div class="rl-f"><button class="rl-btn" id="rl_print">🖨️ ' + esc(L('معاينة وطباعة / PDF', 'Preview, print / PDF')) + '</button><span class="rl-note" id="rl_msg"></span></div></div>';
+    document.body.appendChild(root);
+    var q = function (s) { return root.querySelector(s); };
+    function drawList() {
+      var qs = st.q.toLowerCase(), html = '', shown = 0;
+      products().forEach(function (p) {
+        var hay = (p.name + ' ' + (p.barcode || '') + ' ' + (p.code || '')).toLowerCase();
+        if (qs && hay.indexOf(qs) < 0) return;
+        if (++shown > 300) return;
+        var on = !!st.sel[p.id];
+        html += '<div class="rl-row"><input type="checkbox" data-id="' + esc(p.id) + '"' + (on ? ' checked' : '') + '><span>' + esc(p.name) + (p.barcode ? ' — ' + esc(p.barcode) : '') + '</span>'
+          + '<input type="number" min="1" max="1000" data-n="' + esc(p.id) + '" value="' + (st.sel[p.id] || 1) + '"></div>';
+      });
+      q('#rl_list').innerHTML = html || '<div class="rl-row">' + esc(L('لا نتائج', 'No results')) + '</div>';
+      count();
+    }
+    function count() {
+      var n = Object.keys(st.sel).filter(function (k) { return st.sel[k]; }).length;
+      q('#rl_cnt').textContent = L('المحدد: ', 'Selected: ') + n;
+    }
+    function toggleSheet() { q('#rl_sheetbox').style.display = q('#rl_mode').value === 'sheet' ? '' : 'none'; }
+    function preview() {
+      var oo = readOpts(root), rows = selectedRows(), p = rows.length ? rows[0].p : products()[0];
+      var box = q('#rl_pv'); box.innerHTML = '<style>' + LCSS + '</style><div style="width:' + oo.w + 'mm;height:' + oo.h + 'mm;zoom:' + Math.min(2.2, Math.max(0.6, 260 / (oo.w * 3.78))).toFixed(2) + '">' + labelHtml(p, oo, oo.w, oo.h) + '</div>';
+    }
+    root.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.id === 'rl_q') { st.q = t.value; drawList(); return; }
+      if (t.dataset && t.dataset.n) { var n = Math.max(1, Math.min(1000, parseInt(t.value, 10) || 1)); if (st.sel[t.dataset.n]) st.sel[t.dataset.n] = n; return; }
+      if (t.id === 'rl_preset') { var oo = getO(); applyPreset(oo, t.value); oo.preset = t.value; setO(oo); fillFrom(oo); }
+      else if (/^rl_(w|h|cols|rows|mt|ml|gx|gy|sw|sh)$/.test(t.id)) { q('#rl_preset').value = 'custom'; }
+      if (/^rl_/.test(t.id)) { toggleSheet(); preview(); }
+    });
+    root.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.id) { if (t.checked) { var nn = q('[data-n="' + t.dataset.id.replace(/"/g, '') + '"]'); st.sel[t.dataset.id] = Math.max(1, parseInt(nn && nn.value, 10) || 1); } else delete st.sel[t.dataset.id]; count(); preview(); }
+      if (t.id === 'rl_mode') { toggleSheet(); preview(); }
+    });
+    function fillFrom(oo) {
+      var m = { rl_mode: oo.mode, rl_w: oo.w, rl_h: oo.h, rl_cols: oo.cols, rl_rows: oo.rows, rl_mt: oo.mt, rl_ml: oo.ml, rl_gx: oo.gx, rl_gy: oo.gy, rl_sw: oo.sheetW, rl_sh: oo.sheetH };
+      Object.keys(m).forEach(function (k) { q('#' + k).value = m[k]; });
+    }
+    q('#rl_x').onclick = function () { root.remove(); };
+    q('#rl_all').onclick = function () {
+      root.querySelectorAll('input[data-id]').forEach(function (c) { var nn = q('[data-n="' + c.dataset.id + '"]'); st.sel[c.dataset.id] = Math.max(1, parseInt(nn && nn.value, 10) || 1); });
+      drawList(); preview();
+    };
+    q('#rl_none').onclick = function () { st.sel = {}; drawList(); preview(); };
+    q('#rl_print').onclick = function () {
+      var oo = readOpts(root), rows = selectedRows();
+      if (!rows.length) { q('#rl_msg').textContent = L('اختر صنفًا واحدًا على الأقل', 'Select at least one product'); return; }
+      setO(oo);
+      var b = build(rows, oo);
+      if (!b) { q('#rl_msg').textContent = L('لا توجد ملصقات للطباعة', 'Nothing to print'); return; }
+      rows.forEach(function (r) {
+        if (!r.p.barcode && !r.p.code && typeof window.generateProductBarcode === 'function') { try { r.p.barcode = window.generateProductBarcode(r.p.id); try { save(); } catch (e2) {} } catch (e) {} }
+      });
+      var b = build(rows, oo);
+      if (typeof window.printHTML !== 'function') return toast(L('الطباعة غير متاحة', 'Printing unavailable'), 'err');
+      window.__rodoPrintLock = b.lock;
+      window.printHTML(L('ملصقات الباركود', 'Barcode labels'), b.html);
+    };
+    drawList(); toggleSheet(); preview();
+    toggleSheet();
+  }
+
+  window.rodoLabels = { open: open, code128: code128, ean13: ean13, ean8: ean8, makeCode: makeCode, build: build, _labelHtml: labelHtml };
+  window.printProductBarcode = function (id) { open(id); };
+})();
+
+</script>
+<script id="rodo-mod-numfmt">
+/* rodo-numfmt.js — professional number display: KPI cards, tabular digits, chart axis */
+(function () {
+  'use strict';
+  var css = ''
+    + '.stat small{display:block;font-size:12.5px;line-height:1.3;opacity:.78;margin-bottom:4px;font-weight:600}'
+    + '.stat strong,.stat .val,.val,td.num,.amt{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}'
+    + '.stat strong{display:block;font-size:clamp(18px,5vw,24px);line-height:1.2;font-weight:800;letter-spacing:.2px;word-break:keep-all}'
+    + '.stat strong .rodo-cur{font-size:.55em;font-weight:700;opacity:.7;margin-inline-start:.35em;white-space:nowrap}'
+    + '.stat .activity-stat-hint{display:block;margin-top:4px}'
+    + '.rodo-neg{color:#b91c1c}.rodo-pos{color:#15803d}'
+    + 'html[data-theme="dark"] .rodo-neg{color:#f87171}html[data-theme="dark"] .rodo-pos{color:#4ade80}';
+  var st = document.createElement('style'); st.id = 'rodoNumCss'; st.textContent = css; document.head.appendChild(st);
+
+  /* split "92,945.00 ج.م" into number + small currency; colour negatives */
+  var RX = /^\s*([\-\u2212]?[\d\u0660-\u0669][\d\u0660-\u0669,.\u066B\u066C]*)\s*([^\d\u0660-\u0669\s,.\-\u2212]\S*)\s*$/;
+  function fix(root) {
+    var list = (root || document).querySelectorAll('.stat strong');
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.querySelector('.rodo-cur')) continue;
+      var t = e.textContent, m = RX.exec(t);
+      if (!m) continue;
+      var neg = /^[\-−]/.test(m[1].trim());
+      e.textContent = '';
+      e.appendChild(document.createTextNode(m[1].trim()));
+      var c = document.createElement('span'); c.className = 'rodo-cur'; c.textContent = m[2]; e.appendChild(c);
+      if (neg) e.classList.add('rodo-neg');
+    }
+  }
+  var timer = null;
+  function sched() { if (timer) return; timer = setTimeout(function () { timer = null; try { fix(); } catch (e) {} }, 120); }
+  try {
+    new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+  sched();
+
+  /* chart axis: proper compact numbers, minus sign first (LRM keeps it on the left in RTL canvases) */
+  function fmtShort(v) {
+    v = Number(v); if (!isFinite(v)) return '0';
+    var a = Math.abs(v), s = v < 0 ? '\u2212' : '', r;
+    if (a >= 1e9) r = (a / 1e9).toFixed(a >= 1e11 ? 0 : 1).replace(/\.0$/, '') + 'B';
+    else if (a >= 1e6) r = (a / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace(/\.0$/, '') + 'M';
+    else if (a >= 1e3) r = (a / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K';
+    else r = a >= 100 ? String(Math.round(a)) : String(Math.round(a * 10) / 10);
+    return '\u200E' + (r === '0' ? '' : s) + r;
+  }
+  try { window.fmtShort = fmtShort; } catch (e) {}
+  window.rodoNum = { fmtShort: fmtShort, fix: fix };
 })();
 
 </script>
