@@ -2,17 +2,64 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.3.0","build":2612280506,"native":1,"date":"2026-12-28T05:06:11Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.3.0","build":2612282036,"native":1,"date":"2026-12-28T20:36:40Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
    (stored in IndexedDB by rodo-update.js) this replaces the bundled page with it before anything else runs.
-   Safety: if the new copy fails to start twice in a row it is discarded and the bundled version is used. */
+   Safety: if the new copy fails to start twice in a row it is discarded and the bundled version is used.
+
+   v2 (1.3.0): the bundled page is STOPPED first (window.stop) so none of it runs, then the downloaded page is
+   put in its place and its scripts are executed once, in order. (document.open() from inside a parser script is
+   ignored by the browser, which used to make the bundled page run completely first and the downloaded one run a
+   second time on top of it: duplicated declarations, old buttons/cards coming back.) */
 (function () {
   'use strict';
+  var FLAGS = ['__rodoDriveOnly', '__rodoDriveSync', '__rodoAlloc', '__rodoBal', '__rodoShare', '__rodoBioShim'];
+
+  /* The downloaded page is running on top of a bundled page that already ran completely (installed apps that still
+     have the old boot code). Undo what the first run left behind so every module installs itself again. */
+  function cleanLeftovers() {
+    var dirty = false, i;
+    for (i = 0; i < FLAGS.length; i++) if (window[FLAGS[i]]) dirty = true;
+    if (!dirty) return;
+    try { var hi = setTimeout(function () {}, 0); for (i = 1; i <= hi; i++) { clearTimeout(i); clearInterval(i); } } catch (e) {}
+    try {
+      Object.keys(window).forEach(function (k) {
+        if (/^__rodo/.test(k) && k !== '__rodoOtaDoc') { try { delete window[k]; } catch (e) {} }
+      });
+      ['rodoEinv', 'rodoDriveSync', 'rodoUpdate', 'rodoLabels', 'rodoNum'].forEach(function (k) { try { delete window[k]; } catch (e) {} });
+    } catch (e) {}
+    window.__rodoOtaOverlay = true;
+  }
+
+  function takeover(h) {
+    window.__rodoOtaDoc = true;
+    var parsed = new DOMParser().parseFromString(h, 'text/html');
+    document.replaceChild(document.importNode(parsed.documentElement, true), document.documentElement);
+    var list = Array.prototype.slice.call(document.querySelectorAll('script')), i = 0;
+    function done() {
+      try { document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); } catch (e) {}
+      try { window.dispatchEvent(new Event('load')); } catch (e) {}
+    }
+    (function next() {
+      if (i >= list.length) return done();
+      var old = list[i++], s = document.createElement('script'), a = old.attributes, k;
+      for (k = 0; k < a.length; k++) s.setAttribute(a[k].name, a[k].value);
+      if (old.src) {
+        s.async = false; s.onload = next; s.onerror = next;
+        old.parentNode.replaceChild(s, old);
+      } else {
+        s.text = old.textContent;
+        old.parentNode.replaceChild(s, old);     /* inline scripts run here, synchronously, in document order */
+        next();
+      }
+    })();
+  }
+
   try {
     var A = window.RODO_APP || { build: 0, native: 1 };
-    if (window.__rodoOtaDoc) return;
+    if (window.__rodoOtaDoc) { cleanLeftovers(); return; }
     var meta = null;
     try { meta = JSON.parse(localStorage.getItem('rodo_ota_meta') || 'null'); } catch (e) {}
     if (!meta || !(meta.build > A.build)) return;
@@ -22,7 +69,7 @@ window.RODO_APP={"version":"1.3.0","build":2612280506,"native":1,"date":"2026-12
     localStorage.setItem('rodo_ota_meta', JSON.stringify(meta));
     var reqDb = indexedDB.open('rodo_ota', 1);
     reqDb.onupgradeneeded = function () { reqDb.result.createObjectStore('f'); };
-    document.open();                                     /* aborts the parser: nothing of the bundled page runs after this line */
+    try { window.stop(); } catch (e) {}                 /* nothing else of the bundled page may run */
     function fallback() { try { localStorage.removeItem('rodo_ota_meta'); } catch (e) {} location.reload(); }
     reqDb.onerror = fallback;
     reqDb.onsuccess = function () {
@@ -31,8 +78,7 @@ window.RODO_APP={"version":"1.3.0","build":2612280506,"native":1,"date":"2026-12
       g.onsuccess = function () {
         var h = g.result;
         if (typeof h !== 'string' || h.length < 100000) return fallback();
-        window.__rodoOtaDoc = true;
-        document.write(h); document.close();
+        try { takeover(h); } catch (e) { try { console.warn('rodo-ota-boot', e); } catch (x) {} fallback(); }
       };
     };
   } catch (e) { try { console.warn('rodo-ota-boot', e); } catch (x) {} }
@@ -14527,7 +14573,7 @@ function paint(cv,st){
   var hasValues = (cfg.series||[]).some(function(s){
     return (s.data||[]).some(function(v){ var n = Number(v); return isFinite(n) && Math.abs(n) > 0; });
   });
-  if(!hasValues && (cfg.type === 'hbar' || cfg.type === 'donut')){
+  if(!hasValues && (cfg.type === 'hbar' || cfg.type === 'donut' || cfg.type === 'rose' || cfg.type === 'treemap' || cfg.type === 'radar')){
     ctx.fillStyle = C.label;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '700 12.5px Segoe UI, Tahoma, sans-serif';
@@ -14544,6 +14590,9 @@ function paint(cv,st){
 
   if(cfg.type === 'donut'){ paintDonut(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog); return; }
   if(cfg.type === 'hbar'){ paintHBar(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog); return; }
+  if(cfg.type === 'treemap'){ paintTreemap(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog); return; }
+  if(cfg.type === 'rose'){ paintRose(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog); return; }
+  if(cfg.type === 'radar' && (cfg.labels||[]).length >= 3){ paintRadar(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog); return; }
   paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog);
 }
 
@@ -14551,7 +14600,8 @@ function seriesColor(s,i){ return s.color || PALETTE[i % PALETTE.length]; }
 
 function paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
   var labels = cfg.labels || [];
-  var isLine = cfg.type === 'line' || cfg.type === 'area';
+  var isLine = cfg.type === 'line' || cfg.type === 'area' || cfg.type === 'smooth';
+  var isCombo = cfg.type === 'combo', isStack = cfg.type === 'stacked';
   var pad = { t: 18, r: 16, b: 38, l: 70 };
   if(w < 430) pad.l = 52;
   var cw = Math.max(10,w - pad.l - pad.r), ch = Math.max(10,h - pad.t - pad.b);
@@ -14563,6 +14613,14 @@ function paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
       else { min = Math.min(min,v); max = Math.max(max,v); }
     });
   });
+  if(isStack){
+    min = 0; max = 0; has = false;
+    (cfg.labels||[]).forEach(function(lb,i){
+      var pos = 0, neg = 0;
+      series.forEach(function(s){ var v = num((s.data||[])[i]); if(v >= 0) pos += v; else neg += v; });
+      max = Math.max(max,pos); min = Math.min(min,neg); has = true;
+    });
+  }
   if(!has){ min = 0; max = 100; }
   if(max === min){ max = min + 100; }
   var span = max - min;
@@ -14604,15 +14662,16 @@ function paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
     });
     /* area fills */
     series.forEach(function(s,si){
-      if(cfg.type !== 'area') return;
+      if(cfg.type !== 'area' && cfg.type !== 'smooth') return;
       var p = ptsAll[si]; if(!p.length) return;
       var col = seriesColor(s,visibleIndexes[si]);
       var grd = ctx.createLinearGradient(0,pad.t,0,pad.t+ch);
-      grd.addColorStop(0,hexA(col,.26));
+      grd.addColorStop(0,hexA(col,cfg.type === 'smooth' ? .34 : .26));
       grd.addColorStop(1,hexA(col,.01));
       ctx.beginPath();
       ctx.moveTo(p[0].x,y0);
-      p.forEach(function(pt){ ctx.lineTo(pt.x,pt.y); });
+      if(cfg.type === 'smooth'){ ctx.lineTo(p[0].x,p[0].y); curveTo(ctx,p,p.length); }
+      else p.forEach(function(pt){ ctx.lineTo(pt.x,pt.y); });
       ctx.lineTo(p[p.length-1].x,y0);
       ctx.closePath(); ctx.fillStyle = grd; ctx.fill();
     });
@@ -14624,7 +14683,8 @@ function paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
       ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.lineJoin='round'; ctx.lineCap='round';
       ctx.shadowColor = hexA(col,.28); ctx.shadowBlur = 6;
       ctx.beginPath();
-      for(var i=0;i<end;i++){ if(i) ctx.lineTo(p[i].x,p[i].y); else ctx.moveTo(p[i].x,p[i].y); }
+      if(cfg.type === 'smooth'){ ctx.moveTo(p[0].x,p[0].y); curveTo(ctx,p,end); }
+      else for(var i=0;i<end;i++){ if(i) ctx.lineTo(p[i].x,p[i].y); else ctx.moveTo(p[i].x,p[i].y); }
       ctx.stroke(); ctx.shadowBlur = 0;
       if(p.length <= 24){
         for(var j=0;j<end;j++){
@@ -14637,15 +14697,39 @@ function paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
     return;
   }
 
-  /* grouped bars */
+  /* stacked bars */
+  if(isStack){
+    var gW = cw / (labels.length || 1), bW = Math.max(6, Math.min(54, gW*0.62));
+    labels.forEach(function(lb,i){
+      var gx = pad.l + gW*i + gW/2, up = y0, down = y0;
+      series.forEach(function(s,si){
+        var v = num((s.data||[])[i]); if(!v) return;
+        var col = seriesColor(s,visibleIndexes[si]);
+        var hh = Math.abs(yOf(v) - y0) * prog; if(hh < 1) hh = 1;
+        var y = v >= 0 ? up - hh : down;
+        if(v >= 0) up -= hh; else down += hh;
+        var grd = ctx.createLinearGradient(0,y,0,y+hh);
+        grd.addColorStop(0,col); grd.addColorStop(1,hexA(col,.72));
+        ctx.fillStyle = grd; ctx.fillRect(gx-bW/2,y,bW,hh);
+        ctx.strokeStyle = C.card; ctx.lineWidth = 1; ctx.strokeRect(gx-bW/2,y,bW,hh);
+        st.hits.push({ kind:'rect', x:gx-bW/2, y:y, w:bW, h:hh, i:i, si:visibleIndexes[si], label:lb, name:s.name, value:v, color:col });
+      });
+    });
+    st.geo = { kind:'xy', pad:pad, cw:cw, ch:ch, n:n, step:step, min:min, max:max };
+    return;
+  }
+
+  /* grouped bars (combo: the LAST series becomes a line over the bars) */
+  var barSeries = isCombo && series.length > 1 ? series.slice(0,series.length-1) : series;
+  var barIdx = isCombo && series.length > 1 ? visibleIndexes.slice(0,series.length-1) : visibleIndexes;
   var groupW = cw / n;
-  var barW = Math.max(3, Math.min(30, (groupW*0.72) / Math.max(1,series.length)));
+  var barW = Math.max(3, Math.min(30, (groupW*0.72) / Math.max(1,barSeries.length)));
   labels.forEach(function(lb,i){
     var gx = pad.l + groupW*i + groupW/2;
-    var totalW = barW*series.length;
-    series.forEach(function(s,si){
+    var totalW = barW*barSeries.length;
+    barSeries.forEach(function(s,si){
       var v = num((s.data||[])[i]);
-      var col = seriesColor(s,visibleIndexes[si]);
+      var col = seriesColor(s,barIdx[si]);
       var bh = Math.abs(yOf(v) - y0) * prog;
       if(bh < 1) bh = 1;
       var x = gx - totalW/2 + si*barW + 1;
@@ -14656,12 +14740,131 @@ function paintXY(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
       grd.addColorStop(1, hexA(col,.68));
       ctx.fillStyle = grd;
       roundRect(ctx,x,y,bw,bh,Math.min(5,bw/2)); ctx.fill();
-      st.hits.push({ kind:'rect', x:x, y:y, w:bw, h:bh, i:i, si:visibleIndexes[si], label:lb, name:s.name, value:v, color:col });
+      if(!isCombo) st.hits.push({ kind:'rect', x:x, y:y, w:bw, h:bh, i:i, si:barIdx[si], label:lb, name:s.name, value:v, color:col });
     });
   });
-  st.geo = { kind:'xy', pad:pad, cw:cw, ch:ch, n:n, step:step, min:min, max:max };
+  if(isCombo && series.length > 1){
+    var ls = series[series.length-1], lcol = seriesColor(ls,visibleIndexes[series.length-1]);
+    var lp = (ls.data||[]).map(function(v,i){ return { x:pad.l + groupW*i + groupW/2, y:yOf(v) }; });
+    if(lp.length){
+      ctx.strokeStyle = lcol; ctx.lineWidth = 2.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.shadowColor = hexA(lcol,.35); ctx.shadowBlur = 7;
+      ctx.beginPath(); ctx.moveTo(lp[0].x,lp[0].y); curveTo(ctx,lp,lp.length); ctx.stroke(); ctx.shadowBlur = 0;
+      lp.forEach(function(pt){
+        ctx.fillStyle = C.card; ctx.strokeStyle = lcol; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      });
+    }
+  }
+  st.geo = { kind:'xy', combo:isCombo, groupW:groupW, pad:pad, cw:cw, ch:ch, n:n, step:step, min:min, max:max };
 }
 
+/* smooth curve through points (no overshoot) */
+function curveTo(ctx,p,end){
+  for(var i=0;i<end-1;i++){
+    var p0 = p[i-1] || p[i], p1 = p[i], p2 = p[i+1], p3 = p[i+2] || p2, t = 0.2;
+    var lo = Math.min(p1.y,p2.y), hi = Math.max(p1.y,p2.y);
+    ctx.bezierCurveTo(p1.x+(p2.x-p0.x)*t, clamp(p1.y+(p2.y-p0.y)*t,lo,hi), p2.x-(p3.x-p1.x)*t, clamp(p2.y-(p3.y-p1.y)*t,lo,hi), p2.x, p2.y);
+  }
+}
+
+function paintRadar(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
+  var labels = cfg.labels || [], n = labels.length;
+  var cx = w/2, cy = h/2 + 6, R = Math.max(30, Math.min(w,h)/2 - 40);
+  var max = 0;
+  series.forEach(function(s){ (s.data||[]).forEach(function(v){ max = Math.max(max,num(v)); }); });
+  if(!max) max = 100;
+  var ang = function(i){ return -Math.PI/2 + i*Math.PI*2/n; };
+  var pt = function(i,v){ var r = R*Math.max(0,v)/max*prog; return { x:cx+Math.cos(ang(i))*r, y:cy+Math.sin(ang(i))*r }; };
+  for(var g=1; g<=4; g++){
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+    for(var i=0;i<n;i++){ var q = { x:cx+Math.cos(ang(i))*R*g/4, y:cy+Math.sin(ang(i))*R*g/4 }; if(i) ctx.lineTo(q.x,q.y); else ctx.moveTo(q.x,q.y); }
+    ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = C.label; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '600 10px Segoe UI, Tahoma, sans-serif';
+    ctx.fillText(axis(max*g/4), cx+4, cy-R*g/4);
+  }
+  ctx.font = '600 11px Segoe UI, Tahoma, sans-serif';
+  labels.forEach(function(lb,i){
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(ang(i))*R,cy+Math.sin(ang(i))*R); ctx.stroke();
+    var lx = cx+Math.cos(ang(i))*(R+16), ly = cy+Math.sin(ang(i))*(R+14);
+    ctx.fillStyle = C.label; ctx.textAlign = Math.abs(Math.cos(ang(i))) < .25 ? 'center' : (Math.cos(ang(i)) > 0 ? 'left' : 'right'); ctx.textBaseline = 'middle';
+    ctx.fillText(String(lb).slice(0,12), lx, ly);
+  });
+  series.forEach(function(s,si){
+    var col = seriesColor(s,visibleIndexes[si]);
+    var ps = labels.map(function(lb,i){ return pt(i,num((s.data||[])[i])); });
+    ctx.beginPath(); ps.forEach(function(q,i){ if(i) ctx.lineTo(q.x,q.y); else ctx.moveTo(q.x,q.y); }); ctx.closePath();
+    ctx.fillStyle = hexA(col,.16); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+    ps.forEach(function(q){ ctx.fillStyle = C.card; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x,q.y,3.4,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+  });
+  st.geo = { kind:'radar', cx:cx, cy:cy, R:R, n:n };
+}
+
+/* treemap: every visible series becomes a rectangle whose area follows its total */
+function paintTreemap(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
+  var items = series.map(function(s,si){
+    var v = Math.abs((s.data||[]).reduce(function(a,x){ return a+num(x); },0));
+    return { name:s.name, v:v, color:seriesColor(s,visibleIndexes[si]) };
+  }).filter(function(x){ return x.v > 0; }).sort(function(a,b){ return b.v-a.v; });
+  var total = items.reduce(function(a,x){ return a+x.v; },0);
+  if(!items.length){
+    ctx.fillStyle = C.label; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 13px Segoe UI, Tahoma, sans-serif'; ctx.fillText(L('لا توجد بيانات للرسم','No data to chart'), w/2, h/2); return;
+  }
+  var X = 4, Y = 4, W = w-8, H = h-8, area = W*H;
+  var rest = items.map(function(it){ return { a:it.v/total*area, it:it }; }), out = [];
+  var worst = function(r,sum,sh){ var mx = 0, mn = Infinity; r.forEach(function(q){ mx = Math.max(mx,q.a); mn = Math.min(mn,q.a); }); return Math.max(sh*sh*mx/(sum*sum),(sum*sum)/(sh*sh*mn)); };
+  while(rest.length){
+    var sh = Math.min(W,H), row = [], rs = 0, best = Infinity;
+    while(rest.length){
+      var test = row.concat([rest[0]]), ts = rs + rest[0].a, wv = worst(test,ts,sh);
+      if(row.length && wv > best) break;
+      row = test; rs = ts; best = wv; rest.shift();
+    }
+    var th = rs/sh;
+    if(W >= H){ var yy = Y; row.forEach(function(r){ var hh = r.a/th; out.push({ x:X, y:yy, w:th, h:hh, it:r.it }); yy += hh; }); X += th; W -= th; }
+    else { var xx = X; row.forEach(function(r){ var ww = r.a/th; out.push({ x:xx, y:Y, w:ww, h:th, it:r.it }); xx += ww; }); Y += th; H -= th; }
+  }
+  out.forEach(function(r){
+    var gap = 1.5, x = r.x+gap, y = r.y+gap, ww = Math.max(1,r.w-gap*2), hh = Math.max(1,r.h-gap*2), col = r.it.color;
+    var grd = ctx.createLinearGradient(x,y,x+ww,y+hh);
+    grd.addColorStop(0,hexA(col,.95)); grd.addColorStop(1,hexA(col,.72));
+    ctx.fillStyle = grd; roundRect(ctx,x,y,ww,hh,6); ctx.fill();
+    if(ww > 54 && hh > 34){
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.font = '800 12px Segoe UI, Tahoma, sans-serif';
+      var nm = String(r.it.name); if(nm.length > Math.floor(ww/7.5)) nm = nm.slice(0,Math.max(2,Math.floor(ww/7.5)-1))+'…';
+      ctx.fillText(nm, x+ww-8, y+7);
+      ctx.font = '600 11px Segoe UI, Tahoma, sans-serif';
+      ctx.fillText((r.it.v/total*100).toFixed(1)+'%', x+ww-8, y+23);
+    }
+    st.hits.push({ kind:'rect', x:x, y:y, w:ww, h:hh, label:r.it.name, name:r.it.name, value:r.it.v, color:col });
+  });
+  st.geo = { kind:'treemap' };
+}
+
+/* rose (nightingale): equal angles, radius follows the value */
+function paintRose(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
+  var vals = series.map(function(s){ return Math.abs((s.data||[]).reduce(function(a,x){ return a+num(x); },0)); });
+  var total = vals.reduce(function(a,x){ return a+x; },0), max = Math.max.apply(null,vals.concat([0]));
+  if(total <= 0){
+    ctx.fillStyle = C.label; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 13px Segoe UI, Tahoma, sans-serif'; ctx.fillText(L('لا توجد بيانات للرسم','No data to chart'), w/2, h/2); return;
+  }
+  var cx = w > 620 ? w*0.38 : w*0.5, cy = h*0.5, R = Math.min(w*0.34,h*0.44), r0 = R*0.16, n = series.length, da = Math.PI*2/n;
+  for(var g=1; g<=3; g++){ ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx,cy,r0+(R-r0)*g/3,0,Math.PI*2); ctx.stroke(); }
+  series.forEach(function(s,si){
+    var a0 = -Math.PI/2 + si*da, a1 = a0 + da - 0.03, col = seriesColor(s,visibleIndexes[si]);
+    var r = r0 + (R-r0)*Math.sqrt(vals[si]/max)*prog;
+    var grd = ctx.createRadialGradient(cx,cy,r0,cx,cy,r);
+    grd.addColorStop(0,hexA(col,.55)); grd.addColorStop(1,col);
+    ctx.beginPath(); ctx.arc(cx,cy,r,a0,a1); ctx.arc(cx,cy,r0,a1,a0,true); ctx.closePath();
+    ctx.fillStyle = grd; ctx.fill(); ctx.strokeStyle = C.card; ctx.lineWidth = 2; ctx.stroke();
+    st.hits.push({ kind:'slice', a0:a0, a1:a1, r0:r0, r:r, label:s.name, value:vals[si], color:col, total:total });
+  });
+  st.geo = { kind:'rose', cx:cx, cy:cy, r:R, r0:r0 };
+}
 function paintHBar(ctx,cv,st,cfg,series,visibleIndexes,C,w,h,prog){
   var labels = cfg.labels || [];
   var pad = { t: 14, r: 56, b: 16, l: w < 480 ? 96 : 140 };
@@ -14794,7 +14997,29 @@ function drawChart(cv,cfg,animate){
 function hitInfo(cv,st,x,y){
   var cfg = st.cfg;
   if(!cfg) return null;
-  if(cfg.type === 'line' || cfg.type === 'area'){
+  if(cfg.type === 'combo' && st.geo && st.geo.kind === 'xy'){
+    var gc = st.geo;
+    if(x < gc.pad.l || x > gc.pad.l+gc.cw) return null;
+    return { kind:'index', i:clamp(Math.floor((x-gc.pad.l)/gc.groupW),0,gc.n-1), label:(cfg.labels||[])[clamp(Math.floor((x-gc.pad.l)/gc.groupW),0,gc.n-1)] || '' };
+  }
+  if(cfg.type === 'radar' && st.geo && st.geo.kind === 'radar'){
+    var gr = st.geo, rx = x-gr.cx, ry = y-gr.cy;
+    if(Math.sqrt(rx*rx+ry*ry) > gr.R+24) return null;
+    var aa = Math.atan2(ry,rx)+Math.PI/2; if(aa < 0) aa += Math.PI*2;
+    var ri = Math.round(aa/(Math.PI*2/gr.n)) % gr.n;
+    return { kind:'index', i:ri, label:(cfg.labels||[])[ri] || '' };
+  }
+  if(cfg.type === 'rose'){
+    var gz = st.geo; if(!gz) return null;
+    var zx = x-gz.cx, zy = y-gz.cy, zd = Math.sqrt(zx*zx+zy*zy), za = Math.atan2(zy,zx);
+    if(za < -Math.PI/2) za += Math.PI*2;
+    for(var zk=0; zk<st.hits.length; zk++){
+      var zh = st.hits[zk];
+      if(za >= zh.a0 && za <= zh.a1 && zd >= zh.r0 && zd <= zh.r) return { kind:'slice', hit:zh };
+    }
+    return null;
+  }
+  if(cfg.type === 'line' || cfg.type === 'area' || cfg.type === 'smooth'){
     var g = st.geo; if(!g) return null;
     var n = g.n, i = n===1 ? 0 : Math.round((x-g.pad.l)/g.step);
     i = clamp(i,0,n-1);
@@ -14886,6 +15111,7 @@ window.reoChartLegend = function(id,series){
 };
 window.reoChartType = function(t){
   state.reoReportChartType = t;
+  try{ localStorage.setItem('rodo_chart_type', t); }catch(e){}
   try{ window.afterReportCharts(); }catch(e){}
 };
 
@@ -14953,12 +15179,12 @@ function chartCard(id,title,sub,height,extra){
 }
 window.reportCharts = function(){
   var d = monthSets();
-  var t = state.reoReportChartType || 'bar';
+  var t = (state.reoReportChartType || (function(){ try{ return localStorage.getItem('rodo_chart_type'); }catch(e){ return null; } })() || 'bar');
   var ts = d.sales.reduce(function(a,v){ return a+v; },0);
   var tp = d.purchases.reduce(function(a,v){ return a+v; },0);
   var tf = d.profits.reduce(function(a,v){ return a+v; },0);
   var te = d.expenses.reduce(function(a,v){ return a+v; },0);
-  var types = [['bar',L('أعمدة','Bars')],['line',L('خطي','Line')],['area',L('مساحي','Area')]];
+  var types = [['bar',L('أعمدة','Bars')],['combo',L('أعمدة + خط','Bars + line')],['stacked',L('متراكم','Stacked')],['smooth',L('منحنى','Curve')],['line',L('خطي','Line')],['area',L('مساحي','Area')],['radar',L('عنكبوتي','Radar')]];
   return '<div class="stats-grid">'
     + stat(L('مبيعات 6 أشهر','6-month sales'),M(ts),'g')
     + stat(L('مشتريات 6 أشهر','6-month purchases'),M(tp),'b')
@@ -14982,7 +15208,7 @@ window.reportCharts = function(){
 };
 window.afterReportCharts = function(){
   var d = monthSets();
-  var t = state.reoReportChartType || 'bar';
+  var t = (state.reoReportChartType || (function(){ try{ return localStorage.getItem('rodo_chart_type'); }catch(e){ return null; } })() || 'bar');
   var labels = d.months.map(function(m){ return m.label; });
   var series = [
     { name:L('المبيعات','Sales'), color:'#0d9488', data:d.sales },
@@ -15042,7 +15268,7 @@ if(!document.getElementById('reoChartStyles')){
   css.textContent = ''
     + '.reo-canvas{position:relative;width:100%;min-height:220px}'
     + '.reo-canvas canvas{display:block;width:100%;height:100%}'
-    + '.reo-seg{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--border);border-radius:12px;background:var(--soft)}'
+    + '.reo-seg{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:4px;padding:3px;border:1px solid var(--border);border-radius:12px;background:var(--soft)}'
     + '.reo-seg button{border:0;background:transparent;color:var(--text);font-family:inherit;font-weight:800;font-size:11.5px;padding:5px 11px;border-radius:9px;cursor:pointer}'
     + '.reo-seg button.active{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(13,148,136,.22)}'
     + '.reo-chart-card .reo-legend,.reo-chart-card #chart1Legend,.reo-chart-card #chart3Legend{padding:8px 2px 0;border-top:1px solid var(--border);margin-top:8px}'
@@ -16657,18 +16883,31 @@ var CHART_COLORS = ['#0d9488','#3b82f6','#ef4444','#f59e0b','#8b5cf6','#10b981',
 function stat(lbl,val,cls){
   return '<div class="stat '+(cls||'')+'"><div class="lbl">'+lbl+'</div><div class="val">'+val+'</div></div>';
 }
-function chartCard(id,title,sub,height){
+function chartCard(id,title,sub,height,extra){
   return '<div class="card reo-chart-card"><div class="reo-chart-head"><div><b>'+title+'</b>'
     + (sub?'<div class="muted" style="font-size:12px;margin-top:2px">'+sub+'</div>':'')
-    + '</div></div><div class="reo-canvas" style="height:'+(height||300)+'px"><canvas id="'+id+'"></canvas></div>'
+    + '</div>'+(extra||'')+'</div>'
+    + '<div class="reo-canvas" style="height:'+(height||300)+'px"><canvas id="'+id+'"></canvas></div>'
     + '<div id="'+id+'Legend"></div></div>';
 }
+function catSeg(id,list,def){
+  var cur = (state.reoCat && state.reoCat[id]) || def;
+  return '<div class="reo-seg">'+list.map(function(x){
+    return '<button type="button" class="'+(cur===x[0]?'active':'')+'" onclick="reoCatType(\''+id+'\',\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join('')+'</div>';
+}
+window.reoCatType = function(id,t){
+  state.reoCat = state.reoCat || {}; state.reoCat[id] = t;
+  try{ window.afterReportCharts(); }catch(e){}
+  var c = document.getElementById(id); var card = c && c.closest ? c.closest('.reo-chart-card') : null;
+  if(card) Array.prototype.slice.call(card.querySelectorAll('.reo-seg button')).forEach(function(b){ b.classList.toggle('active', (b.getAttribute('onclick')||'').indexOf("'"+t+"'") > -1); });
+};
 
 window.reportCharts = function(){
   var d = chartData();
-  var t = state.reoReportChartType || 'bar';
+  var t = (state.reoReportChartType || (function(){ try{ return localStorage.getItem('rodo_chart_type'); }catch(e){ return null; } })() || 'bar');
   var period = (function(){ try{ return arDate(d.from)+' — '+arDate(d.to); }catch(e){ return d.from+' — '+d.to; } })();
-  var types = [['bar',L('أعمدة','Bars')],['line',L('خطي','Line')],['area',L('مساحي','Area')]];
+  var types = [['bar',L('أعمدة','Bars')],['combo',L('أعمدة + خط','Bars + line')],['stacked',L('متراكم','Stacked')],['smooth',L('منحنى','Curve')],['line',L('خطي','Line')],['area',L('مساحي','Area')],['radar',L('عنكبوتي','Radar')]];
   return '<div class="stats-grid">'
     + stat(L('مبيعات الفترة','Period sales'),M(d.totalSales),'g')
     + stat(L('مشتريات الفترة','Period purchases'),M(d.totalPurchases),'b')
@@ -16684,8 +16923,8 @@ window.reportCharts = function(){
       + '<div class="reo-canvas" style="height:340px"><canvas id="chart1"></canvas></div>'
       + '<div id="chart1Legend"></div></div>'
     + '<div class="reo-chart-grid">'
-      + chartCard('chart2',L('أفضل 8 أصناف مبيعًا','Top 8 selling items'),L('خلال الفترة المحددة — حسب الكمية','In the selected period — by quantity'),300)
-      + chartCard('chart3',L('المصروفات حسب النوع','Expenses by type'),L('خلال الفترة المحددة','In the selected period'),300)
+      + chartCard('chart2',L('أفضل 8 أصناف مبيعًا','Top 8 selling items'),L('خلال الفترة المحددة — حسب الكمية','In the selected period — by quantity'),300,catSeg('chart2',[['hbar',L('أشرطة','Bars')],['treemap',L('خريطة شجرية','Treemap')]],'hbar'))
+      + chartCard('chart3',L('المصروفات حسب النوع','Expenses by type'),L('خلال الفترة المحددة','In the selected period'),300,catSeg('chart3',[['donut',L('دائري','Donut')],['rose',L('وردة','Rose')],['treemap',L('خريطة شجرية','Treemap')]],'donut'))
       + chartCard('chart4',L('اتجاه صافي الربح','Net profit trend'),E(period),280)
     + '</div>'
     + '<div class="alert info" style="margin-top:12px">'+L('الرسوم تتبع الفترة المحددة أعلى الصفحة وتتغير فورًا عند تبديل الفترة (يوم/أسبوع/شهر/سنة).','The charts follow the period selected above and update immediately when you change it (day/week/month/year).')+'</div>';
@@ -16694,7 +16933,7 @@ window.reportCharts = function(){
 window.afterReportCharts = function(){
   if(typeof window.reoDraw !== 'function') return;
   var d = chartData();
-  var t = state.reoReportChartType || 'bar';
+  var t = (state.reoReportChartType || (function(){ try{ return localStorage.getItem('rodo_chart_type'); }catch(e){ return null; } })() || 'bar');
   var labels = d.buckets.map(function(b){ return b.label; });
   var series = [
     { name:L('المبيعات','Sales'), color:'#0d9488', data:d.sales },
@@ -16722,7 +16961,10 @@ window.afterReportCharts = function(){
     });
   });
   var top = Object.keys(pm).map(function(k){ return pm[k]; }).sort(function(a,b){ return b.qty-a.qty; }).slice(0,8);
-  window.reoDraw('chart2', {
+  var t2 = (state.reoCat && state.reoCat.chart2) || 'hbar';
+  if(t2 === 'treemap'){
+    window.reoDraw('chart2', { type:'treemap', series:top.map(function(p,i){ return { name:p.name || '—', color:CHART_COLORS[i%CHART_COLORS.length], data:[p.qty] }; }) }, true);
+  } else window.reoDraw('chart2', {
     type:'hbar',
     labels:top.map(function(p){ return p.name || '—'; }),
     series:[{ name:L('الكمية','Quantity'), color:'#0ea5e9', data:top.map(function(p){ return p.qty; }) }]
@@ -16736,7 +16978,7 @@ window.afterReportCharts = function(){
   });
   var exArr = Object.keys(ex).map(function(k){ return { name:k, value:ex[k] }; }).sort(function(a,b){ return b.value-a.value; }).slice(0,8);
   var exSeries = exArr.map(function(x,i){ return { name:x.name, color:CHART_COLORS[i%CHART_COLORS.length], data:[x.value] }; });
-  window.reoDraw('chart3', { type:'donut', series:exSeries }, true);
+  window.reoDraw('chart3', { type:(state.reoCat && state.reoCat.chart3) || 'donut', series:exSeries }, true);
   var lg3 = document.getElementById('chart3Legend');
   if(lg3 && window.reoChartLegend) lg3.innerHTML = window.reoChartLegend('chart3', exSeries);
 
@@ -21609,18 +21851,32 @@ setTimeout(function(){
     };
   }
 
+  /* The log is kept in memory and written to storage in one batch. Before, EVERY entry re-read and re-wrote the
+     whole log, so restoring or deleting thousands of records did thousands of full rewrites (very slow, and the
+     memory use exploded on big data). */
+  var CACHE = null, FLUSH_T = null;
   function read() {
+    if (CACHE) return CACHE;
     try {
       var a = JSON.parse(localStorage.getItem(KEY) || '[]');
-      return Array.isArray(a) ? a : [];
-    } catch (e) { return []; }
+      CACHE = Array.isArray(a) ? a : [];
+    } catch (e) { CACHE = []; }
+    return CACHE;
+  }
+  function flush() {
+    FLUSH_T = null;
+    if (!CACHE) return;
+    try { localStorage.setItem(KEY, JSON.stringify(CACHE)); } catch (e) {}
   }
   function write(list) {
-    try {
-      if (list.length > MAX) list = list.slice(list.length - MAX);
-      localStorage.setItem(KEY, JSON.stringify(list));
-    } catch (e) {}
+    if (list.length > MAX) list = list.slice(list.length - MAX);
+    CACHE = list;
+    if (!FLUSH_T) FLUSH_T = setTimeout(flush, 600);
   }
+  try {
+    window.addEventListener('pagehide', function () { if (FLUSH_T) { clearTimeout(FLUSH_T); flush(); } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && FLUSH_T) { clearTimeout(FLUSH_T); flush(); } });
+  } catch (e) {}
 
   var TYPE_AR = {
     create: 'إنشاء', update: 'تعديل', 'delete': 'حذف', print: 'طباعة',
@@ -21649,6 +21905,7 @@ setTimeout(function(){
     if (!entry) return;
     var list = read();
     list.push(entry);
+    if (list.length > MAX + 200) list.splice(0, list.length - MAX);
     write(list);
   }
 
@@ -31632,7 +31889,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
 (function(){
   if (window.__rodoAlloc) return; window.__rodoAlloc = true;
   var raw = false, cache = null, sig = '';
-  function num(x){ x = parseFloat(x); return isFinite(x) ? x : 0; }
+  function num(x){ if (typeof x === 'number') return isFinite(x) ? x : 0; x = parseFloat(x); return isFinite(x) ? x : 0; }
   function arr(k){ try { return (db && db[k]) || []; } catch(e){ return []; } }
   function signature(){
     var p = arr('payments'), s = 0, inv = 0, ob = 0, rt = 0, i;
@@ -31691,11 +31948,24 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     } catch(e){ try { console.warn('rodo-alloc', e); } catch(x){} } finally { raw = false; }
     return out;
   }
+  /* get() is called once per invoice and per party while a screen draws. The signature walks ALL invoices, so
+     computing it on every call made drawing quadratic (20,000 invoices = half a minute). It is now reused for a
+     short moment and dropped whenever the data is saved. */
+  var sigAt = 0, dirty = true;
   function get(){
-    var s = signature();
+    var t = Date.now();
+    if (cache && !dirty && t - sigAt < 250) return cache;
+    var s = signature(); sigAt = t; dirty = false;
     if (!cache || s !== sig){ cache = build(); sig = s; }
     return cache;
   }
+  try {
+    var _save = window.save;
+    if (typeof _save === 'function' && !_save.__allocDirty) {
+      var sv = function(){ dirty = true; return _save.apply(this, arguments); };
+      sv.__allocDirty = true; window.save = sv;
+    }
+  } catch(e){}
   function wrapPaid(name, kind){
     var orig = window[name]; if (typeof orig !== 'function' || orig.__alloc) return;
     var f = function(x){ var v = orig(x); if (raw || !x) return v; try { return v + (get()[kind][x.id] || 0); } catch(e){ return v; } };
@@ -33587,16 +33857,64 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   /* the program started fine: reset the failure counter of the downloaded copy */
   setTimeout(function () { var m = meta(); if (m && m.fail) { m.fail = 0; setMeta(m); } }, 8000);
 
-  function idbPut(html) {
+  function idbOpen() {
     return new Promise(function (res, rej) {
       var r = indexedDB.open('rodo_ota', 1);
       r.onupgradeneeded = function () { r.result.createObjectStore('f'); };
       r.onerror = function () { rej(r.error); };
-      r.onsuccess = function () {
-        var tx = r.result.transaction('f', 'readwrite'); tx.objectStore('f').put(html, 'app');
-        tx.oncomplete = function () { res(); }; tx.onerror = function () { rej(tx.error); };
-      };
+      r.onsuccess = function () { res(r.result); };
     });
+  }
+  function idbPut(html, key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(html, key || 'app');
+        tx.oncomplete = function () { res(); }; tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbGet(key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var g = db.transaction('f').objectStore('f').get(key || 'app');
+        g.onsuccess = function () { res(g.result); }; g.onerror = function () { rej(g.error); };
+      });
+    });
+  }
+  function idbDel(key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('f', 'readwrite'); tx.objectStore('f').delete(key || 'app');
+        tx.oncomplete = function () { res(); }; tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  /* previous version bookkeeping (for "go back to the previous version") */
+  var KP = 'rodo_ota_prev', KH = 'rodo_ota_hold';
+  function prevInfo() { try { return JSON.parse(localStorage.getItem(KP) || 'null'); } catch (e) { return null; } }
+  function setPrev(p) { try { if (p) localStorage.setItem(KP, JSON.stringify(p)); else localStorage.removeItem(KP); } catch (e) {} }
+  function getHold() { try { return parseInt(localStorage.getItem(KH) || '0', 10) || 0; } catch (e) { return 0; } }
+  function setHold(n) { try { if (n) localStorage.setItem(KH, String(n)); else localStorage.removeItem(KH); } catch (e) {} }
+  /* true when this device runs (or has pending) a downloaded copy that is newer than the installed one */
+  function hasOta() { var m = meta(); return !!(m && (window.__rodoOtaDoc || m.build > (A.build || 0))); }
+  async function rollback() {
+    var m = meta(), p = prevInfo();
+    if (!hasOta()) throw new Error(T('لا توجد نسخة محدّثة للرجوع منها', 'No updated copy to go back from'));
+    var leaving = curBuild();
+    if (p && !p.bundled) {
+      var html = await idbGet('prev');
+      if (typeof html !== 'string' || html.length < 100000) throw new Error(T('ملف النسخة السابقة غير موجود', 'Previous copy is missing'));
+      await idbPut(html, 'app');
+      setMeta({ build: p.build, version: p.version, native: p.native || 1, fail: 0, at: Date.now() });
+      await idbDel('prev'); setPrev(null);
+    } else {
+      await idbDel('app');
+      try { localStorage.removeItem(KM); } catch (e) {}
+      setPrev(null);
+    }
+    setHold(leaving);   /* do not download the same (rejected) build again; a newer build is still offered */
+    try { if (typeof window.save === 'function') window.save(); } catch (e) {}
+    setTimeout(function () { location.reload(); }, 250);
   }
   async function sha256(text) {
     var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -33639,6 +33957,9 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var v = await r.json();
       if (!v || !(v.build > curBuild())) { status = T('أنت على آخر إصدار ', 'You have the latest version ') + (A.version || ''); if (manual) toast(status); return status; }
+      var hold = getHold();
+      if (hold && v.build <= hold) { status = T('تم إيقاف التحديث ', 'Update paused: ') + (v.version || '') + T(' بطلبك. سيصلك أي إصدار أحدث منه.', ' by your choice. A newer build will still arrive.'); if (manual) toast(status); return status; }
+      if (hold && v.build > hold) setHold(0);
       if ((v.minNative || 1) > (A.native || 1)) {
         status = T('يتوفر إصدار ', 'Version available: ') + v.version;
         banner('⬆️ ' + T('يتوفر إصدار جديد ', 'New version ') + E(v.version) + T(' يحتاج تثبيت التطبيق من جديد.', ' needs a fresh install.'),
@@ -33651,6 +33972,13 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       var html = await h.text();
       if (v.sha256 && (await sha256(html)) !== v.sha256) throw new Error('checksum mismatch');
       if (html.length < 100000 || html.indexOf('window.RODO_APP') < 0) throw new Error('bad file');
+      try {
+        var curM = meta();
+        if (curM && hasOta()) {
+          var oldHtml = await idbGet('app');
+          if (typeof oldHtml === 'string' && oldHtml.length > 100000) { await idbPut(oldHtml, 'prev'); setPrev({ build: curM.build, version: curM.version, native: curM.native || 1 }); }
+        } else { setPrev({ bundled: true, build: A.build || 0, version: A.version || '' }); }
+      } catch (e) {}
       await idbPut(html);
       setMeta({ build: v.build, version: v.version, native: v.minNative || 1, fail: 0, at: Date.now() });
       status = T('تم تنزيل الإصدار ', 'Downloaded ') + v.version;
@@ -33687,6 +34015,25 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
         : (A.updateUrl ? T('يُفحص تلقائيًا عند توفر الإنترنت.', 'Checked automatically whenever you are online.') : T('التحديث التلقائي غير مفعّل في هذا الإصدار.', 'Auto-update is not enabled in this build.'));
     }
     show();
+    var rb = document.createElement('div'); rb.id = 'rodoRollback'; rb.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px dashed rgba(128,128,128,.4);font-size:13px';
+    d.appendChild(rb);
+    function drawRb() {
+      var m = meta(), p = prevInfo(), hold = getHold(), h = '';
+      if (hasOta()) {
+        var pv = p && !p.bundled ? (p.version || ('build ' + p.build)) : T('النسخة المثبّتة مع التطبيق', 'the version installed with the app');
+        h += '<div>' + T('الإصدار الحالي: ', 'Current: ') + E(m.version || '') + ' · ' + T('السابق: ', 'Previous: ') + E(pv) + '</div>' +
+          '<button type="button" class="btn outline sm" id="rbBtn" style="margin-top:6px">↩️ ' + T('الرجوع للإصدار السابق', 'Go back to the previous version') + '</button>';
+      }
+      if (hold) h += '<div style="margin-top:6px">' + T('⏸ التحديث الذي رجعت منه موقوف على هذا الجهاز.', '⏸ The update you went back from is paused on this device.') + '</div><button type="button" class="btn outline sm" id="rbAllow" style="margin-top:6px">' + T('السماح بالتحديث مجددًا', 'Allow updating again') + '</button>';
+      rb.innerHTML = h; rb.style.display = h ? '' : 'none';
+      var b = rb.querySelector('#rbBtn'), a = rb.querySelector('#rbAllow');
+      if (b) b.onclick = function () {
+        if (!window.confirm(T('سيعود البرنامج على هذا الجهاز للإصدار السابق. بياناتك لا تتأثر. هل تريد المتابعة؟', 'This device will go back to the previous version. Your data is not affected. Continue?'))) return;
+        b.disabled = true; rollback().catch(function (e) { b.disabled = false; toast(String(e && e.message || e)); });
+      };
+      if (a) a.onclick = function () { setHold(0); drawRb(); check(true).then(function (st) { info.textContent = st; }); };
+    }
+    drawRb();
     d.querySelector('#updBtn').onclick = function () { info.textContent = T('جارٍ الفحص…', 'Checking…'); check(true).then(function (st) { info.textContent = st; }); };
   }
   var t = null;
@@ -33696,7 +34043,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   window.addEventListener('online', function () { setTimeout(function () { check(false); }, 1500); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
   setInterval(function () { check(false); }, 6 * 3600 * 1000);
-  window.rodoUpdate = { check: check, apply: applyNow };
+  window.rodoUpdate = { check: check, apply: applyNow, rollback: rollback, canRollback: hasOta, allowAgain: function () { setHold(0); } };
 })();
 
 </script>
