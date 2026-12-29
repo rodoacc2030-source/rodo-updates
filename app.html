@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.3.0","build":2612291042,"native":1,"date":"2026-12-29T10:42:08Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.4.0","build":2612292009,"native":1,"date":"2026-12-29T20:09:17Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -3232,7 +3232,7 @@ var ITEMS=[
 var KEYS=ITEMS.map(function(x){return x.k}),BY={};ITEMS.forEach(function(x){BY[x.k]=x});
 function conf(){var c;try{c=JSON.parse(localStorage.getItem(K))||{}}catch(e){c={}}
  var o=(c.o||[]).filter(function(k){return BY[k]});KEYS.forEach(function(k){if(o.indexOf(k)<0)o.push(k)});
- c.o=o;c.h=c.h||{};c.b=c.b||{};delete c.h.settings;return c}
+ c.o=o;c.h=c.h||{};c.b=c.b||{};delete c.h.settings;if(!('refresh' in c.h))c.h.refresh=true;return c}
 function put(c){try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}}
 var bar=null;
 function ensureBar(){if(bar&&bar.isConnected)return bar;bar=document.getElementById('rodoBottomBar');if(bar)return bar;
@@ -23389,11 +23389,23 @@ setTimeout(function(){
     }
 
     input.addEventListener('focus', function () {
+      /* No select-all here: on touch screens the tap that follows focus resets the
+         selection and the caret jumps to the start after the first character.
+         The current choice is kept as a placeholder and the field starts empty. */
+      try { if (input.value === currentText(sel)) { input.placeholder = input.value; input.value = ''; } } catch (e) {}
       open();
-      try { input.select(); } catch (e) {}
     });
     input.addEventListener('click', function () { if (!wrap.classList.contains('open')) open(); });
-    input.addEventListener('input', function () { open(); render(input.value); });
+    input.addEventListener('input', function (ev) {
+      /* Safety net: some touch keyboards leave the caret at position 0 after the first
+         typed character, which reverses the text. Put it back after what was typed. */
+      try {
+        if (ev && /^insert/.test(ev.inputType || '') && input.selectionStart === 0 && input.selectionEnd === 0 && input.value.length) {
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+      } catch (e) {}
+      open(); render(input.value);
+    });
     input.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowDown') { ev.preventDefault(); if (!wrap.classList.contains('open')) open(); move(1); }
       else if (ev.key === 'ArrowUp') { ev.preventDefault(); move(-1); }
@@ -29593,7 +29605,10 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     all.forEach(function (f) { (sets[f.appProperties.set] = sets[f.appProperties.set] || []).push(f); });
     return Object.keys(sets).map(function (id) {
       var fs = sets[id].sort(function (a, b) { return a.appProperties.n - b.appProperties.n; });
-      return { id: id, files: fs, last: fs[fs.length - 1], empty: setIsEmpty(fs) };
+      var pre = [];
+      for (var i = 0; i < fs.length; i++) { if (+fs[i].appProperties.n === i) pre.push(fs[i]); else break; }
+      /* complete = parts 0..k with no gap; otherwise only the first parts (prefix) can be read */
+      return { id: id, files: fs, last: fs[fs.length - 1], empty: setIsEmpty(fs), complete: pre.length === fs.length, prefix: pre };
     }).sort(function (a, b) { return String(b.last.createdTime).localeCompare(String(a.last.createdTime)); });
   }
   async function trashFiles(tk, files) {
@@ -29616,7 +29631,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       var others = [], allSets = [];
       if (!st) {
         allSets = groupSets(await list(k.token));
-        var live = allSets.filter(function (x) { return !x.empty; });
+        var live = allSets.filter(function (x) { return !x.empty && x.complete; });
         if (live.length && localStorage.getItem(adoptKey()) !== '1') {
           busy = false;
           if (manual) askMain(k.token, live, allSets);
@@ -29649,7 +29664,9 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
         /* keep ONE copy: the new full copy replaces this device's previous one (moved to the Drive trash, recoverable) */
         var old = others.slice();
         if (st && st.set) { try { old = old.concat((await list(k.token)).filter(function (f) { return f.appProperties.set === st.set; })); } catch (e) {} }
-        if (old.length) await trashFiles(k.token, old);
+        var verified = false;
+        try { verified = (await list(k.token)).some(function (f) { return f.appProperties.set === set && +f.appProperties.n === 0; }); } catch (e) {}
+        if (old.length && verified) await trashFiles(k.token, old);
       }
       db.settings.bkLastAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
       save();
@@ -29689,6 +29706,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       T('آخر تحديث بها: ', 'Last update in it: ') + E(fdt(row.last.createdTime)) + '<br>' +
       T('عدد التحديثات: ', 'Updates: ') + up + '</div>' +
       '<div class="alert info" style="line-height:1.9">' +
+      (row.partial ? '<b style="color:#b91c1c">' + T('⚠ استعادة جزئية: هذه النسخة ناقصة، وستحصل على بياناتها حتى تاريخ آخر جزء سليم فقط.', '⚠ Partial restore: this backup is incomplete; you only get data up to its last readable part.') + '</b><br>' : '') +
       T('✔ ستُحمَّل كل البيانات: النسخة الكاملة ثم كل التحديثات فوقها (وليس المحدَّث فقط).', '✔ ALL data is downloaded: the full copy plus every update (not only the changes).') + '<br>' +
       T('⚠ ستحل محل كل بيانات هذا الجهاز الحالية، ولا يتم دمجها.', '⚠ It replaces ALL data on this device; nothing is merged.') + '<br>' +
       T('لا يتم حذف أي شيء من Drive أثناء الاستعادة.', 'Nothing is deleted from Drive during restore.') + '</div>' +
@@ -29718,7 +29736,8 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     if (u) u.onclick = function () { closeModal(); try { localStorage.setItem(adoptKey(), '1'); } catch (e) {} upload(true); };
   }
   async function cleanOld(tk, rows) {
-    var keep = rows.filter(function (x) { return !x.empty; })[0];
+    var keep = rows.filter(function (x) { return !x.empty && x.complete; })[0];
+    if (!keep) return toast(T('لا توجد نسخة سليمة كاملة، لذلك لن أحذف شيئًا. اضغط «ارفع الآن» من جهاز بياناته سليمة أولًا.', 'No complete healthy copy exists, so nothing will be removed. Press Back up now from a device with good data first.'), 'warn');
     var junk = rows.filter(function (x) { return x !== keep; });
     var n = junk.reduce(function (a, x) { return a + x.files.length; }, 0);
     if (!junk.length) return toast(T('لا توجد نسخ قديمة للتنظيف', 'No old copies to clean'), 'ok');
@@ -29730,7 +29749,8 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     try {
       say(T('جارٍ البحث في Drive…', 'Searching Drive…'));
       var k = await window.__rodoBkToken(true), all = groupSets(await list(k.token));
-      var rows = all.filter(function (x) { return !x.empty; });
+      var rows = all.filter(function (x) { return !x.empty && x.complete; });
+      var broken = all.filter(function (x) { return !x.empty && !x.complete; });
       var shown = showAll === true ? rows : rows.slice(0, 1);
       say('');
       var extra = all.length - shown.length;
@@ -29740,11 +29760,21 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
           ' — ' + (up > 0 ? up + T(' تحديث فوق النسخة الكاملة', ' updates on top of the full copy') : T('نسخة كاملة بدون تحديثات', 'full copy, no updates')) +
           '</small></label><button type="button" class="btn green sm" data-set="' + i + '">' + T('استعادة', 'Restore') + '</button></div>';
       }).join('') + (extra > 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" id="rbClean">' + T('🧹 تنظيف النسخ القديمة والفارغة (' + extra + ')', '🧹 Clean old and empty copies (' + extra + ')') + '</button>' + (showAll === true || rows.length < 2 ? '' : ' <button type="button" class="btn ghost sm" id="rbAll">' + T('عرض النسخ الأقدم', 'Show older copies') + '</button>') + '</div>' : '')
-        : '<div class="empty">' + T('لا توجد نسخة بها بيانات على Drive', 'No backup with data on Drive') + '</div>' + (extra > 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" id="rbClean">' + T('🧹 تنظيف النسخ الفارغة', '🧹 Clean empty copies') + '</button></div>' : ''),
+        : '<div class="empty">' + (broken.length ? T('لا توجد نسخة كاملة سليمة على Drive. بعض الملفات ناقصة أو محذوفة.', 'No complete healthy backup on Drive. Some files are missing or deleted.') : T('لا توجد نسخة بها بيانات على Drive', 'No backup with data on Drive')) + '</div>' + (broken.length ? '<div class="alert warn" style="line-height:1.9">' + T('تلميح: إن كنت حذفت ملفات rodo_ من Drive فافتح «سلة المهملات» في Drive واسترجعها، ثم أعد المحاولة.', 'Tip: if you deleted rodo_ files in Drive, open the Drive trash and restore them, then try again.') + '</div>' : '') + (extra > 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" id="rbClean">' + T('🧹 تنظيف النسخ الفارغة', '🧹 Clean empty copies') + '</button></div>' : ''),
       '<button type="button" class="btn ghost" onclick="closeModal()">' + T('إغلاق', 'Close') + '</button>');
       Array.prototype.forEach.call(document.querySelectorAll('#modalBody [data-set]'), function (b) {
         b.onclick = function () { confirmRestore(k.token, shown[+b.getAttribute('data-set')], fdt); };
       });
+      if (broken.length) {
+        var bx = document.createElement('div'); bx.style.marginTop = '12px';
+        bx.innerHTML = broken.filter(function (b) { return b.prefix.length; }).slice(0, 2).map(function (b, i) {
+          return '<div class="alert warn" style="line-height:1.9">' + T('نسخة ناقصة: ', 'Incomplete backup: ') + E(b.last.appProperties.label) + '<br>' + T('الجزء السليم منها يصل إلى: ', 'Its readable part ends at: ') + E(fdt(b.prefix[b.prefix.length - 1].createdTime)) + '<br><small>' + T('ما بعد هذا التاريخ غير موجود في هذه النسخة.', 'Anything after that date is missing from this copy.') + '</small><br><button type="button" class="btn ghost sm" data-part="' + i + '">' + T('استعادة الجزء السليم فقط', 'Restore the readable part only') + '</button></div>';
+        }).join('');
+        var body = document.getElementById('modalBody'); if (body) body.appendChild(bx);
+        Array.prototype.forEach.call(bx.querySelectorAll('[data-part]'), function (btn) {
+          btn.onclick = function () { var b = broken.filter(function (x) { return x.prefix.length; })[+btn.getAttribute('data-part')]; confirmRestore(k.token, { files: b.prefix, last: b.prefix[b.prefix.length - 1], partial: true }, fdt); };
+        });
+      }
       var c = document.getElementById('rbClean'); if (c) c.onclick = function () { cleanOld(k.token, all); };
       var a = document.getElementById('rbAll'); if (a) a.onclick = function () { restore(true); };
     } catch (e) { say(e.message); }
@@ -33723,6 +33753,193 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   }
   try { window.fmtShort = fmtShort; } catch (e) {}
   window.rodoNum = { fmtShort: fmtShort, fix: fix };
+})();
+
+</script>
+<script id="rodo-mod-filters">
+/* Rodo — smart filters for every list table (search, date range, category, amount range),
+   a count / total of what is shown, and printing / CSV of ONLY what is shown.
+   It works on the rendered tables, so it never changes how data is stored or calculated. */
+(function () {
+  'use strict';
+  if (window.__rodoFilters) return;
+  window.__rodoFilters = true;
+
+  var en = function () { try { return localStorage.getItem('rodo_lang') === 'en'; } catch (e) { return false; } };
+  var T = function (a, e) { return en() ? e : a; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var MEM = {};            /* filter values survive a re-render of the same table */
+  var SKIP = /^(settings|dashboard|backup|about|license)$/;
+
+  function css() {
+    if (document.getElementById('rtfCss')) return;
+    var s = document.createElement('style'); s.id = 'rtfCss';
+    s.textContent = '.rtf-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:var(--soft,#f8fafc)}'
+      + '.rtf-bar input,.rtf-bar select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:var(--card,#fff);color:inherit;font-size:12.5px}'
+      + '.rtf-bar .rtf-q{flex:1 1 150px}.rtf-bar .rtf-num{width:92px}.rtf-bar .rtf-d{width:128px}'
+      + '.rtf-bar label{font-size:11.5px;color:var(--muted,#64748b);display:flex;align-items:center;gap:4px}'
+      + '.rtf-bar .rtf-sum{margin-inline-start:auto;font-size:12px;font-weight:700}'
+      + '.rtf-bar button{padding:6px 9px;font-size:12px}'
+      + 'tr.rtf-hide{display:none!important}#movSearch{display:none!important}';
+    document.head.appendChild(s);
+  }
+
+  function num(t) {
+    var v = parseFloat(String(t).replace(/[^\d.\-\u2212]/g, '').replace('\u2212', '-'));
+    return isFinite(v) ? v : null;
+  }
+  function cellsOf(tr) { return Array.prototype.slice.call(tr.children); }
+
+  function analyse(table) {
+    var ths = Array.prototype.slice.call(table.querySelectorAll('thead th'));
+    var body = table.tBodies[0]; if (!body || !ths.length) return null;
+    var rows = Array.prototype.slice.call(body.rows).filter(function (r) { return r.cells.length === ths.length; });
+    if (rows.length < 5) return null;
+    var cols = ths.map(function (th, i) {
+      var h = (th.innerText || '').replace(/[\u2195\u2191\u2193\u25B2\u25BC\u21C5]/g, '').trim(), vals = rows.map(function (r) { return (r.cells[i].innerText || '').trim(); });
+      var hasBtn = rows.some(function (r) { return r.cells[i].querySelector('button,a.btn,input'); });
+      var o = { i: i, h: h, action: hasBtn || !h, date: false, amount: false, cat: false };
+      if (o.action) return o;
+      var dated = vals.filter(function (v) { return /\d{4}-\d{2}-\d{2}/.test(v); }).length;
+      if (/التاريخ|date/i.test(h) && dated >= rows.length / 2) o.date = true;
+      else if (/المبلغ|الإجمالي|إجمالي|المتبقي|الرصيد|الصافي|total|amount|balance|net/i.test(h) && vals.filter(function (v) { return num(v) != null; }).length >= rows.length / 2) o.amount = true;
+      else {
+        var set = {}; vals.forEach(function (v) { if (v && v.length <= 32) set[v] = 1; });
+        var k = Object.keys(set).length;
+        if (k >= 2 && k <= 12 && !/رقم|كود|#|number|code|ملاحظ|بيان|note|desc|التاريخ|date/i.test(h)) { o.cat = true; o.opts = Object.keys(set).sort(); }
+      }
+      return o;
+    });
+    return { ths: ths, rows: rows, cols: cols };
+  }
+
+  function titleOf() {
+    var t = document.getElementById('pageTitle');
+    return (t && t.innerText || '').trim() || T('قائمة', 'List');
+  }
+
+  function build(table, idx) {
+    var a = analyse(table); if (!a) return;
+    var key = (window.state && state.page || '') + '|' + idx + '|' + a.cols.map(function (c) { return c.h; }).join(',');
+    var m = MEM[key] = MEM[key] || {};
+    var dateCol = a.cols.filter(function (c) { return c.date; })[0];
+    var amtCol = a.cols.filter(function (c) { return c.amount; })[0];
+    var cats = a.cols.filter(function (c) { return c.cat; }).slice(0, 3);
+    var bar = document.createElement('div'); bar.className = 'rtf-bar'; bar.setAttribute('data-rtf-bar', '1');
+    var h = '<input type="search" class="rtf-q" data-f="q" placeholder="' + T('🔎 بحث في القائمة…', '🔎 Search this list…') + '" value="' + esc(m.q || '') + '">';
+    if (dateCol) h += '<label>' + T('من', 'From') + '<input type="date" class="rtf-d" data-f="d1" value="' + esc(m.d1 || '') + '"></label><label>' + T('إلى', 'To') + '<input type="date" class="rtf-d" data-f="d2" value="' + esc(m.d2 || '') + '"></label>';
+    cats.forEach(function (c) {
+      h += '<select data-f="c' + c.i + '"><option value="">' + esc(c.h) + ': ' + T('الكل', 'All') + '</option>'
+        + c.opts.map(function (o) { return '<option' + (m['c' + c.i] === o ? ' selected' : '') + ' value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>';
+    });
+    if (amtCol) h += '<input type="number" class="rtf-num" data-f="a1" placeholder="' + T('أقل مبلغ', 'Min') + '" value="' + esc(m.a1 || '') + '"><input type="number" class="rtf-num" data-f="a2" placeholder="' + T('أعلى مبلغ', 'Max') + '" value="' + esc(m.a2 || '') + '">';
+    h += '<button type="button" class="btn ghost sm" data-act="clear">✖ ' + T('مسح', 'Clear') + '</button>'
+      + '<button type="button" class="btn ghost sm" data-act="print">🖨️ ' + T('طباعة المعروض', 'Print shown') + '</button>'
+      + '<button type="button" class="btn ghost sm" data-act="csv">⬇️ CSV</button>'
+      + '<span class="rtf-sum" data-sum></span>';
+    bar.innerHTML = h;
+    var host = table.closest('.table-wrap') || table;
+    host.parentNode.insertBefore(bar, host);
+    table.setAttribute('data-rtf', '1');
+
+    function visible() { return a.rows.filter(function (r) { return !r.classList.contains('rtf-hide'); }); }
+    function apply() {
+      var q = String(m.q || '').trim().toLowerCase(), sum = 0, shown = 0;
+      a.rows.forEach(function (r) {
+        var ok = true;
+        if (q && (r.innerText || '').toLowerCase().indexOf(q) < 0) ok = false;
+        if (ok && dateCol) {
+          var d = ((r.cells[dateCol.i].innerText || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0];
+          if (m.d1 && d < m.d1) ok = false; if (m.d2 && d > m.d2) ok = false;
+        }
+        cats.forEach(function (c) { if (ok && m['c' + c.i] && (r.cells[c.i].innerText || '').trim() !== m['c' + c.i]) ok = false; });
+        var v = amtCol ? num(r.cells[amtCol.i].innerText) : null;
+        if (ok && amtCol && (m.a1 !== '' && m.a1 != null || m.a2 !== '' && m.a2 != null)) {
+          var abs = v == null ? null : Math.abs(v);
+          if (abs == null) ok = false;
+          else { if (m.a1 !== '' && m.a1 != null && abs < +m.a1) ok = false; if (m.a2 !== '' && m.a2 != null && abs > +m.a2) ok = false; }
+        }
+        r.classList.toggle('rtf-hide', !ok);
+        if (ok) { shown++; if (v != null) sum += v; }
+      });
+      var s = bar.querySelector('[data-sum]');
+      s.textContent = T('المعروض ', 'Shown ') + shown + T(' من ', ' of ') + a.rows.length + (amtCol ? ' — ' + esc(amtCol.h) + ': ' + (Math.round(sum * 100) / 100).toLocaleString('en-US') : '');
+    }
+    function summary() {
+      var p = [];
+      if (m.q) p.push(T('بحث: ', 'Search: ') + m.q);
+      if (m.d1 || m.d2) p.push(T('الفترة: ', 'Period: ') + (m.d1 || '…') + ' → ' + (m.d2 || '…'));
+      cats.forEach(function (c) { if (m['c' + c.i]) p.push(c.h + ': ' + m['c' + c.i]); });
+      if (m.a1 || m.a2) p.push(T('المبلغ: ', 'Amount: ') + (m.a1 || '…') + ' → ' + (m.a2 || '…'));
+      return p.join(' | ');
+    }
+    function shownTable() {
+      var use = a.cols.filter(function (c) { return !c.action; });
+      var head = '<tr>' + use.map(function (c) { return '<th>' + esc(c.h) + '</th>'; }).join('') + '</tr>';
+      var body = visible().map(function (r) { return '<tr>' + use.map(function (c) { return '<td>' + esc((r.cells[c.i].innerText || '').trim()) + '</td>'; }).join('') + '</tr>'; }).join('');
+      return { use: use, head: head, body: body, rows: visible() };
+    }
+    bar.addEventListener('input', function (e) {
+      var f = e.target.getAttribute && e.target.getAttribute('data-f'); if (!f) return;
+      m[f] = e.target.value; apply();
+    });
+    bar.addEventListener('change', function (e) {
+      var f = e.target.getAttribute && e.target.getAttribute('data-f'); if (!f) return;
+      m[f] = e.target.value; apply();
+    });
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'clear') { Object.keys(m).forEach(function (k) { delete m[k]; }); Array.prototype.forEach.call(bar.querySelectorAll('[data-f]'), function (x) { x.value = ''; }); apply(); }
+      else if (act === 'print') {
+        var st = shownTable(), co = ''; try { co = coName(); } catch (x) {}
+        var body = '<h2 style="margin:0 0 4px">' + esc(titleOf()) + '</h2><div style="font-size:12px;color:#555;margin-bottom:6px">' + esc(co) + ' — ' + new Date().toISOString().slice(0, 10) + '</div>'
+          + (summary() ? '<div style="font-size:12px;margin-bottom:6px">' + esc(summary()) + '</div>' : '')
+          + '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead>' + st.head + '</thead><tbody>' + st.body + '</tbody></table>'
+          + '<div style="margin-top:8px;font-size:12px;font-weight:700">' + esc(bar.querySelector('[data-sum]').textContent) + '</div>'
+          + '<style>th,td{border:1px solid #bbb;padding:4px 6px;text-align:start}th{background:#f1f5f9}</style>';
+        if (typeof window.printHTML === 'function') window.printHTML(titleOf(), body);
+      } else if (act === 'csv') {
+        var s2 = shownTable(), q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+        var lines = [s2.use.map(function (c) { return q(c.h); }).join(',')].concat(s2.rows.map(function (r) { return s2.use.map(function (c) { return q((r.cells[c.i].innerText || '').trim()); }).join(','); }));
+        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = (titleOf() || 'list') + '.csv'; document.body.appendChild(l); l.click();
+        setTimeout(function () { URL.revokeObjectURL(u); l.remove(); }, 500);
+      }
+    });
+    apply();
+  }
+
+  var timer = null;
+  function scan() {
+    timer = null;
+    try {
+      if (SKIP.test(String(window.state && state.page || ''))) return;
+      var c = document.getElementById('content'); if (!c) return;
+      css();
+      var tables = c.querySelectorAll('table');
+      Array.prototype.forEach.call(tables, function (t, i) {
+        if (t.getAttribute('data-rtf') || t.closest('.modal,#modal,.rtf-bar') || t.hasAttribute('data-nofilter')) return;
+        if (t.parentNode && t.parentNode.previousElementSibling && t.parentNode.previousElementSibling.getAttribute && t.parentNode.previousElementSibling.getAttribute('data-rtf-bar')) return;
+        /* pages that already ship their own filter row (sales, purchases, ...) keep it */
+        var card = t.closest('.card') || c;
+        var own = Array.prototype.filter.call(card.querySelectorAll('input[type=search],input[type=date],input.search-box,select'), function (x) { return x.id !== 'movSearch' && !x.closest('.rtf-bar'); });
+        if (own.length) return;
+        build(t, i);
+      });
+    } catch (e) {}
+  }
+  function schedule(muts) {
+    if (muts && muts.every(function (m) { return m.target.closest && m.target.closest('.rtf-bar'); })) return;
+    if (!timer) timer = setTimeout(scan, 150);
+  }
+  function boot() {
+    var c = document.getElementById('content');
+    if (!c) return setTimeout(boot, 400);
+    new MutationObserver(schedule).observe(c, { childList: true, subtree: true });
+    scan();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
 </script>
