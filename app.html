@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.3.0","build":2612290910,"native":1,"date":"2026-12-29T09:10:54Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.3.0","build":2612291031,"native":1,"date":"2026-12-29T10:31:44Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -16828,48 +16828,47 @@ function bucketIndex(buckets, date){
   }
   return -1;
 }
+function reoRetAmt(r){ var v = Number(r && r.total); return isFinite(v) ? v : 0; }
+/* صافي الربح من دفتر الأستاذ نفسه (نفس مصدر تقرير الأرباح والخسائر) موزعًا على فترات */
+window.reoLedgerProfit = function(from, to, keyOf, size){
+  var out = []; for(var i=0;i<size;i++) out.push(0);
+  if(typeof acJ !== 'function' || typeof acList !== 'function') return null;
+  var types = {};
+  acList().forEach(function(a){ if(!a.g) types[a.id] = a.t; });
+  acJ().forEach(function(e){
+    var d = String(e.date||'').slice(0,10);
+    if(!d || d < from || d > to) return;
+    var k = keyOf(d); if(k == null || k < 0) return;
+    e.lines.forEach(function(l){
+      var t = types[l.a];
+      if(t === 'r' || t === 'x') out[k] += (Number(l.c)||0) - (Number(l.d)||0);
+    });
+  });
+  return out;
+};
 function chartData(){
   var from = (typeof state!=='undefined' && state.reportFrom) || '2000-01-01';
   var to = (typeof state!=='undefined' && state.reportTo) || '2100-12-31';
   var buckets = bucketsFor(from, to);
-  var sales = buckets.map(function(){ return 0; });
-  var purchases = buckets.map(function(){ return 0; });
-  var profits = buckets.map(function(){ return 0; });
-  var expenses = buckets.map(function(){ return 0; });
-  var empty = function(){ return 0; };
+  var z = function(){ return buckets.map(function(){ return 0; }); };
+  var sales = z(), purchases = z(), profits = z(), expenses = z();
+  var put = function(arr, date, v){ var i = bucketIndex(buckets, dateOnly(date)); if(i >= 0) arr[i] += v; };
+  var inR = function(date){ var d = dateOnly(date); return d >= from && d <= to; };
 
-  (db.sales||[]).forEach(function(s){
-    if(s && s.active===false) return;
-    var d = dateOnly(s.date);
-    if(d < from || d > to) return;
-    var i = bucketIndex(buckets, d);
-    if(i < 0) return;
-    try{ sales[i] += saleNet(s); }catch(e){ sales[i] += n(s.net); }
-    try{ profits[i] += saleProfit(s); }catch(e){}
-  });
-  (db.salesReturns||[]).forEach(function(r){
-    var d = dateOnly(r.date);
-    if(d < from || d > to) return;
-    var i = bucketIndex(buckets, d);
-    if(i < 0) return;
-    try{ profits[i] -= n(r.profit||0); }catch(e){}
-  });
-  (db.purchases||[]).forEach(function(p){
-    var d = dateOnly(p.date);
-    if(d < from || d > to) return;
-    var i = bucketIndex(buckets, d);
-    if(i < 0) return;
-    try{ purchases[i] += purchaseNet(p); }catch(e){ purchases[i] += n(p.net); }
-  });
-  (db.expenses||[]).forEach(function(e){
-    var d = dateOnly(e.date);
-    if(d < from || d > to) return;
-    var i = bucketIndex(buckets, d);
-    if(i < 0) return;
-    expenses[i] += n(e.amount);
-    profits[i] -= n(e.amount);
-  });
+  (db.sales||[]).forEach(function(s){ if(inR(s.date)){ var v; try{ v = saleNet(s); }catch(e){ v = n(s.net); } put(sales, s.date, v); } });
+  (db.salesReturns||[]).forEach(function(r){ if(inR(r.date)) put(sales, r.date, -reoRetAmt(r)); });
+  (db.purchases||[]).forEach(function(p){ if(inR(p.date)){ var v; try{ v = purchaseNet(p); }catch(e){ v = n(p.net); } put(purchases, p.date, v); } });
+  (db.purchaseReturns||[]).forEach(function(r){ if(inR(r.date)) put(purchases, r.date, -reoRetAmt(r)); });
+  (db.expenses||[]).forEach(function(e){ if(inR(e.date)) put(expenses, e.date, n(e.amount)); });
 
+  var lp = null;
+  try{ lp = window.reoLedgerProfit(from, to, function(d){ return bucketIndex(buckets, d); }, buckets.length); }catch(e){ lp = null; }
+  if(lp) profits = lp;
+  else {
+    (db.sales||[]).forEach(function(s){ if(inR(s.date)){ try{ put(profits, s.date, saleProfit(s)); }catch(e){} } });
+    (db.salesReturns||[]).forEach(function(r){ if(inR(r.date)) put(profits, r.date, -n(r.profit||0)); });
+    (db.expenses||[]).forEach(function(e){ if(inR(e.date)) put(profits, e.date, -n(e.amount)); });
+  }
   function sum(arr){ return arr.reduce(function(a,v){ return a+v; },0); }
   return {
     from:from, to:to, buckets:buckets,
@@ -16878,6 +16877,32 @@ function chartData(){
     totalProfit:sum(profits), totalExpenses:sum(expenses)
   };
 }
+window.reoChartData = chartData;
+/* ملخص النشاط: نفس القواعد تمامًا (صافي بعد المرتجعات + ربح من دفتر الأستاذ) */
+window.activityData = function(){
+  var rg = activityRange(), from = rg[0], to = rg[1], period = state.activityPeriod||'month';
+  var buckets = activityBuckets(from, to), idx = {};
+  buckets.forEach(function(b,i){ idx[b.key] = i; });
+  var z = function(){ return buckets.map(function(){ return 0; }); };
+  var sales = z(), purchases = z(), expenses = z(), profits = z();
+  var key = function(date){ var i = idx[activityBucketKey(date, period)]; return i == null ? -1 : i; };
+  var inR = function(date){ return inRange(dateOnly(date), from, to); };
+  var add = function(arr, date, v){ if(!inR(date)) return; var i = key(date); if(i >= 0) arr[i] += v; };
+  db.sales.forEach(function(s){ add(sales, s.date, saleNet(s)); });
+  (db.salesReturns||[]).forEach(function(r){ add(sales, r.date, -reoRetAmt(r)); });
+  db.purchases.forEach(function(p){ add(purchases, p.date, purchaseNet(p)); });
+  (db.purchaseReturns||[]).forEach(function(r){ add(purchases, r.date, -reoRetAmt(r)); });
+  db.expenses.forEach(function(e){ add(expenses, e.date, num(e.amount)); });
+  var lp = null;
+  try{ lp = window.reoLedgerProfit(from, to, function(d){ return key(d); }, buckets.length); }catch(e){ lp = null; }
+  if(lp) profits = lp;
+  else {
+    db.sales.forEach(function(s){ add(profits, s.date, saleProfit(s)); });
+    (db.salesReturns||[]).forEach(function(r){ add(profits, r.date, -num(r.profit||0)); });
+    db.expenses.forEach(function(e){ add(profits, e.date, -num(e.amount)); });
+  }
+  return {from:from,to:to,buckets:buckets,sales:sales,purchases:purchases,expenses:expenses,profits:profits};
+};
 var CHART_COLORS = ['#0d9488','#3b82f6','#ef4444','#f59e0b','#8b5cf6','#10b981','#ec4899','#06b6d4','#84cc16','#f97316'];
 
 function stat(lbl,val,cls){
@@ -16909,8 +16934,8 @@ window.reportCharts = function(){
   var period = (function(){ try{ return arDate(d.from)+' — '+arDate(d.to); }catch(e){ return d.from+' — '+d.to; } })();
   var types = [['bar',L('أعمدة','Bars')],['combo',L('أعمدة + خط','Bars + line')],['stacked',L('متراكم','Stacked')],['smooth',L('منحنى','Curve')],['line',L('خطي','Line')],['area',L('مساحي','Area')],['radar',L('عنكبوتي','Radar')]];
   return '<div class="stats-grid">'
-    + stat(L('مبيعات الفترة','Period sales'),M(d.totalSales),'g')
-    + stat(L('مشتريات الفترة','Period purchases'),M(d.totalPurchases),'b')
+    + stat(L('صافي مبيعات الفترة (بعد المرتجعات)','Net sales (after returns)'),M(d.totalSales),'g')
+    + stat(L('صافي مشتريات الفترة (بعد المرتجعات)','Net purchases (after returns)'),M(d.totalPurchases),'b')
     + stat(L('مصروفات الفترة','Period expenses'),M(d.totalExpenses),'o')
     + stat(L('صافي الربح','Net profit'),M(d.totalProfit),d.totalProfit>=0?'g':'r')
     + '</div>'
@@ -29543,22 +29568,63 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     var files = [], page = '';
     do {
       var q = "appProperties has { key='rodo' and value='inc' } and trashed=false";
-      var j = await (await drive(tk, API + '?pageSize=1000&q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('nextPageToken,files(id,createdTime,appProperties)') + (page ? '&pageToken=' + encodeURIComponent(page) : ''))).json();
+      var j = await (await drive(tk, API + '?pageSize=1000&q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('nextPageToken,files(id,createdTime,size,appProperties)') + (page ? '&pageToken=' + encodeURIComponent(page) : ''))).json();
       files = files.concat(j.files || []);
       page = j.nextPageToken || '';
     } while (page);
     return files;
   }
+
+  /* ---- one-copy policy: empty data is never uploaded or offered for restore ---- */
+  var BIZ = ['products','customers','suppliers','sales','purchases','salesReturns','purchaseReturns','expenses','payments','treasury','fixedAssets','capitalEntries','partners','recurExp','mfgBoms','mfgOrders','costAllocs','contracts','extracts','salesDrafts','purchaseDrafts','attachments'];
+  function recCount(d) {
+    var n = 0;
+    BIZ.forEach(function (k) { if (d && Array.isArray(d[k])) n += d[k].length; });
+    return n;
+  }
+  function setIsEmpty(files) {
+    var last = files[files.length - 1], first = files[0];
+    var r = last && last.appProperties && last.appProperties.rec;
+    if (r != null && r !== '') return +r === 0;
+    return files.length === 1 && +(first.size || 0) < 6000; /* older copies made before this rule */
+  }
+  function groupSets(all) {
+    var sets = {};
+    all.forEach(function (f) { (sets[f.appProperties.set] = sets[f.appProperties.set] || []).push(f); });
+    return Object.keys(sets).map(function (id) {
+      var fs = sets[id].sort(function (a, b) { return a.appProperties.n - b.appProperties.n; });
+      return { id: id, files: fs, last: fs[fs.length - 1], empty: setIsEmpty(fs) };
+    }).sort(function (a, b) { return String(b.last.createdTime).localeCompare(String(a.last.createdTime)); });
+  }
+  async function trashFiles(tk, files) {
+    for (var i = 0; i < files.length; i++) {
+      try { await drive(tk, API + '/' + encodeURIComponent(files[i].id), { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trashed: true }) }); } catch (e) {}
+    }
+  }
+  var adoptKey = function () { return 'rodo_drv_adopt__' + slot(); };
   async function upload(manual) {
     if (busy || gateOpen() || !linked()) return;
     if (!navigator.onLine) { if (manual) say(T('لا يوجد إنترنت', 'Offline')); return; }
     var st = saved(), data = JSON.parse(JSON.stringify(db)), d = diff(data, st && st.snap);
+    if (recCount(data) === 0) { say(T('لا توجد بيانات على هذا الجهاز، لم يتم رفع نسخة فارغة. للحصول على بياناتك اضغط «استعادة».', 'This device has no data, so no empty backup was uploaded. Press Restore to get your data.')); return; }
     if (st && !d.count) { if (manual) say(T('✔ لا توجد تغييرات جديدة، النسخة محدثة', '✔ Already up to date')); return; }
     busy = true;
     var key = stateKey();
     try {
       say(T('جارٍ الرفع…', 'Uploading…'));
       var k = await window.__rodoBkToken();
+      var others = [], allSets = [];
+      if (!st) {
+        allSets = groupSets(await list(k.token));
+        var live = allSets.filter(function (x) { return !x.empty; });
+        if (live.length && localStorage.getItem(adoptKey()) !== '1') {
+          busy = false;
+          if (manual) askMain(k.token, live, allSets);
+          else say(T('يوجد نسخة على Drive. افتح الإعدادات ← النسخ الاحتياطي واختر: استعادة أو اعتماد بيانات هذا الجهاز.', 'A backup already exists on Drive. Open Settings, Backup and choose Restore or use this device as the main copy.'));
+          return;
+        }
+        others = allSets.reduce(function (a, x) { return a.concat(x.files); }, []);
+      }
       /* a new full copy the first time, every 50 updates, or if the old one was deleted */
       var full = !st || st.n >= 50;
       if (!full) {
@@ -29570,7 +29636,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       var branch = window.rodoBranchLabel ? window.rodoBranchLabel() : '';
       var label = (companyName() || 'Rodo').slice(0, 25) + (branch ? ' - ' + branch.slice(0, 20) : '');
       var body = JSON.stringify(full ? { full: data } : { changes: d.changes });
-      var meta = { name: 'rodo_' + set + '_' + ('00' + n).slice(-3) + '.json', parents: [k.folder], appProperties: { rodo: 'inc', set: set, n: String(n), label: label } };
+      var meta = { name: 'rodo_' + set + '_' + ('00' + n).slice(-3) + '.json', parents: [k.folder], appProperties: { rodo: 'inc', set: set, n: String(n), label: label, rec: String(recCount(data)) } };
       var bd = 'rodo' + Math.random().toString(36).slice(2), type = '\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n';
       await drive(k.token, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
         method: 'POST', headers: { 'content-type': 'multipart/related; boundary=' + bd },
@@ -29578,6 +29644,13 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       });
       var now = new Date().toLocaleString(T('ar-EG', 'en-GB'));
       localStorage.setItem(key, JSON.stringify({ set: set, n: n, snap: d.snap, at: now }));
+      localStorage.removeItem(adoptKey());
+      if (full) {
+        /* keep ONE copy: the new full copy replaces this device's previous one (moved to the Drive trash, recoverable) */
+        var old = others.slice();
+        if (st && st.set) { try { old = old.concat((await list(k.token)).filter(function (f) { return f.appProperties.set === st.set; })); } catch (e) {} }
+        if (old.length) await trashFiles(k.token, old);
+      }
       db.settings.bkLastAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
       save();
       say((full ? T('✔ تم رفع النسخة الكاملة — ', '✔ Full backup uploaded — ') : T('✔ تم رفع التحديثات — ', '✔ Changes uploaded — ')) + now);
@@ -29602,6 +29675,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     say('');
     if (P) P.finish(T('اكتمل التحميل', 'Download complete'), 500);
     localStorage.removeItem(stateKey());
+    try { localStorage.setItem(adoptKey(), '1'); } catch (e) {}
     importBackup({ files: [new Blob([JSON.stringify(data)], { type: 'application/json' })], value: '' });
   }
   function confirmRestore(tk, row, fdt) {
@@ -29617,7 +29691,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       '<div class="alert info" style="line-height:1.9">' +
       T('✔ ستُحمَّل كل البيانات: النسخة الكاملة ثم كل التحديثات فوقها (وليس المحدَّث فقط).', '✔ ALL data is downloaded: the full copy plus every update (not only the changes).') + '<br>' +
       T('⚠ ستحل محل كل بيانات هذا الجهاز الحالية، ولا يتم دمجها.', '⚠ It replaces ALL data on this device; nothing is merged.') + '<br>' +
-      T('النسخ الأخرى على Drive لا تُحذف.', 'Other backups on Drive are not deleted.') + '</div>' +
+      T('لا يتم حذف أي شيء من Drive أثناء الاستعادة.', 'Nothing is deleted from Drive during restore.') + '</div>' +
       (hasLocal && pend > 0 ? '<div class="alert warn">' + T('لديك على هذا الجهاز ' + pend + ' تغييرات لم تُرفع بعد. سيتم رفعها أولًا كنسخة أمان قبل الاستعادة.', 'This device has ' + pend + ' changes not uploaded yet. They will be uploaded first as a safety copy.') + '</div>' : '');
     showModal('⚠️ ' + T('تأكيد الاستعادة', 'Confirm restore'), html,
       '<button type="button" class="btn green" id="rbGo">' + T('تأكيد الاستعادة', 'Confirm restore') + '</button> <button type="button" class="btn ghost" onclick="closeModal()">' + T('إلغاء', 'Cancel') + '</button>');
@@ -29631,27 +29705,48 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       } catch (e) { say(e.message); toast(e.message, 'err'); }
     };
   }
-  async function restore() {
+  function fdt(x) { try { return new Date(x).toLocaleString(T('ar-EG', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(x); } }
+  function askMain(tk, live, allSets) {
+    var newest = live[0];
+    showModal('☁️ ' + T('يوجد نسخة على Drive', 'A backup exists on Drive'),
+      '<div class="alert info" style="line-height:1.9">' + T('آخر نسخة بها بيانات: ', 'Latest backup with data: ') + E(fdt(newest.last.createdTime)) + '<br>' + T('لتجنب تعدد النسخ وفقدان بيانات الأجهزة الأخرى اختر أحد الخيارين:', 'To avoid many copies and losing other devices’ data choose one:') + '</div>' +
+      '<div class="alert warn" style="line-height:1.9">1) ' + T('«استعادة»: تنزّل آخر نسخة وتستبدل بيانات هذا الجهاز بها (الأنسب لجهاز جديد).', '“Restore”: downloads the latest backup and replaces this device’s data (best for a new device).') + '<br>2) ' +
+      T('«اعتماد هذا الجهاز»: بيانات هذا الجهاز تصبح النسخة الوحيدة، والنسخ القديمة تذهب إلى سلة Drive (تبقى قابلة للاسترجاع مدة محدودة).', '“Use this device”: this device’s data becomes the only copy; old copies go to the Drive trash (recoverable for a limited time).') + '</div>',
+      '<button type="button" class="btn green" id="amRestore">' + T('استعادة آخر نسخة', 'Restore latest') + '</button> <button type="button" class="btn ghost" id="amUse">' + T('اعتماد هذا الجهاز', 'Use this device') + '</button> <button type="button" class="btn ghost" onclick="closeModal()">' + T('إلغاء', 'Cancel') + '</button>');
+    var r = document.getElementById('amRestore'), u = document.getElementById('amUse');
+    if (r) r.onclick = function () { closeModal(); confirmRestore(tk, newest, fdt); };
+    if (u) u.onclick = function () { closeModal(); try { localStorage.setItem(adoptKey(), '1'); } catch (e) {} upload(true); };
+  }
+  async function cleanOld(tk, rows) {
+    var keep = rows.filter(function (x) { return !x.empty; })[0];
+    var junk = rows.filter(function (x) { return x !== keep; });
+    var n = junk.reduce(function (a, x) { return a + x.files.length; }, 0);
+    if (!junk.length) return toast(T('لا توجد نسخ قديمة للتنظيف', 'No old copies to clean'), 'ok');
+    if (!confirm(T('سيتم الاحتفاظ بآخر نسخة بها بيانات فقط، ونقل ' + n + ' ملف قديم/فارغ إلى سلة Drive (يمكن استرجاعها من Drive مدة محدودة). متابعة؟', 'Only the latest copy with data is kept; ' + n + ' old/empty files go to the Drive trash. Continue?'))) return;
+    for (var i = 0; i < junk.length; i++) await trashFiles(tk, junk[i].files);
+    closeModal(); toast(T('تم التنظيف. بقيت نسخة واحدة.', 'Cleaned. One copy remains.'), 'ok');
+  }
+  async function restore(showAll) {
     try {
       say(T('جارٍ البحث في Drive…', 'Searching Drive…'));
-      var k = await window.__rodoBkToken(true), sets = {};
-      (await list(k.token)).forEach(function (f) { (sets[f.appProperties.set] = sets[f.appProperties.set] || []).push(f); });
-      var rows = Object.keys(sets).map(function (id) {
-        var fs = sets[id].sort(function (a, b) { return a.appProperties.n - b.appProperties.n; });
-        return { files: fs, last: fs[fs.length - 1] };
-      }).sort(function (a, b) { return String(b.last.createdTime).localeCompare(String(a.last.createdTime)); });
+      var k = await window.__rodoBkToken(true), all = groupSets(await list(k.token));
+      var rows = all.filter(function (x) { return !x.empty; });
+      var shown = showAll === true ? rows : rows.slice(0, 1);
       say('');
-      function fdt(x) { try { return new Date(x).toLocaleString(T('ar-EG', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(x); } }
-      showModal('☁️ ' + T('اختر النسخة', 'Choose a backup'), rows.length ? rows.map(function (r, i) {
+      var extra = all.length - shown.length;
+      showModal('☁️ ' + T('آخر نسخة على Drive', 'Latest backup on Drive'), shown.length ? shown.map(function (r, i) {
         var up = r.files.length - 1;
-        return '<div class="rb-row"><label>' + E(r.last.appProperties.label) + '<br><small>' + T('آخر تحديث: ', 'Last update: ') + E(fdt(r.last.createdTime)) +
+        return '<div class="rb-row"><label>' + E(r.last.appProperties.label) + (i === 0 ? ' ✔ ' + T('الأحدث', 'latest') : '') + '<br><small>' + T('آخر تحديث: ', 'Last update: ') + E(fdt(r.last.createdTime)) +
           ' — ' + (up > 0 ? up + T(' تحديث فوق النسخة الكاملة', ' updates on top of the full copy') : T('نسخة كاملة بدون تحديثات', 'full copy, no updates')) +
           '</small></label><button type="button" class="btn green sm" data-set="' + i + '">' + T('استعادة', 'Restore') + '</button></div>';
-      }).join('') : '<div class="empty">' + T('لا توجد نسخ بعد', 'No backups yet') + '</div>',
+      }).join('') + (extra > 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" id="rbClean">' + T('🧹 تنظيف النسخ القديمة والفارغة (' + extra + ')', '🧹 Clean old and empty copies (' + extra + ')') + '</button>' + (showAll === true || rows.length < 2 ? '' : ' <button type="button" class="btn ghost sm" id="rbAll">' + T('عرض النسخ الأقدم', 'Show older copies') + '</button>') + '</div>' : '')
+        : '<div class="empty">' + T('لا توجد نسخة بها بيانات على Drive', 'No backup with data on Drive') + '</div>' + (extra > 0 ? '<div style="margin-top:10px"><button type="button" class="btn ghost sm" id="rbClean">' + T('🧹 تنظيف النسخ الفارغة', '🧹 Clean empty copies') + '</button></div>' : ''),
       '<button type="button" class="btn ghost" onclick="closeModal()">' + T('إغلاق', 'Close') + '</button>');
       Array.prototype.forEach.call(document.querySelectorAll('#modalBody [data-set]'), function (b) {
-        b.onclick = function () { confirmRestore(k.token, rows[+b.getAttribute('data-set')], fdt); };
+        b.onclick = function () { confirmRestore(k.token, shown[+b.getAttribute('data-set')], fdt); };
       });
+      var c = document.getElementById('rbClean'); if (c) c.onclick = function () { cleanOld(k.token, all); };
+      var a = document.getElementById('rbAll'); if (a) a.onclick = function () { restore(true); };
     } catch (e) { say(e.message); }
   }
   async function connect() {
@@ -29671,7 +29766,8 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       await window.__rodoBkLink();
       localStorage.removeItem(stateKey());
       paint(true);
-      await upload(true);
+      if (recCount(JSON.parse(JSON.stringify(db))) === 0) { say(T('تم الربط. جارٍ البحث عن آخر نسخة…', 'Linked. Looking for the latest backup…')); await restore(); }
+      else await upload(true);
       paint(true);
     } catch (e) { say(e.message); }
   }
@@ -29714,7 +29810,9 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
   setInterval(function () { try { if (db.settings.cloudAuto !== false) { db.settings.cloudAuto = false; save(); } } catch (e) {} }, 2000);
   setInterval(function () { if (autoOn()) upload(false); }, 120000);
   window.addEventListener('online', function () { if (autoOn()) upload(false); });
-  window.__rodoDrive = { upload: upload, restore: restore };
+  window.__rodoDrive = { upload: upload, restore: restore, recCount: recCount, groupSets: groupSets };
+  window.rodoBkExport = function () { return upload(true); };
+  window.rodoBkList = function () { return restore(); };
   /* the reminder banner button uses the new uploader */
   setTimeout(function () { window.rodoCloudNow = function () { if (!linked()) return toast(T('اربط الحساب من الإعدادات ← النسخ الاحتياطي', 'Link the account in Settings, Backup'), 'warn'); upload(true); }; }, 500);
   tick();
