@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.4.0","build":2612292045,"native":1,"date":"2026-12-29T20:45:57Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.4.2","build":2612300730,"native":1,"date":"2026-12-30T07:30:38Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -184,6 +184,13 @@ window.RODO_APP={"version":"1.4.0","build":2612292045,"native":1,"date":"2026-12
       b.onclick = window.rodoDriveRestoreLatest;
       down.parentNode.insertBefore(b, down);
     }
+    if (down && !document.getElementById('drvMerge') && window.rodoDriveSync) {
+      var m1 = document.createElement('button');
+      m1.type = 'button'; m1.id = 'drvMerge'; m1.className = 'btn ghost';
+      m1.textContent = '🔄 ' + T('مزامنة الآن', 'Sync now');
+      m1.onclick = function () { try { window.rodoDriveSync.syncNow(); } catch (e) {} };
+      down.parentNode.appendChild(m1);
+    }
     var cb = document.getElementById('drvAuto');
     if (cb && cb.parentNode && !cb.parentNode.__donly) {
       cb.parentNode.__donly = true;
@@ -252,7 +259,7 @@ window.RODO_APP={"version":"1.4.0","build":2612292045,"native":1,"date":"2026-12
     }
     if (on && window.rodoDriveSync) {
       var ds = window.rodoDriveSync.status(), ncf = window.rodoDriveSync.conflicts().length;
-      item(T('دمج الآن (مزامنة الأجهزة)', 'Merge now (sync devices)'), ds.text, 'primary', function () { window.rodoDriveSync.syncNow(); });
+      /* "Merge now" lives in Settings > Backup; sync runs by itself every 45 s */
       var fo = window.rodoDriveSync.followOnly();
       try {
         if (!fo && window.rodoGlobalLocked && window.rodoGlobalLocked()) {   /* leftover lock from the old padlock */
@@ -268,7 +275,7 @@ window.RODO_APP={"version":"1.4.0","build":2612292045,"native":1,"date":"2026-12
       if (ncf) item('⚠️ ' + T('مراجعة التعارضات', 'Review conflicts') + ' (' + ncf + ')', T('سجلات تغيّرت على جهازين', 'Records changed on two devices'), '', function () { window.rodoDriveSync.openConflicts(); });
     }
     var sep = document.createElement('div'); sep.className = 'rodo-sm-sep'; m.appendChild(sep);
-    if (on && lsGet('rodo_follow_only') !== '1') item(T('استبدال كامل من Drive (طوارئ)', 'Full replace from Drive (emergency)'), T('يمسح بيانات هذا الجهاز ويضع نسخة Drive، بتأكيد مضاعف', 'Wipes this device data and loads the Drive copy, double-confirmed'), '', window.rodoDriveRestoreLatest);
+    /* emergency full replace lives in Settings > Backup */
     item(on ? T('إعدادات Google Drive', 'Google Drive settings') : T('ربط Google Drive', 'Link Google Drive'), T('النسخ الاحتياطي والربط والاستعادة', 'Backup, linking and restore'), on ? '' : 'primary', openDriveSettings);
     try {   /* build stamp: shows at a glance whether the latest update reached this device */
       var vb = document.createElement('div'); vb.style.cssText = 'text-align:center;font-size:11px;opacity:.55;padding:6px 0 2px';
@@ -15145,6 +15152,77 @@ window.afterActivitySummary = function(){
     series:series
   });
   window.renderActivityLegend();
+};
+
+/* ---- ملخص النشاط: كل أنواع الرسوم + تصنيفات المبيعات/المشتريات/المصروفات ---- */
+var ACT_TYPES = [['bar',L('أعمدة','Bars')],['combo',L('أعمدة + خط','Bars + line')],['stacked',L('متراكم','Stacked')],['smooth',L('منحنى','Curve')],['line',L('خطي','Line')],['area',L('مساحي','Area')],['radar',L('رادار','Radar')],['donut',L('دائري','Donut')]];
+window.setActivityChartType = function(t){
+  state.activityChartType = t==='pie' ? 'donut' : t;
+  try{ window.afterActivitySummary(); }catch(e){}
+};
+window.reoActCat = function(id,t){
+  state.reoActCat = state.reoActCat || {}; state.reoActCat[id] = t;
+  try{ window.afterActivitySummary(); }catch(e){}
+};
+var ACT_COLORS=['#0d9488','#3b82f6','#ef4444','#f59e0b','#8b5cf6','#10b981','#ec4899','#06b6d4','#84cc16','#f97316'];
+function actCatData(kind, from, to){
+  var map = {}, prod = {};
+  (db.products||[]).forEach(function(p){ prod[p.id] = p; });
+  var other = L('بدون تصنيف','Uncategorized');
+  function add(k,v){ k = k || other; map[k] = (map[k]||0) + v; }
+  function inR(d){ d = dateOnly(d); return d >= from && d <= to; }
+  if(kind==='expenses'){
+    (db.expenses||[]).forEach(function(e){ if(inR(e.date)) add(e.type || L('أخرى','Other'), num(e.amount)); });
+  } else {
+    var list = kind==='sales' ? db.sales : db.purchases;
+    (list||[]).forEach(function(doc){
+      if(!doc || !inR(doc.date)) return;
+      (doc.items||[]).forEach(function(it){
+        var pr = prod[it.productId]; var cat = (pr && pr.category) || it.category;
+        var v = it.total!=null ? num(it.total) : num(it.qty)*num(it.price!=null?it.price:(it.cost!=null?it.cost:it.unitPrice));
+        add(cat, v);
+      });
+    });
+  }
+  return Object.keys(map).map(function(k){ return {name:k, value:map[k]}; }).filter(function(x){ return x.value>0; }).sort(function(a,b){ return b.value-a.value; }).slice(0,10);
+}
+function actSeg(id,cur){
+  var list=[['bar',L('أعمدة','Bars')],['hbar',L('أفقي','Horizontal')],['donut',L('دائري','Donut')],['rose',L('وردة','Rose')],['treemap',L('خريطة','Treemap')]];
+  return '<div class="reo-seg">'+list.map(function(x){ return '<button type="button" class="'+(cur===x[0]?'active':'')+'" onclick="reoActCat(\''+id+'\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
+}
+var _afterAct0 = window.afterActivitySummary;
+window.afterActivitySummary = function(){
+  _afterAct0.apply(this,arguments);
+  var cv = document.getElementById('activityChart'); if(!cv) return;
+  var card = cv.closest('.activity-chart-card'); if(!card) return;
+  var cur = state.activityChartType==='pie' ? 'donut' : (state.activityChartType||'bar');
+  var ctr = card.querySelector('.activity-chart-controls');
+  if(ctr) ctr.innerHTML = '<div class="reo-seg">'+ACT_TYPES.map(function(x){ return '<button type="button" class="'+(cur===x[0]?'active':'')+'" onclick="setActivityChartType(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
+  var d = window.activityData();
+  var ex = document.getElementById('actCatBox');
+  if(!ex){
+    ex = document.createElement('div'); ex.id='actCatBox'; ex.className='reo-chart-grid';
+    card.parentNode.insertBefore(ex, card.nextSibling);
+  }
+  var defs = [['actC1',L('المبيعات حسب التصنيف','Sales by category'),'sales'],['actC2',L('المشتريات حسب التصنيف','Purchases by category'),'purchases'],['actC3',L('المصروفات حسب التصنيف','Expenses by category'),'expenses']];
+  state.reoActCat = state.reoActCat || {};
+  var key = JSON.stringify(state.reoActCat)+d.from+d.to;
+  ex.innerHTML = defs.map(function(x){
+    var t = state.reoActCat[x[0]] || 'bar';
+    return chartCard(x[0], x[1], E(d.from+' — '+d.to), 280, actSeg(x[0], t));
+  }).join('');
+  defs.forEach(function(x){
+    var t = state.reoActCat[x[0]] || 'bar', arr = actCatData(x[2], d.from, d.to);
+    if(!arr.length){ var c=document.getElementById(x[0]); if(c&&c.parentNode) c.parentNode.innerHTML='<div class="empty" style="padding:60px 0;text-align:center">'+L('لا توجد بيانات في هذه الفترة','No data in this period')+'</div>'; return; }
+    var colors = {sales:'#0d9488',purchases:'#3b82f6',expenses:'#f59e0b'}[x[2]];
+    if(t==='bar' || t==='hbar'){
+      window.reoDraw(x[0], { type:t, labels:arr.map(function(a){return a.name;}), series:[{name:x[1], color:colors, data:arr.map(function(a){return a.value;})}] }, true);
+    } else {
+      var ser = arr.map(function(a,i){ return {name:a.name, color:ACT_COLORS[i%ACT_COLORS.length], data:[a.value]}; });
+      window.reoDraw(x[0], { type:t, series:ser }, true);
+      var lg = document.getElementById(x[0]+'Legend'); if(lg && window.reoChartLegend) lg.innerHTML = window.reoChartLegend(x[0], ser);
+    }
+  });
 };
 window.drawBarChart = function(canvas,labels,series){ window.reoDraw(canvas,{ type:'bar', labels:labels, series:series }); };
 window.drawActivityLineChart = function(canvas,labels,series,area){ window.reoDraw(canvas,{ type:area?'area':'line', labels:labels, series:series }); };
@@ -32425,6 +32503,11 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   }
 
   /* findings: [{acct, delta (signed, system − ledger effect), kind, text, fixHtml}] */
+  var lastPlan = [];
+  function relinkAll() {
+    var n_ = 0; lastPlan.forEach(function (z) { z.rows.forEach(function (t) { t.ref = z.ref; }); n_++; });
+    done(T('تم ربط ', 'Linked ') + n_ + T(' حركة بفواتيرها', ' movements to their invoices'));
+  }
   function cashFindings() {
     var X = expectedMap(), dca = defaultCashAccountId(), act_ = {}, out = [];
     (db.treasury || []).forEach(function (t) {
@@ -32432,8 +32515,38 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       var k = t.category + '|' + (t.ref || '');
       (act_[k] = act_[k] || []).push(t);
     });
+    /* ربط تلقائي: حركات يتيمة (رقم فاتورة قديم بعد الدمج/الترحيل) ↔ فواتير بلا حركات (رقم جديد) بنفس القسم والمبلغ واليوم */
+    var RL = {}, RT = {}, plan = [];
+    (function () {
+      var used = {};
+      Object.keys(act_).filter(function (k) { return !X[k]; }).forEach(function (k) {
+        var rows = act_[k], cat = k.split('|')[0], tot = 0;
+        rows.forEach(function (t) { tot = R(tot + num(t.amount)); });
+        var day = dayStr(rows[0].date);
+        var c = Object.keys(X).filter(function (q) {
+          if (used[q] || act_[q] || X[q].cat !== cat) return false;
+          var sum = 0; Object.keys(X[q].byAcct).forEach(function (a) { sum = R(sum + X[q].byAcct[a]); });
+          return OK(sum - tot);
+        });
+        var sameDay = c.filter(function (q) { return dayStr(X[q].date) === day; });
+        var pick = sameDay.length === 1 ? sameDay[0] : (!sameDay.length && c.length === 1 ? c[0] : null);
+        if (!pick) return;
+        used[pick] = 1; RL[k] = pick; RT[pick] = 1;
+        plan.push({ rows: rows, ref: X[pick].ref, doc: X[pick].doc, amount: tot });
+      });
+    })();
+    lastPlan = plan;
     var keys = {}; Object.keys(X).forEach(function (k) { keys[k] = 1; }); Object.keys(act_).forEach(function (k) { keys[k] = 1; });
     Object.keys(keys).forEach(function (k) {
+      if (RT[k]) return;
+      if (RL[k]) {
+        var pl = plan.filter(function (z) { return z.rows === act_[k]; })[0];
+        out.push({ acct: (act_[k][0].accountId || dca), delta: 0, kind: 'relink', ref: k.slice(k.indexOf('|') + 1),
+          text: k.split('|')[0] + ' ' + k.slice(k.indexOf('|') + 1) + ' — ' + T('رقم قديم لفاتورة تغيّر رقمها بعد الدمج/الترحيل؛ تطابقت مع ', 'old number of an invoice renumbered after merge/migration; matches ') + pl.doc + ' (' + F(pl.amount) + ')',
+          fix: act(T('ربط بـ ', 'Link to ') + pl.ref, 'orange', function () { pl.rows.forEach(function (t) { t.ref = pl.ref; }); done(T('تم ربط الحركة بالفاتورة', 'Movement linked to the invoice')); })
+            + (plan.length > 1 ? ' ' + act(T('ربط الكل تلقائيًا (', 'Link all (') + plan.length + ')', 'green', function () { relinkAll(); }) : '') });
+        return;
+      }
       var x = X[k], rows = act_[k] || [], cat = k.split('|')[0], ref = k.slice(cat.length + 1), type = HANDLED[cat], sign = type === 'in' ? 1 : -1;
       var exp = x ? x.byAcct : {}, got = {};
       rows.forEach(function (t) { var a = t.accountId || dca; got[a] = R((got[a] || 0) + num(t.amount)); });
@@ -32471,8 +32584,15 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
             }) });
         } else { /* زائد في الخزينة */
           var orphan = !x;
+          var why = '';
+          if (orphan) {
+            var lst = (cat === 'مبيعات نقدية' || cat === 'تحصيلات العملاء') ? (db.sales || []) : (cat === 'مشتريات نقدية' || cat === 'دفعات الموردين') ? (db.purchases || []) : (cat === 'مرتجعات البيع' ? (db.salesReturns || []) : (db.purchaseReturns || []));
+            var found = lst.filter(function (q) { return String(q.number) === String(ref) || String(q.id) === String(ref); })[0];
+            why = found ? T(' — المستند موجود لكن المدفوع فيه صفر أو الرقم لا يطابق', ' — document exists but its paid amount is 0 or number differs')
+                        : T(' — المستند نفسه غير موجود (حُذف أو لم يُستعد). لا تحذف الحركة قبل استعادة المستند من نسخة Drive', ' — the document itself is missing (deleted or not restored). Do not delete before restoring it from a Drive backup');
+          }
           out.push({ acct: a, delta: sign * d, kind: orphan ? 'orphan' : 'excess', ref: ref,
-            text: label + ' — ' + (orphan ? T('حركة خزينة بلا مستند مقابل (مبلغ ', 'treasury movement with no matching document (amount ') + F(d) + ')' : T('حركة الخزينة تزيد عن المستند بمبلغ ', 'treasury exceeds the document by ') + F(d)) + ' (' + acctName(a) + ')',
+            text: label + ' — ' + (orphan ? T('حركة خزينة بلا مستند مقابل (مبلغ ', 'treasury movement with no matching document (amount ') + F(d) + ')' + why : T('حركة الخزينة تزيد عن المستند بمبلغ ', 'treasury exceeds the document by ') + F(d)) + ' (' + acctName(a) + ')',
             fix: act(orphan ? T('حذف الحركة اليتيمة', 'Delete orphan movement') : T('تخفيض الحركة إلى مبلغ المستند', 'Reduce to document amount'), 'red', function () {
               var left = d;
               for (var i = rowsA.length - 1; i >= 0 && left > 0.004; i--) {
@@ -32679,7 +32799,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       var go_ = function () { try { r.fn(); } catch (e) { console.error(e); toast(T('تعذر الإصلاح: ', 'Fix failed: ') + e.message, 'err'); } };
       if (r.confirm && typeof confirmDialog === 'function') confirmDialog(r.confirm, go_); else go_();
     },
-    build: build, cashFindings: cashFindings
+    build: build, cashFindings: cashFindings, relinkAll: relinkAll
   };
 
   /* ---------- 3) الواجهة ---------- */
@@ -33753,193 +33873,6 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   }
   try { window.fmtShort = fmtShort; } catch (e) {}
   window.rodoNum = { fmtShort: fmtShort, fix: fix };
-})();
-
-</script>
-<script id="rodo-mod-filters">
-/* Rodo — smart filters for every list table (search, date range, category, amount range),
-   a count / total of what is shown, and printing / CSV of ONLY what is shown.
-   It works on the rendered tables, so it never changes how data is stored or calculated. */
-(function () {
-  'use strict';
-  if (window.__rodoFilters) return;
-  window.__rodoFilters = true;
-
-  var en = function () { try { return localStorage.getItem('rodo_lang') === 'en'; } catch (e) { return false; } };
-  var T = function (a, e) { return en() ? e : a; };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var MEM = {};            /* filter values survive a re-render of the same table */
-  var SKIP = /^(settings|dashboard|backup|about|license)$/;
-
-  function css() {
-    if (document.getElementById('rtfCss')) return;
-    var s = document.createElement('style'); s.id = 'rtfCss';
-    s.textContent = '.rtf-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:8px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:var(--soft,#f8fafc)}'
-      + '.rtf-bar input,.rtf-bar select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:var(--card,#fff);color:inherit;font-size:12.5px}'
-      + '.rtf-bar .rtf-q{flex:1 1 150px}.rtf-bar .rtf-num{width:92px}.rtf-bar .rtf-d{width:128px}'
-      + '.rtf-bar label{font-size:11.5px;color:var(--muted,#64748b);display:flex;align-items:center;gap:4px}'
-      + '.rtf-bar .rtf-sum{margin-inline-start:auto;font-size:12px;font-weight:700}'
-      + '.rtf-bar button{padding:6px 9px;font-size:12px}'
-      + 'tr.rtf-hide{display:none!important}#movSearch{display:none!important}';
-    document.head.appendChild(s);
-  }
-
-  function num(t) {
-    var v = parseFloat(String(t).replace(/[^\d.\-\u2212]/g, '').replace('\u2212', '-'));
-    return isFinite(v) ? v : null;
-  }
-  function cellsOf(tr) { return Array.prototype.slice.call(tr.children); }
-
-  function analyse(table) {
-    var ths = Array.prototype.slice.call(table.querySelectorAll('thead th'));
-    var body = table.tBodies[0]; if (!body || !ths.length) return null;
-    var rows = Array.prototype.slice.call(body.rows).filter(function (r) { return r.cells.length === ths.length; });
-    if (rows.length < 5) return null;
-    var cols = ths.map(function (th, i) {
-      var h = (th.innerText || '').replace(/[\u2195\u2191\u2193\u25B2\u25BC\u21C5]/g, '').trim(), vals = rows.map(function (r) { return (r.cells[i].innerText || '').trim(); });
-      var hasBtn = rows.some(function (r) { return r.cells[i].querySelector('button,a.btn,input'); });
-      var o = { i: i, h: h, action: hasBtn || !h, date: false, amount: false, cat: false };
-      if (o.action) return o;
-      var dated = vals.filter(function (v) { return /\d{4}-\d{2}-\d{2}/.test(v); }).length;
-      if (/التاريخ|date/i.test(h) && dated >= rows.length / 2) o.date = true;
-      else if (/المبلغ|الإجمالي|إجمالي|المتبقي|الرصيد|الصافي|total|amount|balance|net/i.test(h) && vals.filter(function (v) { return num(v) != null; }).length >= rows.length / 2) o.amount = true;
-      else {
-        var set = {}; vals.forEach(function (v) { if (v && v.length <= 32) set[v] = 1; });
-        var k = Object.keys(set).length;
-        if (k >= 2 && k <= 12 && !/رقم|كود|#|number|code|ملاحظ|بيان|note|desc|التاريخ|date/i.test(h)) { o.cat = true; o.opts = Object.keys(set).sort(); }
-      }
-      return o;
-    });
-    return { ths: ths, rows: rows, cols: cols };
-  }
-
-  function titleOf() {
-    var t = document.getElementById('pageTitle');
-    return (t && t.innerText || '').trim() || T('قائمة', 'List');
-  }
-
-  function build(table, idx) {
-    var a = analyse(table); if (!a) return;
-    var key = (window.state && state.page || '') + '|' + idx + '|' + a.cols.map(function (c) { return c.h; }).join(',');
-    var m = MEM[key] = MEM[key] || {};
-    var dateCol = a.cols.filter(function (c) { return c.date; })[0];
-    var amtCol = a.cols.filter(function (c) { return c.amount; })[0];
-    var cats = a.cols.filter(function (c) { return c.cat; }).slice(0, 3);
-    var bar = document.createElement('div'); bar.className = 'rtf-bar'; bar.setAttribute('data-rtf-bar', '1');
-    var h = '<input type="search" class="rtf-q" data-f="q" placeholder="' + T('🔎 بحث في القائمة…', '🔎 Search this list…') + '" value="' + esc(m.q || '') + '">';
-    if (dateCol) h += '<label>' + T('من', 'From') + '<input type="date" class="rtf-d" data-f="d1" value="' + esc(m.d1 || '') + '"></label><label>' + T('إلى', 'To') + '<input type="date" class="rtf-d" data-f="d2" value="' + esc(m.d2 || '') + '"></label>';
-    cats.forEach(function (c) {
-      h += '<select data-f="c' + c.i + '"><option value="">' + esc(c.h) + ': ' + T('الكل', 'All') + '</option>'
-        + c.opts.map(function (o) { return '<option' + (m['c' + c.i] === o ? ' selected' : '') + ' value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>';
-    });
-    if (amtCol) h += '<input type="number" class="rtf-num" data-f="a1" placeholder="' + T('أقل مبلغ', 'Min') + '" value="' + esc(m.a1 || '') + '"><input type="number" class="rtf-num" data-f="a2" placeholder="' + T('أعلى مبلغ', 'Max') + '" value="' + esc(m.a2 || '') + '">';
-    h += '<button type="button" class="btn ghost sm" data-act="clear">✖ ' + T('مسح', 'Clear') + '</button>'
-      + '<button type="button" class="btn ghost sm" data-act="print">🖨️ ' + T('طباعة المعروض', 'Print shown') + '</button>'
-      + '<button type="button" class="btn ghost sm" data-act="csv">⬇️ CSV</button>'
-      + '<span class="rtf-sum" data-sum></span>';
-    bar.innerHTML = h;
-    var host = table.closest('.table-wrap') || table;
-    host.parentNode.insertBefore(bar, host);
-    table.setAttribute('data-rtf', '1');
-
-    function visible() { return a.rows.filter(function (r) { return !r.classList.contains('rtf-hide'); }); }
-    function apply() {
-      var q = String(m.q || '').trim().toLowerCase(), sum = 0, shown = 0;
-      a.rows.forEach(function (r) {
-        var ok = true;
-        if (q && (r.innerText || '').toLowerCase().indexOf(q) < 0) ok = false;
-        if (ok && dateCol) {
-          var d = ((r.cells[dateCol.i].innerText || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0];
-          if (m.d1 && d < m.d1) ok = false; if (m.d2 && d > m.d2) ok = false;
-        }
-        cats.forEach(function (c) { if (ok && m['c' + c.i] && (r.cells[c.i].innerText || '').trim() !== m['c' + c.i]) ok = false; });
-        var v = amtCol ? num(r.cells[amtCol.i].innerText) : null;
-        if (ok && amtCol && (m.a1 !== '' && m.a1 != null || m.a2 !== '' && m.a2 != null)) {
-          var abs = v == null ? null : Math.abs(v);
-          if (abs == null) ok = false;
-          else { if (m.a1 !== '' && m.a1 != null && abs < +m.a1) ok = false; if (m.a2 !== '' && m.a2 != null && abs > +m.a2) ok = false; }
-        }
-        r.classList.toggle('rtf-hide', !ok);
-        if (ok) { shown++; if (v != null) sum += v; }
-      });
-      var s = bar.querySelector('[data-sum]');
-      s.textContent = T('المعروض ', 'Shown ') + shown + T(' من ', ' of ') + a.rows.length + (amtCol ? ' — ' + esc(amtCol.h) + ': ' + (Math.round(sum * 100) / 100).toLocaleString('en-US') : '');
-    }
-    function summary() {
-      var p = [];
-      if (m.q) p.push(T('بحث: ', 'Search: ') + m.q);
-      if (m.d1 || m.d2) p.push(T('الفترة: ', 'Period: ') + (m.d1 || '…') + ' → ' + (m.d2 || '…'));
-      cats.forEach(function (c) { if (m['c' + c.i]) p.push(c.h + ': ' + m['c' + c.i]); });
-      if (m.a1 || m.a2) p.push(T('المبلغ: ', 'Amount: ') + (m.a1 || '…') + ' → ' + (m.a2 || '…'));
-      return p.join(' | ');
-    }
-    function shownTable() {
-      var use = a.cols.filter(function (c) { return !c.action; });
-      var head = '<tr>' + use.map(function (c) { return '<th>' + esc(c.h) + '</th>'; }).join('') + '</tr>';
-      var body = visible().map(function (r) { return '<tr>' + use.map(function (c) { return '<td>' + esc((r.cells[c.i].innerText || '').trim()) + '</td>'; }).join('') + '</tr>'; }).join('');
-      return { use: use, head: head, body: body, rows: visible() };
-    }
-    bar.addEventListener('input', function (e) {
-      var f = e.target.getAttribute && e.target.getAttribute('data-f'); if (!f) return;
-      m[f] = e.target.value; apply();
-    });
-    bar.addEventListener('change', function (e) {
-      var f = e.target.getAttribute && e.target.getAttribute('data-f'); if (!f) return;
-      m[f] = e.target.value; apply();
-    });
-    bar.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
-      var act = b.getAttribute('data-act');
-      if (act === 'clear') { Object.keys(m).forEach(function (k) { delete m[k]; }); Array.prototype.forEach.call(bar.querySelectorAll('[data-f]'), function (x) { x.value = ''; }); apply(); }
-      else if (act === 'print') {
-        var st = shownTable(), co = ''; try { co = coName(); } catch (x) {}
-        var body = '<h2 style="margin:0 0 4px">' + esc(titleOf()) + '</h2><div style="font-size:12px;color:#555;margin-bottom:6px">' + esc(co) + ' — ' + new Date().toISOString().slice(0, 10) + '</div>'
-          + (summary() ? '<div style="font-size:12px;margin-bottom:6px">' + esc(summary()) + '</div>' : '')
-          + '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead>' + st.head + '</thead><tbody>' + st.body + '</tbody></table>'
-          + '<div style="margin-top:8px;font-size:12px;font-weight:700">' + esc(bar.querySelector('[data-sum]').textContent) + '</div>'
-          + '<style>th,td{border:1px solid #bbb;padding:4px 6px;text-align:start}th{background:#f1f5f9}</style>';
-        if (typeof window.printHTML === 'function') window.printHTML(titleOf(), body);
-      } else if (act === 'csv') {
-        var s2 = shownTable(), q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
-        var lines = [s2.use.map(function (c) { return q(c.h); }).join(',')].concat(s2.rows.map(function (r) { return s2.use.map(function (c) { return q((r.cells[c.i].innerText || '').trim()); }).join(','); }));
-        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-        var u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = (titleOf() || 'list') + '.csv'; document.body.appendChild(l); l.click();
-        setTimeout(function () { URL.revokeObjectURL(u); l.remove(); }, 500);
-      }
-    });
-    apply();
-  }
-
-  var timer = null;
-  function scan() {
-    timer = null;
-    try {
-      if (SKIP.test(String(window.state && state.page || ''))) return;
-      var c = document.getElementById('content'); if (!c) return;
-      css();
-      var tables = c.querySelectorAll('table');
-      Array.prototype.forEach.call(tables, function (t, i) {
-        if (t.getAttribute('data-rtf') || t.closest('.modal,#modal,.rtf-bar') || t.hasAttribute('data-nofilter')) return;
-        if (t.parentNode && t.parentNode.previousElementSibling && t.parentNode.previousElementSibling.getAttribute && t.parentNode.previousElementSibling.getAttribute('data-rtf-bar')) return;
-        /* pages that already ship their own filter row (sales, purchases, ...) keep it */
-        var card = t.closest('.card') || c;
-        var own = Array.prototype.filter.call(card.querySelectorAll('input[type=search],input[type=date],input.search-box,select'), function (x) { return x.id !== 'movSearch' && !x.closest('.rtf-bar'); });
-        if (own.length) return;
-        build(t, i);
-      });
-    } catch (e) {}
-  }
-  function schedule(muts) {
-    if (muts && muts.every(function (m) { return m.target.closest && m.target.closest('.rtf-bar'); })) return;
-    if (!timer) timer = setTimeout(scan, 150);
-  }
-  function boot() {
-    var c = document.getElementById('content');
-    if (!c) return setTimeout(boot, 400);
-    new MutationObserver(schedule).observe(c, { childList: true, subtree: true });
-    scan();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
 </script>
