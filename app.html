@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.4.2","build":2612300730,"native":1,"date":"2026-12-30T07:30:38Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"1.4.3","build":2612301953,"native":1,"date":"2026-12-30T19:53:07Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -817,7 +817,7 @@ for(var o in m){try{var n=m[o];if(localStorage.getItem(n)===null&&localStorage.g
   }
 
   window.rodoGuard = {
-    version: '2.8.7',
+    version: '2.8.8',
     isRecovery: function () { return !!rec; },
     raw: function () { return rec && rec.raw; },
     download: downloadCorrupt,
@@ -3117,7 +3117,7 @@ window.rodoSync={now:function(){return sync('manual')},open:dialog,status:functi
 <script id="rodo-v2-ui">
 /* ===== Rodo settings hub (tiles that open each section) + About ===== */
 (function(){'use strict';
-var VER='2.8.7',BUILD='2026-12-12',OK='rodo_hub_open';window.RODO_VER=VER;
+var VER='2.8.8',BUILD='2026-12-12',OK='rodo_hub_open';window.RODO_VER=VER;
 function relDate(){try{var d=window.RODO_APP&&RODO_APP.date;if(d){return new Date(d).toLocaleString(localStorage.getItem('rodo_lang')==='en'?'en-GB':'ar-EG',{dateStyle:'medium',timeStyle:'short'})}}catch(e){}return BUILD}
 var isEn=function(){return localStorage.getItem('rodo_lang')==='en'},T=function(a,e){return isEn()?e:a};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -13568,7 +13568,7 @@ setTimeout(fixAppIcons, 2600);
     }
     out.__meta = {
       app: 'Rodo',
-      version: '2.8.7',
+      version: '2.8.8',
       at: new Date().toISOString(),
       device: (function () { try { return typeof deviceCode === 'function' ? deviceCode() : ''; } catch (e) { return ''; } })(),
       counts: {
@@ -15165,29 +15165,26 @@ window.reoActCat = function(id,t){
   try{ window.afterActivitySummary(); }catch(e){}
 };
 var ACT_COLORS=['#0d9488','#3b82f6','#ef4444','#f59e0b','#8b5cf6','#10b981','#ec4899','#06b6d4','#84cc16','#f97316'];
-function actCatData(kind, from, to){
-  var map = {}, prod = {};
-  (db.products||[]).forEach(function(p){ prod[p.id] = p; });
-  var other = L('بدون تصنيف','Uncategorized');
-  function add(k,v){ k = k || other; map[k] = (map[k]||0) + v; }
-  function inR(d){ d = dateOnly(d); return d >= from && d <= to; }
-  if(kind==='expenses'){
-    (db.expenses||[]).forEach(function(e){ if(inR(e.date)) add(e.type || L('أخرى','Other'), num(e.amount)); });
-  } else {
-    var list = kind==='sales' ? db.sales : db.purchases;
-    (list||[]).forEach(function(doc){
-      if(!doc || !inR(doc.date)) return;
-      (doc.items||[]).forEach(function(it){
-        var pr = prod[it.productId]; var cat = (pr && pr.category) || it.category;
-        var v = it.total!=null ? num(it.total) : num(it.qty)*num(it.price!=null?it.price:(it.cost!=null?it.cost:it.unitPrice));
-        add(cat, v);
-      });
+function actTop(kind, from, to, by){
+  var pm = {};
+  var list = kind==='purchases' ? db.purchases : db.sales;
+  (list||[]).forEach(function(doc){
+    if(!doc || doc.active===false) return;
+    var day = dateOnly(doc.date); if(day < from || day > to) return;
+    (doc.items||[]).forEach(function(it){
+      var k = it.productId || it.name; pm[k] = pm[k] || {name:it.name, qty:0, value:0};
+      var q = num(it.qty); pm[k].qty += q;
+      pm[k].value += it.total!=null ? num(it.total) : q*num(it.price!=null?it.price:(it.cost!=null?it.cost:it.unitPrice));
     });
-  }
-  return Object.keys(map).map(function(k){ return {name:k, value:map[k]}; }).filter(function(x){ return x.value>0; }).sort(function(a,b){ return b.value-a.value; }).slice(0,10);
+  });
+  return Object.keys(pm).map(function(k){ return pm[k]; }).sort(function(a,b){ return by==='value' ? b.value-a.value : b.qty-a.qty; }).slice(0,8);
 }
-function actSeg(id,cur){
-  var list=[['bar',L('أعمدة','Bars')],['hbar',L('أفقي','Horizontal')],['donut',L('دائري','Donut')],['rose',L('وردة','Rose')],['treemap',L('خريطة','Treemap')]];
+function actExp(from,to){
+  var m={}; (db.expenses||[]).forEach(function(e){ var day=dateOnly(e.date); if(day<from||day>to) return; var k=e.type||L('أخرى','Other'); m[k]=(m[k]||0)+num(e.amount); });
+  return Object.keys(m).map(function(k){ return {name:k,value:m[k]}; }).filter(function(x){return x.value>0;}).sort(function(a,b){return b.value-a.value;}).slice(0,8);
+}
+function actSeg(id,list,def){
+  var cur=(state.reoActCat&&state.reoActCat[id])||def;
   return '<div class="reo-seg">'+list.map(function(x){ return '<button type="button" class="'+(cur===x[0]?'active':'')+'" onclick="reoActCat(\''+id+'\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
 }
 var _afterAct0 = window.afterActivitySummary;
@@ -15204,25 +15201,22 @@ window.afterActivitySummary = function(){
     ex = document.createElement('div'); ex.id='actCatBox'; ex.className='reo-chart-grid';
     card.parentNode.insertBefore(ex, card.nextSibling);
   }
-  var defs = [['actC1',L('المبيعات حسب التصنيف','Sales by category'),'sales'],['actC2',L('المشتريات حسب التصنيف','Purchases by category'),'purchases'],['actC3',L('المصروفات حسب التصنيف','Expenses by category'),'expenses']];
   state.reoActCat = state.reoActCat || {};
-  var key = JSON.stringify(state.reoActCat)+d.from+d.to;
-  ex.innerHTML = defs.map(function(x){
-    var t = state.reoActCat[x[0]] || 'bar';
-    return chartCard(x[0], x[1], E(d.from+' — '+d.to), 280, actSeg(x[0], t));
-  }).join('');
-  defs.forEach(function(x){
-    var t = state.reoActCat[x[0]] || 'bar', arr = actCatData(x[2], d.from, d.to);
-    if(!arr.length){ var c=document.getElementById(x[0]); if(c&&c.parentNode) c.parentNode.innerHTML='<div class="empty" style="padding:60px 0;text-align:center">'+L('لا توجد بيانات في هذه الفترة','No data in this period')+'</div>'; return; }
-    var colors = {sales:'#0d9488',purchases:'#3b82f6',expenses:'#f59e0b'}[x[2]];
-    if(t==='bar' || t==='hbar'){
-      window.reoDraw(x[0], { type:t, labels:arr.map(function(a){return a.name;}), series:[{name:x[1], color:colors, data:arr.map(function(a){return a.value;})}] }, true);
-    } else {
-      var ser = arr.map(function(a,i){ return {name:a.name, color:ACT_COLORS[i%ACT_COLORS.length], data:[a.value]}; });
-      window.reoDraw(x[0], { type:t, series:ser }, true);
-      var lg = document.getElementById(x[0]+'Legend'); if(lg && window.reoChartLegend) lg.innerHTML = window.reoChartLegend(x[0], ser);
-    }
-  });
+  var segTop=[['hbar',L('أشرطة','Bars')],['treemap',L('خريطة شجرية','Treemap')]], segExp=[['donut',L('دائري','Donut')],['rose',L('وردة','Rose')],['treemap',L('خريطة شجرية','Treemap')]];
+  ex.innerHTML = chartCard('actC1',L('أفضل 8 أصناف مبيعًا','Top 8 selling items'),L('خلال الفترة المحددة — حسب الكمية','In the selected period — by quantity'),300,actSeg('actC1',segTop,'hbar'))
+    + chartCard('actC3',L('المصروفات حسب النوع','Expenses by type'),L('خلال الفترة المحددة','In the selected period'),300,actSeg('actC3',segExp,'donut'));
+  function empty(id){ var c=document.getElementById(id); if(c&&c.parentNode) c.parentNode.innerHTML='<div class="empty" style="padding:60px 0;text-align:center">'+L('لا توجد بيانات في هذه الفترة','No data in this period')+'</div>'; }
+  var top = actTop('sales', d.from, d.to, 'qty'), t1 = state.reoActCat.actC1 || 'hbar';
+  if(!top.length) empty('actC1');
+  else if(t1==='treemap') window.reoDraw('actC1',{type:'treemap',series:top.map(function(p,i){ return {name:p.name||'—',color:ACT_COLORS[i%ACT_COLORS.length],data:[p.qty]}; })},true);
+  else window.reoDraw('actC1',{type:'hbar',labels:top.map(function(p){return p.name||'—';}),series:[{name:L('الكمية','Quantity'),color:'#0ea5e9',data:top.map(function(p){return p.qty;})}]},true);
+  var ex2 = actExp(d.from, d.to), t3 = state.reoActCat.actC3 || 'donut';
+  if(!ex2.length) empty('actC3');
+  else {
+    var ser = ex2.map(function(a,i){ return {name:a.name,color:ACT_COLORS[i%ACT_COLORS.length],data:[a.value]}; });
+    window.reoDraw('actC3',{type:t3,series:ser},true);
+    var lg = document.getElementById('actC3Legend'); if(lg && window.reoChartLegend) lg.innerHTML = window.reoChartLegend('actC3', ser);
+  }
 };
 window.drawBarChart = function(canvas,labels,series){ window.reoDraw(canvas,{ type:'bar', labels:labels, series:series }); };
 window.drawActivityLineChart = function(canvas,labels,series,area){ window.reoDraw(canvas,{ type:area?'area':'line', labels:labels, series:series }); };
@@ -21901,7 +21895,7 @@ setTimeout(function(){
   setTimeout(function () { try { installCss(); buildDock(); } catch (e) {} }, 1800);
 
   window.rodoUI = {
-    version: '2.8.7',
+    version: '2.8.8',
     density: readDensity,
     setDensity: setDensity,
     focusSearch: focusSearch,
@@ -32503,6 +32497,40 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   }
 
   /* findings: [{acct, delta (signed, system − ledger effect), kind, text, fixHtml}] */
+
+  /* ---------- استرجاع المستندات المفقودة (التي لا تزال حركات الخزينة تشير إليها) من ملف نسخة JSON ---------- */
+  function repairFromFile() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var b; try { b = JSON.parse(rd.result); if (b && b.db) b = b.db; } catch (e) { return toast(T('الملف ليس نسخة صحيحة', 'Not a valid backup file'), 'err'); }
+        var X = expectedMap(), act_ = {}, add = { sales: [], purchases: [], payments: [], salesReturns: [], purchaseReturns: [] };
+        (db.treasury || []).forEach(function (t) { var k = t.category + '|' + t.ref; if (HANDLED[t.category] && t.ref) (act_[k] = act_[k] || []).push(t); });
+        var MAP = { 'مبيعات نقدية': 'sales', 'مشتريات نقدية': 'purchases', 'تحصيلات العملاء': 'payments', 'دفعات الموردين': 'payments', 'مرتجعات البيع': 'salesReturns', 'مرتجعات الشراء': 'purchaseReturns' };
+        Object.keys(act_).forEach(function (k) {
+          if (X[k]) return;
+          var cat = k.split('|')[0], ref = k.slice(k.indexOf('|') + 1), col = MAP[cat], src = (b[col] || []);
+          var hit = src.filter(function (q) { return String(q.number) === ref || String(q.invoiceNumber) === ref || ('PAY-' + String(q.id).slice(-5)) === ref; })[0];
+          if (!hit) return;
+          if ((db[col] || []).some(function (q) { return q.id === hit.id; })) return;
+          if (add[col].some(function (q) { return q.id === hit.id; })) return;
+          add[col].push(hit);
+        });
+        var total = 0; Object.keys(add).forEach(function (c) { total += add[c].length; });
+        if (!total) return toast(T('لا توجد مستندات مفقودة يمكن استرجاعها من هذا الملف', 'No missing documents can be recovered from this file'), 'warn');
+        var msg = T('سيُضاف ', 'Will add ') + total + T(' مستند مفقود من الملف (لا يُحذف ولا يُعدَّل أي شيء موجود): ', ' missing documents (nothing existing is deleted or changed): ') +
+          Object.keys(add).filter(function (c) { return add[c].length; }).map(function (c) { return c + ' ' + add[c].length; }).join('، ');
+        confirmDialog(msg, function () {
+          Object.keys(add).forEach(function (c) { db[c] = db[c] || []; add[c].forEach(function (q) { db[c].push(q); }); });
+          done(T('تم استرجاع ', 'Recovered ') + total + T(' مستند', ' documents'));
+        });
+      };
+      rd.readAsText(f);
+    };
+    inp.click();
+  }
   var lastPlan = [];
   function relinkAll() {
     var n_ = 0; lastPlan.forEach(function (z) { z.rows.forEach(function (t) { t.ref = z.ref; }); n_++; });
@@ -32799,7 +32827,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       var go_ = function () { try { r.fn(); } catch (e) { console.error(e); toast(T('تعذر الإصلاح: ', 'Fix failed: ') + e.message, 'err'); } };
       if (r.confirm && typeof confirmDialog === 'function') confirmDialog(r.confirm, go_); else go_();
     },
-    build: build, cashFindings: cashFindings, relinkAll: relinkAll
+    build: build, cashFindings: cashFindings, relinkAll: relinkAll, repairFromFile: repairFromFile
   };
 
   /* ---------- 3) الواجهة ---------- */
@@ -32809,6 +32837,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     var head = bad.length
       ? '<div class="alert warn"><b>⚠️ ' + bad.length + T(' بند يحتاج مراجعة', ' item(s) need review') + '</b> — ' + T('افتح كل بند لترى مكان الخطأ بالتحديد وزر الإصلاح.', 'open each item to see exactly where the error is and the fix button.') + '</div>'
       : '<div class="alert success"><b>✔ ' + T('كل الأرصدة متطابقة بين الدفتر والنظام', 'All balances match between ledger and system') + '</b></div>';
+    head += '<div style="margin:8px 0"><button class="btn sm ghost" onclick="rodoRecon.repairFromFile()">🛟 ' + T('استرجاع المستندات المفقودة من ملف نسخة احتياطية', 'Recover missing documents from a backup file') + '</button></div>';
     var body = rows.map(function (r) {
       var ok = OK(r.diff), openAttr = ok ? '' : ' open';
       var items = r.items.length ? '<ul style="margin:8px 0;padding-inline-start:20px;line-height:1.9">' + r.items.map(function (it) {
@@ -34252,7 +34281,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     var d = document.createElement('div'); d.id = 'rodoAboutUpd';
     d.style.cssText = 'margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35)';
     d.innerHTML = '<b>🔄 ' + T('التحقق من التحديث', 'Check for updates') + '</b>' +
-      '<div id="updInfo" style="margin:6px 0;font-size:13px"></div><button type="button" class="btn green sm" id="updBtn">' + T('تحقق الآن', 'Check now') + '</button>';
+      '<div id="updVer" style="margin:6px 0 2px;font-size:13px;font-weight:700"></div><div id="updInfo" style="margin:2px 0 8px;font-size:13px"></div><div id="updRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn green sm" id="updBtn">' + T('تحقق الآن', 'Check now') + '</button></div>';
     var kvs = ab.querySelector('.rodo-kvs');
     if (kvs) ab.insertBefore(d, kvs); else ab.appendChild(d);
     var info = d.querySelector('#updInfo');
@@ -34263,15 +34292,15 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
         : (A.updateUrl ? T('يُفحص تلقائيًا عند توفر الإنترنت.', 'Checked automatically whenever you are online.') : T('التحديث التلقائي غير مفعّل في هذا الإصدار.', 'Auto-update is not enabled in this build.'));
     }
     show();
-    var rb = document.createElement('div'); rb.id = 'rodoRollback'; rb.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px dashed rgba(128,128,128,.4);font-size:13px';
-    d.appendChild(rb);
+    var rb = document.createElement('div'); rb.id = 'rodoRollback'; rb.style.cssText = 'display:contents;font-size:13px';
+    d.querySelector('#updRow').appendChild(rb);
     function drawRb() {
       var m = meta(), p = prevInfo(), hold = getHold(), h = '';
       if (hasOta()) {
         var pv = p && !p.bundled ? (p.version || ('build ' + p.build)) : T('النسخة المثبّتة مع التطبيق', 'the version installed with the app');
-        h += '<div>' + T('الإصدار الحالي: ', 'Current: ') + E(m.version || '') + ' · ' + T('السابق: ', 'Previous: ') + E(pv) + '</div>' +
-          '<button type="button" class="btn outline sm" id="rbBtn" style="margin-top:6px">↩️ ' + T('الرجوع للإصدار السابق', 'Go back to the previous version') + '</button>';
-      }
+        h += '<button type="button" class="btn outline sm" id="rbBtn">↩️ ' + T('الرجوع للإصدار السابق', 'Go back to the previous version') + '</button>';
+        d.querySelector('#updVer').textContent = T('الإصدار الحالي: ', 'Current version: ') + ((m && m.version) || A.version || '') + ' · ' + T('السابق: ', 'Previous: ') + pv;
+      } else d.querySelector('#updVer').textContent = T('الإصدار الحالي: ', 'Current version: ') + ((m && m.version) || A.version || '');
       if (hold) h += '<div style="margin-top:6px">' + T('⏸ التحديث الذي رجعت منه موقوف على هذا الجهاز.', '⏸ The update you went back from is paused on this device.') + '</div><button type="button" class="btn outline sm" id="rbAllow" style="margin-top:6px">' + T('السماح بالتحديث مجددًا', 'Allow updating again') + '</button>';
       rb.innerHTML = h; rb.style.display = h ? '' : 'none';
       var b = rb.querySelector('#rbBtn'), a = rb.querySelector('#rbAllow');
