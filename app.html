@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"1.4.3","build":2612301953,"native":1,"date":"2026-12-30T19:53:02Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"2.8.9","build":2701010151,"native":1,"date":"2027-01-01T01:51:38Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -817,7 +817,7 @@ for(var o in m){try{var n=m[o];if(localStorage.getItem(n)===null&&localStorage.g
   }
 
   window.rodoGuard = {
-    version: '2.8.8',
+    version: '2.8.9',
     isRecovery: function () { return !!rec; },
     raw: function () { return rec && rec.raw; },
     download: downloadCorrupt,
@@ -3117,7 +3117,7 @@ window.rodoSync={now:function(){return sync('manual')},open:dialog,status:functi
 <script id="rodo-v2-ui">
 /* ===== Rodo settings hub (tiles that open each section) + About ===== */
 (function(){'use strict';
-var VER='2.8.8',BUILD='2026-12-12',OK='rodo_hub_open';window.RODO_VER=VER;
+var VER='2.8.9',BUILD='2026-12-12',OK='rodo_hub_open';window.RODO_VER=VER;
 function relDate(){try{var d=window.RODO_APP&&RODO_APP.date;if(d){return new Date(d).toLocaleString(localStorage.getItem('rodo_lang')==='en'?'en-GB':'ar-EG',{dateStyle:'medium',timeStyle:'short'})}}catch(e){}return BUILD}
 var isEn=function(){return localStorage.getItem('rodo_lang')==='en'},T=function(a,e){return isEn()?e:a};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -12735,6 +12735,10 @@ window.render = function(){
 /* ------------------------------------------------------------------ */
 function reportDefs(){
   return [
+    { k:'overview', icon:'trend', ar:'نظرة عامة', en:'Overview',
+      da:'لوحة تفاعلية: الربح والمنتجات والعملاء والموردون مقارنةً بالفترة السابقة', de:'Interactive board: profit, products, customers and suppliers vs the previous period',
+      app:'', run:function(){ return window.rodoOverviewHtml ? window.rodoOverviewHtml() : ''; },
+      chips:function(){ var pl={net:0,profit:0}; try{ pl=acPL(state.reportFrom,state.reportTo); }catch(e){} return [L('صافي المبيعات','Net sales')+' '+M(pl.net||0), L('الربح','Profit')+' '+M(pl.profit||0)]; } },
     { k:'sales', icon:'receipt', ar:'تقرير المبيعات', en:'Sales report',
       da:'الفواتير والتحصيلات والأرباح حسب الصنف', de:'Invoices, collections and profit by item',
       app:'sales', run:function(f,t){ return reportSales(f,t); },
@@ -12842,6 +12846,7 @@ window.renderReportBody = function(){
   return d ? d.run(state.reportFrom,state.reportTo) : '';
 };
 window.afterReports = function(){
+  if(state.reoReport==='overview' || state.reportTab==='overview'){ try{ window.rodoOverviewAfter && window.rodoOverviewAfter(); }catch(e){ console.error('overview', e); } }
   if(state.reoReport==='charts' || state.reportTab==='charts'){
     try{ window.afterReportCharts(); }catch(e){ console.error('afterReportCharts', e); }
   }
@@ -13568,7 +13573,7 @@ setTimeout(fixAppIcons, 2600);
     }
     out.__meta = {
       app: 'Rodo',
-      version: '2.8.8',
+      version: '2.8.9',
       at: new Date().toISOString(),
       device: (function () { try { return typeof deviceCode === 'function' ? deviceCode() : ''; } catch (e) { return ''; } })(),
       counts: {
@@ -15217,6 +15222,9 @@ window.afterActivitySummary = function(){
     window.reoDraw('actC3',{type:t3,series:ser},true);
     var lg = document.getElementById('actC3Legend'); if(lg && window.reoChartLegend) lg.innerHTML = window.reoChartLegend('actC3', ser);
   }
+  var bb = document.getElementById('actBoardBox');
+  if(!bb){ bb = document.createElement('div'); bb.id='actBoardBox'; bb.style.cssText='margin-top:16px'; ex.parentNode.insertBefore(bb, ex.nextSibling); }
+  if(window.rodoOverviewHtml && window.rodoOverviewAfter){ bb.innerHTML = window.rodoOverviewHtml('activity'); try{ window.rodoOverviewAfter('activity'); }catch(e){ console.error('overview', e); } }
 };
 window.drawBarChart = function(canvas,labels,series){ window.reoDraw(canvas,{ type:'bar', labels:labels, series:series }); };
 window.drawActivityLineChart = function(canvas,labels,series,area){ window.reoDraw(canvas,{ type:area?'area':'line', labels:labels, series:series }); };
@@ -18042,6 +18050,8 @@ function paintUpdate(){
     + btn;
 }
 function injectAbout(){
+  /* legacy About tile: replaced by rodo-update.js (single check button). Kept as a no-op: repainting it re-triggered its own observer and made the About page shake. */
+  return;
   var about = document.getElementById('rodoAbout');
   if(!about) return;
   var old = document.getElementById('rodoUpdateTile');
@@ -21895,7 +21905,7 @@ setTimeout(function(){
   setTimeout(function () { try { installCss(); buildDock(); } catch (e) {} }, 1800);
 
   window.rodoUI = {
-    version: '2.8.8',
+    version: '2.8.9',
     density: readDensity,
     setDensity: setDensity,
     focusSearch: focusSearch,
@@ -30144,6 +30154,7 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       var c;
       try{window.rodoFixDisplay()}catch(e){}
       if((c=sec('display'))){
+        one(c.querySelector(':scope > #rodoThemePanel'),'theme','🎨 المظهر والألوان','🎨 Appearance & colors');
         one(c.querySelector(':scope > #rodoFontsPanel'),'fonts','الخطوط وحجم النص','Fonts & text size');
         one(c.querySelector(':scope > .rodo-tbp'),'topbar','أزرار الشريط العلوي','Top-bar buttons');
         one(c.querySelector(':scope > .kh-alerts-block'),'alerts','التنبيهات','Notifications');
@@ -34031,7 +34042,7 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   var KS = 'rodo_bk_secret', KI = 'rodo_gclient_id';
   function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lset(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
-  function T(a, e) { try { return (window.L ? L(a, e) : a); } catch (x) { return a; } }
+  function T(a, e) { try { return localStorage.getItem('rodo_lang') === 'en' ? e : a; } catch (x) { return a; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* apply a saved Client ID over the built-in one */
@@ -34273,35 +34284,39 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   /* Settings > About: version, release date, update check */
   function card() {
     var ab = document.getElementById('rodoAbout');
-    if (!ab || document.getElementById('rodoAboutUpd')) return;
-    if (A.updateUrl && !document.getElementById('rodoUpdHide')) {
+    if (!ab) return;
+    if (!document.getElementById('rodoUpdHide')) {
       var hs = document.createElement('style'); hs.id = 'rodoUpdHide';
-      hs.textContent = '#rodoUpdateTile{display:none!important}'; document.head.appendChild(hs);   /* the old server-based update tile is replaced by this one */
+      hs.textContent = '#rodoUpdateTile,#rodoAboutUpd,#rodoAbout .rodo-about-head{display:none!important}' +
+        '#rodoVerExtra{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:8px}' +
+        '#rodoVerExtra .upd-ok{font-size:12.5px;font-weight:600}' +
+        '#rodoRbRow{margin:6px 0 2px}';
+      document.head.appendChild(hs);
     }
-    var d = document.createElement('div'); d.id = 'rodoAboutUpd';
-    d.style.cssText = 'margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35)';
-    d.innerHTML = '<b>🔄 ' + T('التحقق من التحديث', 'Check for updates') + '</b>' +
-      '<div id="updVer" style="margin:6px 0 2px;font-size:13px;font-weight:700"></div><div id="updInfo" style="margin:2px 0 8px;font-size:13px"></div><div id="updRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn green sm" id="updBtn">' + T('تحقق الآن', 'Check now') + '</button></div>';
-    var kvs = ab.querySelector('.rodo-kvs');
-    if (kvs) ab.insertBefore(d, kvs); else ab.appendChild(d);
-    var info = d.querySelector('#updInfo');
+    [].slice.call(ab.children).forEach(function (el) { if (/رمز هذا الجهاز|This device code/.test(el.textContent || '') && !el.querySelector('.rodo-kvs') && !el.matches('.rodo-kvs')) el.style.display = 'none'; });
+    var kv = ab.querySelector('.rodo-kvs .rodo-kv');   /* first row = version */
+    if (!kv || document.getElementById('rodoVerExtra')) return;
+    var cell = kv.querySelector('b') || kv;
+    var x = document.createElement('span'); x.id = 'rodoVerExtra';
+    x.innerHTML = '<button type="button" class="btn green sm" id="updBtn">' + T('تحقق الآن', 'Check now') + '</button><span class="upd-ok" id="updInfo"></span>';
+    cell.appendChild(x);
+    var info = x.querySelector('#updInfo');
     function show() {
       var m = meta();
       info.textContent = (m && m.build > (A.build || 0))
         ? T('✅ تحديث ', '✅ Update ') + (m.version || '') + T(' جاهز، يُطبَّق عند الفتح القادم.', ' is ready and applies on next launch.')
-        : (A.updateUrl ? T('يُفحص تلقائيًا عند توفر الإنترنت.', 'Checked automatically whenever you are online.') : T('التحديث التلقائي غير مفعّل في هذا الإصدار.', 'Auto-update is not enabled in this build.'));
+        : (A.updateUrl ? T('✅ أنت على آخر تحديث', '✅ You are up to date') : T('التحديث التلقائي غير مفعّل في هذا الإصدار.', 'Auto-update is not enabled in this build.'));
     }
     show();
-    var rb = document.createElement('div'); rb.id = 'rodoRollback'; rb.style.cssText = 'display:contents;font-size:13px';
-    d.querySelector('#updRow').appendChild(rb);
+    var rb = document.createElement('div'); rb.id = 'rodoRbRow';
+    kv.parentNode.insertBefore(rb, kv.nextSibling);
     function drawRb() {
-      var m = meta(), p = prevInfo(), hold = getHold(), h = '';
+      var m = meta() || {}, p = prevInfo(), hold = getHold(), h = '';
       if (hasOta()) {
         var pv = p && !p.bundled ? (p.version || ('build ' + p.build)) : T('النسخة المثبّتة مع التطبيق', 'the version installed with the app');
-        h += '<button type="button" class="btn outline sm" id="rbBtn">↩️ ' + T('الرجوع للإصدار السابق', 'Go back to the previous version') + '</button>';
-        d.querySelector('#updVer').textContent = T('الإصدار الحالي: ', 'Current version: ') + ((m && m.version) || A.version || '') + ' · ' + T('السابق: ', 'Previous: ') + pv;
-      } else d.querySelector('#updVer').textContent = T('الإصدار الحالي: ', 'Current version: ') + ((m && m.version) || A.version || '');
-      if (hold) h += '<div style="margin-top:6px">' + T('⏸ التحديث الذي رجعت منه موقوف على هذا الجهاز.', '⏸ The update you went back from is paused on this device.') + '</div><button type="button" class="btn outline sm" id="rbAllow" style="margin-top:6px">' + T('السماح بالتحديث مجددًا', 'Allow updating again') + '</button>';
+        h += '<button type="button" class="btn outline sm" id="rbBtn">↩️ ' + T('الرجوع للإصدار السابق', 'Go back to the previous version') + '</button> <small>' + T('السابق: ', 'Previous: ') + E(pv) + '</small>';
+      }
+      if (hold) h += '<div style="margin-top:6px">' + T('⏸ التحديث الذي رجعت منه موقوف على هذا الجهاز.', '⏸ The update you went back from is paused on this device.') + ' <button type="button" class="btn ghost sm" id="rbAllow">' + T('السماح به مجددًا', 'Allow it again') + '</button></div>';
       rb.innerHTML = h; rb.style.display = h ? '' : 'none';
       var b = rb.querySelector('#rbBtn'), a = rb.querySelector('#rbAllow');
       if (b) b.onclick = function () {
@@ -34311,7 +34326,12 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       if (a) a.onclick = function () { setHold(0); drawRb(); check(true).then(function (st) { info.textContent = st; }); };
     }
     drawRb();
-    d.querySelector('#updBtn').onclick = function () { info.textContent = T('جارٍ الفحص…', 'Checking…'); check(true).then(function (st) { info.textContent = st; }); };
+    x.querySelector('#updBtn').onclick = function () {
+      info.textContent = T('جارٍ الفحص…', 'Checking…');
+      check(true).then(function (st) {
+        info.textContent = /آخر إصدار|latest version/.test(st) ? T('✅ أنت على آخر تحديث', '✅ You are up to date') : st;
+      });
+    };
   }
   var t = null;
   new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; try { card(); } catch (e) {} }, 300); }).observe(document.body, { childList: true, subtree: true });
@@ -34321,6 +34341,729 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
   setInterval(function () { check(false); }, 6 * 3600 * 1000);
   window.rodoUpdate = { check: check, apply: applyNow, rollback: rollback, canRollback: hasOta, allowAgain: function () { setHold(0); } };
+})();
+
+</script>
+<script id="rodo-mod-theme">
+/* Rodo — appearance & colors (Settings ▸ Display mode ▸ "المظهر والألوان")
+   Ready palettes + full control of colors (primary, secondary, page, cards, text,
+   side menu, icons) for light and dark mode, with a live preview. Stored per device
+   in localStorage 'rodo_theme_v2'. Nothing here touches accounting data. */
+(function () {
+  'use strict';
+  var KEY = 'rodo_theme_v2';
+  var isEn = function () { try { return localStorage.getItem('rodo_lang') === 'en'; } catch (e) { return false; } };
+  var T = function (a, e) { return isEn() ? e : a; };
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  /* ---- colour helpers ---- */
+  function hex(c) { c = String(c || '').trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : ''; }
+  function rgb(c) { c = hex(c); return c ? [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)] : [0, 0, 0]; }
+  function toHex(r) { return '#' + r.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return toHex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]); }
+  function dark(c, t) { return mix(c, '#000000', t); }
+  function light(c, t) { return mix(c, '#ffffff', t); }
+  function lum(c) { var x = rgb(c).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2]; }
+  function onColor(c) { return lum(c) > 0.55 ? '#0f172a' : '#ffffff'; }
+
+  /* ---- palettes (primary / secondary / side menu) ---- */
+  var PRESETS = [
+    { id: 'orig', ar: 'الأصلي', en: 'Original', p: null },
+    { id: 'teal', ar: 'أخضر', en: 'Green', p: '#0d9488', s: '#f59e0b', side: '#115e59' },
+    { id: 'blue', ar: 'أزرق', en: 'Blue', p: '#2563eb', s: '#0ea5e9', side: '#1e3a8a' },
+    { id: 'indigo', ar: 'بنفسجي', en: 'Purple', p: '#7c3aed', s: '#ec4899', side: '#4c1d95' },
+    { id: 'pink', ar: 'وردي', en: 'Pink', p: '#db2777', s: '#f97316', side: '#831843' },
+    { id: 'red', ar: 'أحمر', en: 'Red', p: '#dc2626', s: '#f59e0b', side: '#7f1d1d' },
+    { id: 'orange', ar: 'برتقالي', en: 'Orange', p: '#ea580c', s: '#0d9488', side: '#7c2d12' },
+    { id: 'gold', ar: 'ذهبي', en: 'Gold', p: '#b45309', s: '#0d9488', side: '#78350f' },
+    { id: 'slate', ar: 'رمادي', en: 'Slate', p: '#475569', s: '#0ea5e9', side: '#1e293b' }
+  ];
+  var FIELDS = [
+    ['p', 'اللون الرئيسي', 'Primary color'],
+    ['s', 'اللون الثانوي', 'Secondary color'],
+    ['bg', 'خلفية الصفحات', 'Page background'],
+    ['card', 'خلفية البطاقات', 'Cards background'],
+    ['text', 'لون الخط', 'Text color'],
+    ['side', 'القائمة الجانبية', 'Side menu'],
+    ['sideText', 'نص القائمة الجانبية', 'Side menu text'],
+    ['iconBg', 'خلفية الأيقونات', 'Icon background'],
+    ['icon', 'لون الأيقونات', 'Icon color'],
+    ['line', 'لون الخطوط والحدود', 'Lines & borders'],
+    ['title', 'لون العناوين', 'Headings color'],
+    ['topBg', 'الشريط العلوي', 'Top bar'],
+    ['topText', 'نص الشريط العلوي', 'Top bar text'],
+    ['topBtn', 'أزرار الشريط العلوي', 'Top bar buttons'],
+    ['success', 'لون النجاح (الأخضر)', 'Success (green)'],
+    ['danger', 'لون الخطر (الأحمر)', 'Danger (red)'],
+    ['warn', 'لون التنبيه (البرتقالي)', 'Warning (orange)'],
+    ['purple', 'لون إضافي (بنفسجي)', 'Extra (purple)']
+  ];
+  var DEF = {
+    light: { p: '#1e40af', s: '#0ea5e9', bg: '#f1f5f9', card: '#ffffff', text: '#1e293b', side: '#166534', sideText: '#ffffff', iconBg: '', icon: '', line: '#e2e8f0', title: '#1e293b', topBg: '#ffffff', topText: '#124da3', topBtn: '#f0f6ff', success: '#16a34a', danger: '#dc2626', warn: '#f59e0b', purple: '#7c3aed' },
+    dark: { p: '#3b82f6', s: '#38bdf8', bg: '#0f172a', card: '#1e293b', text: '#e2e8f0', side: '#14532d', sideText: '#ffffff', iconBg: '', icon: '', line: '#334155', title: '#e2e8f0', topBg: '#1e293b', topText: '#e2e8f0', topBtn: '#273449', success: '#22c55e', danger: '#ef4444', warn: '#f59e0b', purple: '#a78bfa' }
+  };
+
+  function read() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') return { preset: o.preset || 'orig', mode: o.mode || '', light: o.light || {}, dark: o.dark || {} }; } catch (e) {} return { preset: 'orig', mode: '', light: {}, dark: {} }; }
+  function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var cfg = read();
+  var editMode = '';   /* 'light' | 'dark' being edited */
+
+  function curMode() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function val(mode, k) { var v = cfg[mode] && cfg[mode][k]; return hex(v) || ''; }
+  function eff(mode, k) { return val(mode, k) || DEF[mode][k]; }
+  function has(mode) { var o = cfg[mode] || {}; return Object.keys(o).some(function (k) { return hex(o[k]); }); }
+
+  function blockFor(mode) {
+    var g = function (k) { return val(mode, k); };
+    var css = [];
+    var p = g('p'); if (p) { css.push('--primary:' + p, '--primary-d:' + (mode === 'dark' ? light(p, .45) : dark(p, .22)), '--primary-l:' + (mode === 'dark' ? light(p, .2) : light(p, .18))); }
+    var s = g('s'); if (s) css.push('--accent:' + s);
+    var bg = g('bg'); if (bg) css.push('--bg:' + bg, '--panel-bg:' + mix(bg, mode === 'dark' ? '#000' : '#fff', .35), '--table-head:' + mix(bg, mode === 'dark' ? '#000' : '#fff', .35), '--hover-row:' + mix(bg, mode === 'dark' ? '#fff' : '#000', .06));
+    var card = g('card'); if (card) css.push('--card:' + card, '--modal-bg:' + card, '--topbar-bg:' + card, '--input-bg:' + (mode === 'dark' ? dark(card, .25) : light(card, .0)));
+    var tx = g('text'); if (tx) css.push('--text:' + tx, '--muted:' + mix(tx, mode === 'dark' ? '#000' : '#fff', .38));
+    var ln = g('line'); if (ln) css.push('--border:' + ln);
+    var su = g('success'); if (su) css.push('--success:' + su, '--green:' + su, '--green-d:' + dark(su, .18)); else if (p) css.push('--green:' + p, '--green-d:' + (mode === 'dark' ? light(p, .2) : dark(p, .22)));
+    var da = g('danger'); if (da) css.push('--danger:' + da);
+    var wa = g('warn'); if (wa) css.push('--warn:' + wa);
+    var pu = g('purple'); if (pu) css.push('--purple:' + pu);
+    return css.length ? css.join(';') + ';' : '';
+  }
+  function extra(mode, sel) {
+    var g = function (k) { return val(mode, k); }, out = [], pre = sel ? sel + ' ' : '';
+    var side = g('side'), st = g('sideText'), ib = g('iconBg'), ic = g('icon'), p = g('p');
+    if (side) out.push(pre + '.sidebar{background:linear-gradient(180deg,' + light(side, .08) + ' 0%,' + side + ' 60%,' + dark(side, .15) + ' 100%)!important}');
+    if (st) out.push(pre + '.sidebar .nav-item,' + pre + '.sidebar .brand-text h1,' + pre + '.sidebar .brand-text span{color:' + st + '!important}');
+    if (ib) out.push(pre + '.nav-item .ico{background:' + ib + '!important}', pre + '.launcher-icon,' + pre + '.launcher-icon[class]{background:' + ib + '!important}');
+    if (ic) out.push(pre + '.nav-item .ico,' + pre + '.nav-item .ico svg{color:' + ic + '!important;stroke:' + ic + '}', pre + '.launcher-icon,' + pre + '.launcher-icon svg{color:' + ic + '!important}');
+    var ti = g('title'), tb = g('topBg'), tt = g('topText'), tbt = g('topBtn'), su = g('success'), da = g('danger'), wa = g('warn'), pu = g('purple'), s2 = g('s');
+    var cd = g('card'), ln2 = g('line');
+    if (cd) out.push(pre + '.app-launcher{background:' + cd + '!important}');
+    if (ln2) out.push(pre + '.app-launcher{border-color:' + ln2 + '!important}');
+    if (ti) out.push(pre + '.launcher-title-row h1,' + pre + '.launcher-title-row h2,' + pre + '.app-launcher h2{color:' + ti + '!important}');
+    if (ti) out.push(pre + '.page-head h2,' + pre + '.card h3,' + pre + '.modal-head h3,' + pre + '.detail-header h3{color:' + ti + '!important}');
+    if (tb) out.push(pre + '.topbar{background:' + tb + '!important;border-bottom-color:' + mix(tb, mode === 'dark' ? '#fff' : '#000', .12) + '!important}');
+    if (tt) out.push(pre + '.topbar-title h1,' + pre + '.topbar-title span,' + pre + '.topbar-right{color:' + tt + '!important}');
+    if (tbt) out.push(pre + '.topbar-right .btn{background:' + tbt + '!important;border-color:' + mix(tbt, mode === 'dark' ? '#fff' : '#000', .14) + '!important;color:' + (tt || onColor(tbt)) + '!important}');
+    function bdg(c, cls) { if (c) out.push(pre + '.badge.' + cls + '{background:' + (mode === 'dark' ? mix(c, '#000', .72) : mix(c, '#fff', .84)) + '!important;color:' + (mode === 'dark' ? light(c, .35) : dark(c, .28)) + '!important}'); }
+    bdg(su, 'g'); bdg(da, 'r'); bdg(wa, 'o'); bdg(pu, 'p');
+    if (da) out.push(pre + '.btn.red{background:' + da + '!important}');
+    if (su || p) out.push(pre + '.btn.green{background:' + (su || p) + '!important}');
+    if (s2) out.push(pre + '.sidebar .nav-item.active{box-shadow:inset 3px 0 0 ' + s2 + '!important}');
+    if (p) out.push(pre + '.btn:not(.outline):not(.ghost):not(.gray):not(.red):not(.danger):not(.green){background:' + p + ';color:' + onColor(p) + '}');
+    return out.join('\n');
+  }
+
+  /* ---- global remap: hardcoded greens/blues/slate-grays anywhere in the app follow the chosen theme ---- */
+  function hsl(c) { var x = rgb(c).map(function (v) { return v / 255; }), mx = Math.max(x[0], x[1], x[2]), mn = Math.min(x[0], x[1], x[2]), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn; if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === x[0] ? (x[1] - x[2]) / d + (x[1] < x[2] ? 6 : 0) : mx === x[1] ? (x[2] - x[0]) / d + 2 : (x[0] - x[1]) / d + 4; h *= 60; } return [h, s, l]; }
+  function fromHsl(h, s, l) { h = ((h % 360) + 360) % 360; var a = s * Math.min(l, 1 - l), f = function (n) { var k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return toHex([f(0) * 255, f(8) * 255, f(4) * 255]); }
+  function parseCol(t) {
+    t = t.trim(); var m;
+    if ((m = /^#([0-9a-f]{3,8})$/i.exec(t))) { var h = m[1]; if (h.length === 3 || h.length === 4) h = h.split('').map(function (q) { return q + q; }).join(''); if (h.length === 6 || h.length === 8) return { c: '#' + h.substr(0, 6).toLowerCase(), a: h.length === 8 ? parseInt(h.substr(6, 2), 16) / 255 : 1 }; return null; }
+    if ((m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+%?))?\s*\)$/i.exec(t))) { var a = m[4] == null ? 1 : (/%$/.test(m[4]) ? parseFloat(m[4]) / 100 : parseFloat(m[4])); return { c: toHex([+m[1], +m[2], +m[3]]), a: a }; }
+    return null;
+  }
+  function mapCol(txt, prop, mode) {
+    var pc = parseCol(txt); if (!pc) return txt;
+    var isBg = /background|fill|shadow/.test(prop), c = pc.c, q = hsl(c), H = q[0], S = q[1], L = q[2], out = '';
+    var P = val(mode, 'p');
+    if (P && S > .25 && ((H >= 85 && H <= 195) || (H >= 200 && H <= 262 && S > .4))) { var pq = hsl(P); out = fromHsl(pq[0], Math.min(1, Math.max(S * .75, pq[1] * .9)), L); }
+    else if (S < .35 && ((H >= 190 && H <= 265) || S < .1) && L > .02 && L < .995) {
+      if (L >= .985) { if (isBg && val(mode, 'card')) out = val(mode, 'card'); }
+      else if (L >= .93) { if (val(mode, 'bg')) out = val(mode, 'bg'); }
+      else if (L >= .8) { if (val(mode, 'line')) out = val(mode, 'line'); }
+      else if (L >= .4) { if (val(mode, 'text')) out = mix(val(mode, 'text'), mode === 'dark' ? '#000' : '#fff', .38); }
+      else if (val(mode, 'text')) out = val(mode, 'text');
+    }
+    if (!out) return txt;
+    return pc.a < 1 ? 'rgba(' + rgb(out).join(',') + ',' + pc.a + ')' : out;
+  }
+  var COLRE = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi;
+  function mapVal(v, prop, mode) { return v.replace(COLRE, function (m) { return mapCol(m, prop, mode); }); }
+  var RC = null, RCn = -1;
+  var SKIP = /\.ov\b|#ovHost|\.th-|rodoTheme|launcher-icon|\.topbar|\.sidebar|\.nav-item|\.preview|::selection/;
+  function collect() {
+    var list = [], ss = document.styleSheets;
+    function walk(rules, media) {
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (r.type === 1) {
+          if (SKIP.test(r.selectorText)) continue;
+          var d = [];
+          for (var j = 0; j < r.style.length; j++) { var n = r.style[j]; if (n.indexOf('--') === 0) continue; var v = r.style.getPropertyValue(n); if (COLRE.test(v)) d.push([n, v, r.style.getPropertyPriority(n)]); COLRE.lastIndex = 0; }
+          if (d.length) list.push({ sel: r.selectorText, media: media, dark: /data-theme=["']?dark/.test(r.selectorText), d: d });
+        } else if ((r.type === 4 || r.type === 12) && r.cssRules) walk(r.cssRules, r.type === 4 ? '@media ' + r.conditionText : '@supports ' + r.conditionText);
+      }
+    }
+    for (var k = 0; k < ss.length; k++) { try { if (ss[k].ownerNode && ss[k].ownerNode.id === 'rodoThemeCss') continue; walk(ss[k].cssRules, ''); } catch (e) {} }
+    return list;
+  }
+  function remapCss() {
+    if (!has('light') && !has('dark')) return '';
+    var n = document.styleSheets.length; if (!RC || RCn !== n) { RC = collect(); RCn = n; }
+    var out = [];
+    RC.forEach(function (r) {
+      var mode = r.dark ? 'dark' : 'light', decl = [];
+      r.d.forEach(function (x) { var nv = mapVal(x[1], x[0], mode); if (nv !== x[1]) decl.push(x[0] + ':' + nv + '!important'); });
+      if (!decl.length) return;
+      var parts = r.sel.split(/,(?![^(]*\))/).map(function (t) { t = t.trim(); return r.dark ? t : (/^(:root|html|body)\b/.test(t) ? t : ':root:not([data-theme="dark"]) ' + t); }).join(',');
+      var rule = parts + '{' + decl.join(';') + '}';
+      out.push(r.media ? r.media + '{' + rule + '}' : rule);
+    });
+    return out.join('\n');
+  }
+  function remapInline() {
+    var on = has('light') || has('dark'), mode = curMode();
+    var els = document.querySelectorAll('[style*="#"],[style*="rgb"],[data-rt]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i]; if (el.closest && el.closest('#ovHost,#ovHostA,#rodoThemePanel,.th-grid,#rodoThemePrev')) continue;
+      if (el.__rtO === undefined) { var cur = el.getAttribute('style') || ''; if (!COLRE.test(cur)) { COLRE.lastIndex = 0; continue; } COLRE.lastIndex = 0; el.__rtO = cur; el.setAttribute('data-rt', '1'); }
+      var o = el.__rtO, nv = o;
+      if (on) nv = o.split(';').map(function (d) { var k = d.indexOf(':'); if (k < 0) return d; var pr = d.slice(0, k).trim().toLowerCase(); return d.slice(0, k + 1) + mapVal(d.slice(k + 1), pr, mode); }).join(';');
+      if ((el.getAttribute('style') || '') !== nv) { el.__rtBusy = 1; el.setAttribute('style', nv); }
+    }
+  }
+  var rtT = null;
+  function schedInline() { if (rtT) return; rtT = setTimeout(function () { rtT = null; try { remapInline(); } catch (e) {} }, 250); }
+  try { new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { if (ms[i].type === 'childList' && ms[i].addedNodes.length) { schedInline(); return; } } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  function build() {
+    var css = '';
+    var l = blockFor('light'), d = blockFor('dark');
+    if (l) css += ':root{' + l + '}\n';
+    if (d) css += '[data-theme="dark"]{' + d + '}\n';
+    if (cfg.deco === 'off') css += '.content.rodo-scene::before,.content.rodo-scene::after,.rodo-aurora,.rodo-orbit{display:none!important}\n';
+    css += extra('light', ':root:not([data-theme="dark"])') + '\n' + extra('dark', '[data-theme="dark"]');
+    try { css += '\n' + remapCss(); } catch (e) { console.error('theme remap', e); }
+    return css;
+  }
+  function apply() {
+    var el = document.getElementById('rodoThemeCss');
+    if (!el) { el = document.createElement('style'); el.id = 'rodoThemeCss'; document.head.appendChild(el); }
+    el.textContent = build();
+    schedInline();
+  }
+  apply();
+  window.addEventListener('load', function () { setTimeout(apply, 400); });
+  try { new MutationObserver(function () { var m = curMode(); if (m !== apply.last) { apply.last = m; if (document.getElementById('rodoThemePanel')) refresh(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+
+  /* ---- preset logic ---- */
+  function setPreset(id) {
+    var pr = PRESETS.filter(function (x) { return x.id === id; })[0]; if (!pr) return;
+    cfg.preset = id;
+    if (!pr.p) { cfg.light = {}; cfg.dark = {}; }
+    else {
+      cfg.light = { p: pr.p, s: pr.s, side: pr.side };
+      cfg.dark = { p: light(pr.p, .12), s: pr.s, side: dark(pr.side, .25) };
+    }
+    write(cfg); apply(); refresh();
+  }
+  function setField(mode, k, v) {
+    v = hex(v);
+    cfg[mode] = cfg[mode] || {};
+    if (v) cfg[mode][k] = v; else delete cfg[mode][k];
+    cfg.preset = 'custom';
+    write(cfg); apply(); refreshPreview();
+  }
+
+  /* ---- UI ---- */
+  function css() {
+    if (document.getElementById('rodoThemeUiCss')) return;
+    var s = document.createElement('style'); s.id = 'rodoThemeUiCss';
+    s.textContent = '#rodoThemePanel .th-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:8px 0 12px}' +
+      '#rodoThemePanel .th-p{border:2px solid var(--border);border-radius:12px;background:var(--card);padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--text);font-size:12px}' +
+      '#rodoThemePanel .th-p.on{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.15)}' +
+      '#rodoThemePanel .th-dot{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}' +
+      '#rodoThemePanel .th-mode{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:4px 0 10px}' +
+      '#rodoThemePanel .th-mode button{border:0;background:transparent;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--text)}' +
+      '#rodoThemePanel .th-mode button.on{background:var(--primary);color:#fff}' +
+      '#rodoThemePanel .th-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}' +
+      '#rodoThemePanel .th-row{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:8px 10px;background:var(--card)}' +
+      '#rodoThemePanel .th-row b{flex:1;font-size:13px;font-weight:600}' +
+      '#rodoThemePanel .th-row input[type=color]{width:38px;height:30px;border:1px solid var(--border);border-radius:8px;padding:0;background:none;cursor:pointer}' +
+      '#rodoThemePanel .th-row input[type=text]{width:84px;direction:ltr;text-align:center;border:1px solid var(--border);border-radius:8px;padding:4px;background:var(--input-bg);color:var(--text);font-size:12px}' +
+      '#rodoThemePanel .th-row button{border:0;background:transparent;cursor:pointer;font-size:15px;color:var(--muted)}' +
+      '#rodoThemePanel .th-prev{margin-top:12px;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;direction:rtl;min-height:150px}' +
+      '#rodoThemePanel .th-bar{width:84px;padding:10px 8px;display:flex;flex-direction:column;gap:6px;font-size:11px}' +
+      '#rodoThemePanel .th-bar i{display:flex;align-items:center;gap:6px;border-radius:7px;padding:4px 6px;font-style:normal}' +
+      '#rodoThemePanel .th-bar i span{width:16px;height:16px;border-radius:5px;display:inline-block}' +
+      '#rodoThemePanel .th-main{flex:1;padding:12px}' +
+      '#rodoThemePanel .th-card{border-radius:12px;padding:10px 12px;border:1px solid}' +
+      '#rodoThemePanel .th-btns{display:flex;gap:6px;margin-top:8px}' +
+      '#rodoThemePanel .th-btns span{padding:4px 12px;border-radius:8px;font-size:12px;font-weight:700}';
+    document.head.appendChild(s);
+  }
+  function rowHtml(mode, f) {
+    var k = f[0], cur = val(mode, k), shown = cur || (k === 'iconBg' || k === 'icon' ? '#e0f2fe' : DEF[mode][k]);
+    return '<div class="th-row"><b>' + T(f[1], f[2]) + '</b><input type="color" data-k="' + k + '" value="' + shown + '">' +
+      '<input type="text" data-t="' + k + '" value="' + (cur || '') + '" placeholder="' + (hex(DEF[mode][k]) || T('تلقائي', 'auto')) + '" maxlength="7">' +
+      '<button type="button" data-r="' + k + '" title="' + T('استعادة', 'Reset') + '">↺</button></div>';
+  }
+  function previewHtml(mode) {
+    var g = function (k) { return eff(mode, k); };
+    var p = g('p'), side = g('side'), st = g('sideText'), ib = val(mode, 'iconBg') || '#ffffff22', ic = val(mode, 'icon') || st;
+    return '<div class="th-prev" style="background:' + g('bg') + ';border-color:' + g('line') + '">' +
+      '<div class="th-bar" style="background:' + side + ';color:' + st + '">' +
+      '<i><span style="background:' + ib + '"></span>' + T('المبيعات', 'Sales') + '</i><i style="background:' + p + ';color:' + onColor(p) + '"><span style="background:' + ib + '"></span>' + T('الإعدادات', 'Settings') + '</i><i><span style="background:' + ib + ';box-shadow:inset 0 0 0 4px ' + ic + '55"></span>' + T('التقارير', 'Reports') + '</i></div>' +
+      '<div class="th-main" style="color:' + g('text') + '"><div class="th-card" style="font-size:14px;background:' + g('card') + ';border-color:' + g('line') + '"><b style="font-size:14px;font-weight:800">' + T('فاتورة رقم 00025', 'Invoice 00025') + '</b><div style="font-size:12px;opacity:.7;margin:2px 0 6px">' + T('الإجمالي', 'Total') + ' 250,000</div>' +
+      '<div style="height:6px;border-radius:6px;background:' + g('line') + '"><div style="width:62%;height:6px;border-radius:6px;background:' + g('s') + '"></div></div>' +
+      '<div class="th-btns"><span style="background:' + p + ';color:' + onColor(p) + '">' + T('حفظ', 'Save') + '</span><span style="background:' + g('s') + ';color:' + onColor(g('s')) + '">' + T('جديد', 'New') + '</span><span style="background:' + g('line') + ';color:' + g('text') + '">' + T('عرض', 'View') + '</span></div></div></div></div>';
+  }
+  function panelHtml() {
+    var mode = editMode || curMode();
+    return '<p class="muted" style="font-size:12.5px;margin:0 0 6px">' + T('ألوان النظام تُحفظ على هذا الجهاز فقط ولا تغيّر الطباعة ولا بقية المستخدمين.', 'Colors are stored on this device only; they do not change printing or other users.') + '</p>' +
+      '<b style="font-size:13px">' + T('قوالب جاهزة', 'Ready palettes') + '</b>' +
+      '<div class="th-sw">' + PRESETS.map(function (p) {
+        var bg = p.p ? 'linear-gradient(135deg,' + p.p + ',' + p.s + ')' : 'linear-gradient(135deg,#166534,#1e40af)';
+        return '<button type="button" class="th-p' + (cfg.preset === p.id ? ' on' : '') + '" data-p="' + p.id + '"><span class="th-dot" style="background:' + bg + '"></span>' + T(p.ar, p.en) + '</button>';
+      }).join('') + '</div>' +
+      '<b style="font-size:13px">' + T('الألوان بالتفصيل', 'Detailed colors') + '</b><br>' +
+      '<div class="th-mode"><button type="button" data-m="light" class="' + (mode === 'light' ? 'on' : '') + '">☀️ ' + T('الوضع الفاتح', 'Light') + '</button><button type="button" data-m="dark" class="' + (mode === 'dark' ? 'on' : '') + '">🌙 ' + T('الوضع الداكن', 'Dark') + '</button></div>' +
+      '<div class="th-grid">' + FIELDS.map(function (f) { return rowHtml(mode, f); }).join('') + '</div>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" data-deco ' + (cfg.deco === 'off' ? 'checked' : '') + '> ' + T('إخفاء الزخارف الملوّنة في خلفية الصفحات', 'Hide the decorative color blobs behind pages') + '</label>' + '<div id="rodoThemePrev">' + previewHtml(mode) + '</div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-a="save">💾 ' + T('حفظ', 'Save') + '</button><button type="button" class="btn ghost sm" data-a="reset">↩ ' + T('العودة للأصلي', 'Back to original') + '</button></div>';
+  }
+  function refreshPreview() {
+    var el = document.getElementById('rodoThemePrev'); if (el) el.innerHTML = previewHtml(editMode || curMode());
+  }
+  function refresh() {
+    var p = document.getElementById('rodoThemePanel'); if (!p) return;
+    p.innerHTML = panelHtml();
+  }
+  function onClick(e) {
+    var b;
+    if ((b = e.target.closest('[data-p]'))) return setPreset(b.dataset.p);
+    if ((b = e.target.closest('[data-m]'))) { editMode = b.dataset.m; return refresh(); }
+    if ((b = e.target.closest('[data-r]'))) { setField(editMode || curMode(), b.dataset.r, ''); return refresh(); }
+    if ((b = e.target.closest('[data-a]'))) {
+      if (b.dataset.a === 'save') { write(cfg); try { toast(T('تم حفظ المظهر', 'Appearance saved'), 'ok'); } catch (x) {} }
+      if (b.dataset.a === 'reset') { cfg = { preset: 'orig', mode: '', light: {}, dark: {} }; write(cfg); apply(); refresh(); try { toast(T('عاد المظهر الأصلي', 'Original appearance restored'), 'ok'); } catch (x) {} }
+    }
+  }
+  function onInput(e) {
+    var c = e.target, mode = editMode || curMode();
+    if (c.dataset && c.dataset.deco !== undefined) { cfg.deco = c.checked ? 'off' : ''; write(cfg); apply(); return; }
+    if (c.dataset && c.dataset.k) { setField(mode, c.dataset.k, c.value); var t = document.querySelector('#rodoThemePanel [data-t="' + c.dataset.k + '"]'); if (t) t.value = hex(c.value); }
+    else if (c.dataset && c.dataset.t) { var h = hex(c.value); if (h || c.value === '') { setField(mode, c.dataset.t, h); var cc = document.querySelector('#rodoThemePanel [data-k="' + c.dataset.t + '"]'); if (cc && h) cc.value = h; } }
+  }
+  function mount() {
+    var card = document.querySelector('.kh-display-card');
+    if (!card || document.getElementById('rodoThemePanel')) return;
+    css();
+    var d = document.createElement('div'); d.id = 'rodoThemePanel'; d.className = 'rodo-sub';
+    d.innerHTML = panelHtml();
+    card.appendChild(d);
+    d.addEventListener('click', onClick);
+    d.addEventListener('input', onInput);
+  }
+  var tm = null;
+  function watch() {
+    try {
+      var host = document.getElementById('content') || document.body;
+      new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = null; try { mount(); } catch (e) {} }, 60); }).observe(host, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  function boot() { mount(); watch(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.rodoTheme = { apply: apply, preset: setPreset, reset: function () { cfg = { preset: 'orig', mode: '', light: {}, dark: {} }; write(cfg); apply(); } };
+})();
+
+</script>
+<script id="rodo-mod-contact">
+/* Rodo — "للتواصل معنا" (Settings ▸ About): phones (call / WhatsApp) and email in a drop-down list. */
+(function () {
+  'use strict';
+  var isEn = function () { try { return localStorage.getItem('rodo_lang') === 'en'; } catch (e) { return false; } };
+  var T = function (a, e) { return isEn() ? e : a; };
+  function phones() { return [
+    { show: '+973 3387 2896', num: '97333872896', tag: T('البحرين', 'Bahrain') },
+    { show: '+20 111 470 9479', num: '201114709479', tag: T('مصر', 'Egypt') }
+  ]; }
+  var MAIL = ['rodoacc2030', 'gmail.com'].join('@');
+  function css() {
+    if (document.getElementById('rodoContactCss')) return;
+    var s = document.createElement('style'); s.id = 'rodoContactCss';
+    s.textContent = '#rodoContact{margin:12px 0}' +
+      '#rodoContact>button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:14px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}' +
+      '#rodoContact>button .ci{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-size:16px}' +
+      '#rodoContact>button .ar{margin-inline-start:auto;transition:transform .2s}' +
+      '#rodoContact.open>button .ar{transform:rotate(180deg)}' +
+      '#rodoContact .cl{display:none;margin-top:8px;border:1px solid var(--border);border-radius:14px;background:var(--card);overflow:hidden}' +
+      '#rodoContact.open .cl{display:block}' +
+      '#rodoContact .cr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--border)}' +
+      '#rodoContact .cr:last-child{border-bottom:0}' +
+      '#rodoContact .cr b{flex:1;min-width:150px;direction:ltr;text-align:right;font-weight:700}' +
+      '#rodoContact .cr small{display:block;color:var(--muted);font-weight:400;direction:inherit;text-align:start}' +
+      '#rodoContact .cb{border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);color:var(--text);background:transparent;cursor:pointer;font-family:inherit}' +
+      '#rodoContact .cb.wa{background:#22c55e;color:#052e16;border-color:#22c55e}' +
+      '#rodoContact .cb.call{background:var(--primary);color:#fff;border-color:var(--primary)}';
+    document.head.appendChild(s);
+  }
+  function html() {
+    var rows = phones().map(function (p) {
+      return '<div class="cr"><b>' + p.show + '<small>' + p.tag + '</small></b>' +
+        '<a class="cb call" href="tel:+' + p.num + '">📞 ' + T('اتصال', 'Call') + '</a>' +
+        '<a class="cb wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + p.num + '">💬 ' + T('واتساب', 'WhatsApp') + '</a>' +
+        '<button type="button" class="cb" data-copy="+' + p.num + '">⧉ ' + T('نسخ', 'Copy') + '</button></div>';
+    }).join('');
+    rows += '<div class="cr"><b>' + MAIL + '<small>' + T('البريد الإلكتروني', 'Email') + '</small></b>' +
+      '<a class="cb call" href="mailto:' + MAIL + '">✉️ ' + T('إرسال بريد', 'Send email') + '</a>' +
+      '<button type="button" class="cb" data-copy="' + MAIL + '">⧉ ' + T('نسخ', 'Copy') + '</button></div>';
+    return '<button type="button" aria-expanded="false"><span class="ci">📞</span>' + T('للتواصل معنا', 'Contact us') + '<span class="ar">▾</span></button><div class="cl">' + rows + '</div>';
+  }
+  function mount() {
+    var ab = document.getElementById('rodoAbout');
+    if (!ab) return;
+    var cur = document.getElementById('rodoContact'), lg = isEn() ? 'en' : 'ar';
+    if (cur) {
+      if (cur.getAttribute('data-lg') !== lg) { var op = cur.classList.contains('open'); cur.innerHTML = html(); cur.setAttribute('data-lg', lg); cur.classList.toggle('open', op); }
+      return;
+    }
+    css();
+    var d = document.createElement('div'); d.id = 'rodoContact'; d.setAttribute('data-lg', isEn() ? 'en' : 'ar'); d.innerHTML = html();
+    var head = ab.querySelector('.rodo-about-head');
+    if (head && head.nextSibling) ab.insertBefore(d, head.nextSibling); else ab.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-copy]');
+      if (c) { try { navigator.clipboard.writeText(c.getAttribute('data-copy')); if (typeof window.toast === 'function') window.toast(T('تم النسخ', 'Copied'), 'ok'); } catch (x) {} return; }
+      var b = e.target.closest('#rodoContact>button');
+      if (b) { var o = d.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    });
+  }
+  var t = null;
+  function boot() {
+    mount();
+    try { new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; try { mount(); } catch (e) {} }, 120); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+<script id="rodo-mod-overview">
+/* Rodo — Reports ▸ "نظرة عامة" (overview board)
+   A dark "tree" dashboard: ring gauge + category cards that expand into their details,
+   a side panel with the selected item's numbers and a month-by-month chart.
+   Everything comes from the same data and the same period filter as the other reports.
+   "Target" = the previous period of the same length. Read-only: never writes data. */
+(function () {
+  'use strict';
+  var isEn = function () { try { return localStorage.getItem('rodo_lang') === 'en'; } catch (e) { return false; } };
+  var T = function (a, e) { return isEn() ? e : a; };
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var N = function (v) { v = Number(v); return isFinite(v) ? v : 0; };
+  var UIS = { report: { tab: 'profit', a: -1, b: -1, q: '' }, activity: { tab: 'act', a: -1, b: -1, q: '' } };
+  var KIND = 'report', UI = UIS.report, DATA = null, HOSTID = 'ovHost';
+  function coN() { try { if (typeof coName === 'function') return String(coName() || ''); } catch (e) {} try { return String((db.settings && db.settings.companyName) || ''); } catch (e) { return ''; } }
+  function useKind(k) { KIND = k === 'activity' ? 'activity' : 'report'; UI = UIS[KIND]; HOSTID = KIND === 'activity' ? 'ovHostA' : 'ovHost'; }
+  function getMode() { try { return localStorage.getItem('rodo_ov_mode') === 'app' ? 'app' : 'classic'; } catch (e) { return 'classic'; } }
+  function setMode(m) { try { localStorage.setItem('rodo_ov_mode', m); } catch (e) {} }
+
+  /* ---------- helpers ---------- */
+  function short(v) {
+    var s = v < 0 ? '-' : ''; v = Math.abs(v);
+    if (v >= 1e9) return s + (v / 1e9).toFixed(2) + T(' مليار', 'B');
+    if (v >= 1e6) return s + (v / 1e6).toFixed(2) + T(' مليون', 'M');
+    if (v >= 1e4) return s + (v / 1e3).toFixed(1) + T(' ألف', 'K');
+    return s + Math.round(v).toLocaleString('en-US');
+  }
+  function pct(a, b) { return b > 0 ? a / b * 100 : (a > 0 ? 100 : 0); }
+  function pTxt(a, b) { return b > 0 ? (a / b * 100).toFixed(1) + '%' : (a > 0 ? T('جديد', 'New') : '—'); }
+  function day(d) { try { return dateOnly(d); } catch (e) { return String(d || '').slice(0, 10); } }
+  function addDays(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function diffDays(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
+  function range() {
+    if (KIND === 'activity') { try { var ad = window.activityData(); var f2 = ad.from, t2 = ad.to, len2 = diffDays(f2, t2) + 1, pt2 = addDays(f2, -1); return { f: f2, t: t2, pf: addDays(pt2, -(len2 - 1)), pt: pt2 }; } catch (e) {} }
+    var f = (state && state.reportFrom) || (new Date().getFullYear() + '-01-01'), t = (state && state.reportTo) || (new Date().getFullYear() + '-12-31');
+    var len = diffDays(f, t) + 1, pt = addDays(f, -1), pf = addDays(pt, -(len - 1));
+    return { f: f, t: t, pf: pf, pt: pt };
+  }
+  function monthIdx(d, endY, endM) { /* 0..23 : 23 = month of range end */
+    var y = +d.slice(0, 4), m = +d.slice(5, 7);
+    return 23 - ((endY * 12 + endM) - (y * 12 + m));
+  }
+  function ent(map, key) { if (!map[key]) map[key] = { name: key, v: 0, c: 0, q: 0, m: new Array(24).fill(0), kids: {} }; return map[key]; }
+  function addKid(e, key, v) { e.kids[key] = (e.kids[key] || 0) + v; }
+
+  /* ---------- data ---------- */
+  function collect(f, t, withMonths, endY, endM) {
+    var o = { prod: {}, cust: {}, supp: {}, exp: {}, net: 0, cogs: 0, buy: 0, expTot: 0, nm: new Array(24).fill(0), cm: new Array(24).fill(0), em: new Array(24).fill(0), bm: new Array(24).fill(0) };
+    var inR = function (d) { return d >= f && d <= t; };
+    var anyM = function (d) { var i = monthIdx(d, endY, endM); return (withMonths && i >= 0 && i <= 23) ? i : -1; };
+    (db.sales || []).forEach(function (s) {
+      if (!s || s.active === false) return;
+      var d = day(s.date), r = inR(d), mi = anyM(d); if (!r && mi < 0) return;
+      var total = N(saleNet(s)), cn = s.customerName || T('عميل نقدي', 'Walk-in customer');
+      var items = s.items || [], sumItems = items.reduce(function (a, it) { return a + N(it.total != null ? it.total : N(it.qty) * N(it.price)); }, 0) || 1;
+      if (r) { o.net += total; var ce = ent(o.cust, cn); ce.v += total; }
+      if (mi >= 0) { o.nm[mi] += total; ent(o.cust, cn).m[mi] += total; }
+      items.forEach(function (it) {
+        var nm = it.name || '—', lv = N(it.total != null ? it.total : N(it.qty) * N(it.price)), share = total * lv / sumItems, cost = N(it.cost) * N(it.qty);
+        var pe = ent(o.prod, nm);
+        if (r) { pe.v += share; pe.c += cost; pe.q += N(it.qty); o.cogs += cost; addKid(pe, cn, share); addKid(o.cust[cn], nm, share); }
+        if (mi >= 0) { pe.m[mi] += share; o.cm[mi] += cost; }
+      });
+    });
+    (db.salesReturns || []).forEach(function (x) {
+      var d = day(x.date), v = N(x.total), r = inR(d), mi = anyM(d);
+      if (r) o.net -= v; if (mi >= 0) o.nm[mi] -= v;
+    });
+    (db.purchases || []).forEach(function (p) {
+      if (!p || p.active === false) return;
+      var d = day(p.date), r = inR(d), mi = anyM(d); if (!r && mi < 0) return;
+      var total = N(purchaseNet(p)), sn = p.supplierName || T('مورد نقدي', 'Cash supplier');
+      var items = p.items || [], sumItems = items.reduce(function (a, it) { return a + N(it.total != null ? it.total : N(it.qty) * N(it.cost != null ? it.cost : it.price)); }, 0) || 1;
+      if (r) { o.buy += total; ent(o.supp, sn).v += total; }
+      if (mi >= 0) { o.bm[mi] += total; ent(o.supp, sn).m[mi] += total; }
+      items.forEach(function (it) {
+        var nm = it.name || '—', lv = N(it.total != null ? it.total : N(it.qty) * N(it.cost != null ? it.cost : it.price)), share = total * lv / sumItems;
+        if (r) addKid(o.supp[sn], nm, share);
+      });
+    });
+    (db.purchaseReturns || []).forEach(function (x) { var d = day(x.date), v = N(x.total); if (inR(d)) o.buy -= v; });
+    (db.expenses || []).forEach(function (e) {
+      var d = day(e.date), r = inR(d), mi = anyM(d); if (!r && mi < 0) return;
+      var k = e.type || T('أخرى', 'Other'), v = N(e.amount);
+      if (r) { o.expTot += v; var xe = ent(o.exp, k); xe.v += v; addKid(xe, (e.desc || e.notes || k), v); }
+      if (mi >= 0) { o.em[mi] += v; ent(o.exp, k).m[mi] += v; }
+    });
+    return o;
+  }
+  function plOf(f, t, o) {
+    var p = null; try { p = acPL(f, t); } catch (e) {}
+    if (p && isFinite(p.net)) return { net: p.net, cogs: p.cogs, opx: p.opx + (p.dep || 0), oth: (p.oth || 0) + (p.loss ? Math.abs(Math.min(0, p.loss)) * 0 : 0), profit: p.profit };
+    return { net: o.net, cogs: o.cogs, opx: o.expTot, oth: 0, profit: o.net - o.cogs - o.expTot };
+  }
+  function top(map, n, by) { return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return x.v !== 0 || (by === 'c' && x.c); }).sort(function (a, b) { return (by === 'c' ? b.c - a.c : b.v - a.v); }).slice(0, n); }
+  function kidsOf(e, prevE, n) {
+    return Object.keys(e.kids).map(function (k) { return { name: k, v: e.kids[k], p: prevE && prevE.kids[k] || 0 }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, n);
+  }
+
+  function build() {
+    var R = range(), ey = +R.t.slice(0, 4), em = +R.t.slice(5, 7);
+    var cur = collect(R.f, R.t, true, ey, em), prv = collect(R.pf, R.pt, false, ey, em);
+    var pl = plOf(R.f, R.t, cur), pp = plOf(R.pf, R.pt, prv);
+    var tabs = {};
+    function node(name, v, p, m, kids) { return { name: name, v: v, p: p, m: m || null, kids: kids || [] }; }
+    function sub(e, pe, n) { return kidsOf(e, pe, n || 4).map(function (k) { return { name: k.name, v: k.v, p: k.p }; }); }
+    /* profit */
+    var profKids = top(cur.prod, 4, 'v').map(function (e) { var pe = prv.prod[e.name]; return { name: e.name, v: e.v - e.c, p: pe ? pe.v - pe.c : 0 }; });
+    var cogsKids = top(cur.prod, 4, 'c').map(function (e) { var pe = prv.prod[e.name]; return { name: e.name, v: e.c, p: pe ? pe.c : 0 }; });
+    var expKids = top(cur.exp, 4, 'v').map(function (e) { var pe = prv.exp[e.name]; return { name: e.name, v: e.v, p: pe ? pe.v : 0 }; });
+    var custKids = top(cur.cust, 4, 'v').map(function (e) { var pe = prv.cust[e.name]; return { name: e.name, v: e.v, p: pe ? pe.v : 0 }; });
+    var pm = cur.nm.map(function (v, i) { return v - cur.cm[i] - cur.em[i]; });
+    tabs.profit = { root: { label: T('صافي المبيعات', 'Net sales'), v: pl.net, p: pp.net, m: cur.nm },
+      list: [node(T('صافي المبيعات', 'Net sales'), pl.net, pp.net, cur.nm, custKids),
+        node(T('تكلفة المبيعات', 'Cost of sales'), pl.cogs, pp.cogs, cur.cm, cogsKids),
+        node(T('المصروفات', 'Expenses'), pl.opx + pl.oth, pp.opx + pp.oth, cur.em, expKids),
+        node(T('صافي الربح', 'Net profit'), pl.profit, pp.profit, pm, profKids)] };
+    tabs.products = { root: { label: T('صافي المبيعات', 'Net sales'), v: pl.net, p: pp.net, m: cur.nm },
+      list: top(cur.prod, 8, 'v').map(function (e) { var pe = prv.prod[e.name] || { v: 0, kids: {} }; return node(e.name, e.v, pe.v, e.m, sub(e, pe)); }) };
+    tabs.customers = { root: { label: T('صافي المبيعات', 'Net sales'), v: pl.net, p: pp.net, m: cur.nm },
+      list: top(cur.cust, 8, 'v').map(function (e) { var pe = prv.cust[e.name] || { v: 0, kids: {} }; return node(e.name, e.v, pe.v, e.m, sub(e, pe)); }) };
+    tabs.suppliers = { root: { label: T('صافي المشتريات', 'Net purchases'), v: cur.buy, p: prv.buy, m: cur.bm },
+      list: top(cur.supp, 8, 'v').map(function (e) { var pe = prv.supp[e.name] || { v: 0, kids: {} }; return node(e.name, e.v, pe.v, e.m, sub(e, pe)); }) };
+    if (KIND === 'activity') {
+      var actKids = function (arr) { return arr; };
+      var buyKids = top(cur.supp, 4, 'v').map(function (e) { var pe = prv.supp[e.name]; return { name: e.name, v: e.v, p: pe ? pe.v : 0 }; });
+      var ex2 = top(cur.exp, 8, 'v').map(function (e) {
+        var pe = prv.exp[e.name] || { v: 0, kids: {} };
+        return node(e.name, e.v, pe.v, e.m, sub(e, pe, 4));
+      });
+      tabs = {
+        act: { root: { label: T('صافي المبيعات', 'Net sales'), v: pl.net, p: pp.net, m: cur.nm },
+          list: [node(T('المبيعات', 'Sales'), pl.net, pp.net, cur.nm, custKids), node(T('المشتريات', 'Purchases'), cur.buy, prv.buy, cur.bm, buyKids),
+            node(T('المصروفات', 'Expenses'), pl.opx + pl.oth, pp.opx + pp.oth, cur.em, expKids), node(T('صافي الربح', 'Net profit'), pl.profit, pp.profit, pm, profKids)] },
+        products: tabs.products,
+        expenses: { root: { label: T('إجمالي المصروفات', 'Total expenses'), v: cur.expTot, p: prv.expTot, m: cur.em }, list: ex2 }
+      };
+    }
+    return { R: R, tabs: tabs, ey: ey, em: em };
+  }
+
+  /* ---------- drawing ---------- */
+  var MN_AR = ['ي', 'ف', 'م', 'أ', 'م', 'ي', 'ي', 'أ', 'س', 'أ', 'ن', 'د'], MN_EN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  function mlabel(i) { var m = ((DATA.em - 1 - (11 - i)) % 12 + 12) % 12; return (isEn() ? MN_EN : MN_AR)[m]; }
+  function ringSvg(root) {
+    var cx = 130, cy = 130, r = 104, segs = 12, gap = 0.07, out = '';
+    var cur = root.m.slice(12), prev = root.m.slice(0, 12);
+    for (var i = 0; i < segs; i++) {
+      var a0 = -Math.PI / 2 + i * 2 * Math.PI / segs + gap, a1 = -Math.PI / 2 + (i + 1) * 2 * Math.PI / segs - gap;
+      var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      var good = cur[i] >= prev[i];
+      out += '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" class="' + (good ? 'sg' : 'sb') + '" stroke-width="14" fill="none" stroke-linecap="butt" opacity=".92" style="animation:ovSeg .6s ease both;animation-delay:' + (i * 40) + 'ms"/>';
+    }
+    var mesh = '';
+    for (var k = 0; k < 28; k++) {
+      var an = k * 2 * Math.PI / 28, rr1 = 118, rr2 = 126 + (k % 3) * 3;
+      mesh += '<line x1="' + (cx + rr1 * Math.cos(an)).toFixed(1) + '" y1="' + (cy + rr1 * Math.sin(an)).toFixed(1) + '" x2="' + (cx + rr2 * Math.cos(an)).toFixed(1) + '" y2="' + (cy + rr2 * Math.sin(an)).toFixed(1) + '" class="ml"/><circle class="mc" cx="' + (cx + rr2 * Math.cos(an)).toFixed(1) + '" cy="' + (cy + rr2 * Math.sin(an)).toFixed(1) + '" r="1.8"/>';
+    }
+    var p = pct(root.v, root.p);
+    return '<svg viewBox="0 0 260 260" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="ovg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0f3d3a"/><stop offset="1" stop-color="#0a2a29"/></radialGradient></defs>' +
+      mesh + '<circle class="track" cx="130" cy="130" r="104" fill="none" stroke-width="18"/>' + out + '<circle class="core" cx="130" cy="130" r="86" fill="url(#ovg)"/>' +
+      '<text class="rt1" x="130" y="128" text-anchor="middle" font-size="38" font-weight="800">' + (root.p > 0 ? p.toFixed(1) + '%' : '—') + '</text>' +
+      '<text class="rt2" x="130" y="152" text-anchor="middle" font-size="13">' + T('من الفترة السابقة', 'of previous period') + '</text></svg>';
+  }
+  function cardHtml(n, cls, idx, lvl, sel) {
+    var p = pct(n.v, n.p), w = Math.max(3, Math.min(100, n.p > 0 ? p : (n.v > 0 ? 100 : 0)));
+    var hit = !UI.q || n.name.toLowerCase().indexOf(UI.q.toLowerCase()) > -1;
+    var good = n.p <= 0 ? n.v >= 0 : n.v >= n.p;
+    return '<button type="button" class="ov-n ' + cls + (sel ? ' sel' : '') + (hit ? '' : ' dim') + '" data-l="' + lvl + '" data-i="' + idx + '" style="animation-delay:' + (idx * 55) + 'ms">' +
+      '<span class="ov-nm">' + E(n.name) + '</span><span class="ov-row"><b>' + short(n.v) + '</b><em>' + pTxt(n.v, n.p) + '</em></span>' +
+      '<span class="ov-bar"><i class="' + (good ? 'gd' : 'bd') + '" style="width:' + w + '%"></i></span></button>';
+  }
+  function sel() {
+    var tab = DATA.tabs[UI.tab], a = tab.list[UI.a] || null, b = a && a.kids[UI.b] || null;
+    return { tab: tab, a: a, b: b, cur: b || a || tab.root };
+  }
+  function panelHtml(S) {
+    var n = S.cur, p = pct(n.v, n.p), gap = n.v - n.p, gr = n.p > 0 ? (n.v - n.p) / n.p * 100 : null;
+    var crumbs = [T('كل الشركة', 'Whole company'), DATA.R.f < '2005' ? T('كل الفترات', 'All time') : DATA.R.f + ' → ' + DATA.R.t];
+    var title = S.b ? S.b.name : S.a ? S.a.name : S.tab.root.label;
+    var ticks = '', filled = Math.max(0, Math.min(40, Math.round((n.p > 0 ? p : (n.v > 0 ? 100 : 0)) / 100 * 36)));
+    for (var i = 0; i < 40; i++) ticks += '<i class="' + (i < filled ? 'on' : '') + (i === 36 ? ' gold' : '') + '"></i>';
+    var months = n.m ? n.m.slice(12) : null, pm = n.m ? n.m.slice(0, 12) : null, bars = '';
+    if (months) {
+      var mx = Math.max.apply(null, months.concat(pm).concat([1]));
+      for (var j = 0; j < 12; j++) {
+        var h = Math.max(2, Math.abs(months[j]) / mx * 100), g = months[j] >= pm[j];
+        bars += '<div class="ov-mb"><div class="ov-bw"><u style="bottom:' + Math.min(98, Math.abs(pm[j]) / mx * 100) + '%"></u><i class="' + (g ? 'mg' : 'mb2') + '" style="height:' + h + '%"></i></div><span>' + mlabel(j) + '</span></div>';
+      }
+    }
+    return '<div class="ov-crumb">' + E(crumbs.join(' · ')) + '</div><div class="ov-ptitle">' + E(title) + '</div>' +
+      '<div class="ov-big">' + (n.p > 0 ? p.toFixed(1) + '%' : '—') + '<small>' + T('من الفترة السابقة', 'of previous period') + '</small></div><div class="ov-ticks">' + ticks + '</div>' +
+      '<div class="ov-kv"><div><b>' + short(n.v) + '</b><span>' + T('الفعلي', 'Actual') + '</span></div><div><b>' + short(n.p) + '</b><span>' + T('الفترة السابقة', 'Previous') + '</span></div>' +
+      '<div class="' + (gap >= 0 ? 'up' : 'dn') + '"><b>' + (gap >= 0 ? '+' : '') + short(gap) + '</b><span>' + T('الفرق', 'Gap') + '</span></div><div class="' + (gr == null ? '' : gr >= 0 ? 'up' : 'dn') + '"><b>' + (gr == null ? '—' : (gr >= 0 ? '+' : '') + gr.toFixed(1) + '%') + '</b><span>' + T('النمو', 'Growth') + '</span></div></div>' +
+      (bars ? '<div class="ov-mt">' + T('شهرًا بشهر — النقطة الذهبية = نفس الشهر قبل سنة', 'Month by month — gold mark = same month a year earlier') + '</div><div class="ov-months">' + bars + '</div>' : '') +
+      '<div class="ov-sum">' + summary(S) + '</div>';
+  }
+  function summary(S) {
+    var list = S.tab.list.filter(function (x) { return x.p > 0 || x.v > 0; });
+    var root = S.tab.root, d = root.v - root.p;
+    if (!list.length && !root.v) return T('لا توجد بيانات في الفترة المحددة.', 'No data in the selected period.');
+    var s = root.label + ': ' + (root.p > 0 ? (d >= 0 ? T('أعلى بنسبة ', 'up ') : T('أقل بنسبة ', 'down ')) + Math.abs(d / root.p * 100).toFixed(1) + '%' + T(' من الفترة السابقة. ', ' vs the previous period. ') : T('لا توجد فترة سابقة للمقارنة. ', 'no previous period to compare. '));
+    var ranked = list.filter(function (x) { return x.p > 0; }).sort(function (a, b) { return b.v / b.p - a.v / a.p; });
+    if (ranked.length > 1 && S.tab.list !== null && UI.tab !== 'profit') s += T('الأفضل نموًا: ', 'Best growth: ') + ranked[0].name + ' (' + (ranked[0].v / ranked[0].p * 100).toFixed(0) + '%)' + T('، والأضعف: ', ', weakest: ') + ranked[ranked.length - 1].name + ' (' + (ranked[ranked.length - 1].v / ranked[ranked.length - 1].p * 100).toFixed(0) + '%).';
+    return E(s);
+  }
+  var TABS_R = [['profit', 'الربح', 'Profit'], ['products', 'المنتجات', 'Products'], ['customers', 'العملاء', 'Customers'], ['suppliers', 'الموردون', 'Suppliers']];
+  var TABS_A = [['act', 'حركة النشاط', 'Activity'], ['products', 'المنتجات الأكثر مبيعًا', 'Top products'], ['expenses', 'المصروفات', 'Expenses']];
+  function headline() {
+    var root = DATA.tabs[UI.tab].root, d = root.v - root.p;
+    return root.p > 0 || root.v ? (d >= 0 ? T('أعلى من الفترة السابقة بـ ', 'Ahead of previous period by ') : T('أقل من الفترة السابقة بـ ', 'Behind previous period by ')) + short(Math.abs(d)) : T('لا توجد بيانات', 'No data');
+  }
+  function html() {
+    var S = sel(), tab = S.tab;
+    var col1 = tab.list.map(function (n, i) { return cardHtml(n, 'l1', i, 1, i === UI.a); }).join('') || '<div class="ov-empty">' + T('لا توجد بيانات في هذه الفترة', 'No data in this period') + '</div>';
+    var col2 = S.a ? S.a.kids.map(function (k, i) { return cardHtml(k, 'l2', i, 2, i === UI.b); }).join('') : '';
+    var md = getMode();
+    return '<div class="ov' + (md === 'app' ? ' app' : '') + '" id="ovRoot"><div class="ov-top"><div class="ov-brand"><b>' + E(coN()) + '</b><span>' + T('نظرة عامة', 'OVERVIEW') + '</span></div>' +
+      '<div class="ov-head"><small>' + E(DATA.R.f < '2005' ? T('كل الفترات', 'All time') : DATA.R.f + ' → ' + DATA.R.t) + '</small><h3>' + headline() + '</h3></div>' +
+      '<div class="ov-ctl"><input type="search" id="ovQ" placeholder="' + T('ابحث في الشجرة', 'Search the tree') + '" value="' + E(UI.q) + '"><button type="button" id="ovReplay">' + T('إعادة العرض', 'Replay') + '</button><button type="button" id="ovMode" title="' + T('تبديل الألوان', 'Switch colors') + '">' + (md === 'app' ? '🎬 ' + T('ألوان التقارير', 'Report colors') : '🎨 ' + T('ألوان البرنامج', 'App colors')) + '</button></div></div>' +
+      '<div class="ov-tabs">' + (KIND === 'activity' ? TABS_A : TABS_R).map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + T(t[1], t[2]) + '</button>'; }).join('') + '</div>' +
+      '<div class="ov-body"><svg class="ov-links" id="ovLinks"></svg><div class="ov-ring" id="ovRing">' + ringSvg(tab.root) + '<div class="ov-rl"><b>' + short(tab.root.v) + '</b><span>' + E(tab.root.label) + '</span></div></div>' +
+      '<div class="ov-c1" id="ovC1">' + col1 + '</div><div class="ov-c2" id="ovC2">' + col2 + '</div><aside class="ov-panel" id="ovPanel">' + panelHtml(S) + '</aside></div></div>';
+  }
+  function css() {
+    if (document.getElementById('rodoOverviewCss')) return;
+    var s = document.createElement('style'); s.id = 'rodoOverviewCss';
+    s.textContent = '@keyframes ovSeg{from{opacity:0}to{opacity:.92}}@keyframes ovIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
+      '.ov{background:radial-gradient(1200px 600px at 85% 0%,#0f4a43 0%,#0a2e2c 45%,#071f1f 100%);color:#e6fffa;border-radius:20px;padding:18px;position:relative;overflow:hidden;direction:rtl;font-family:inherit}' +
+      '.ov-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}' +
+      '.ov-brand{display:flex;flex-direction:column;border-inline-end:2px solid #e5b84a;padding-inline-end:12px;line-height:1.15}.ov-brand b{font-size:19px;letter-spacing:2px}.ov-brand span{font-size:11px;color:#e5b84a;letter-spacing:1px}' +
+      '.ov-head{flex:1;min-width:200px}.ov-head small{color:#8fc9c1;font-size:12px}.ov-head h3{margin:2px 0 0;font-size:22px;color:#fff;font-weight:800}' +
+      '.ov-ctl{display:flex;gap:8px;align-items:center}.ov-ctl input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;width:170px}.ov-ctl input::placeholder{color:#8fc9c1}' +
+      '.ov-ctl button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#e6fffa;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-size:13px}' +
+      '.ov-tabs{display:flex;justify-content:center;gap:4px;margin:6px auto 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px;width:max-content;max-width:100%;overflow:auto}' +
+      '.ov-tabs button{border:0;background:transparent;color:#cfeee9;padding:7px 18px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}.ov-tabs button.on{background:#e5b84a;color:#1b2a1f;font-weight:800}' +
+      '.ov-body{display:grid;grid-template-columns:270px minmax(160px,1fr) minmax(150px,.9fr) 310px;gap:26px;align-items:center;position:relative;min-height:380px}' +
+      '.ov-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}' +
+      '.ov-ring{position:relative;width:260px;height:260px;margin:auto;z-index:1}.ov-rl{position:absolute;inset:auto 0 -48px 0;text-align:center}.ov-rl b{display:block;font-size:19px;color:#fff}.ov-rl span{font-size:12px;color:#8fc9c1}' +
+      '.ov-c1,.ov-c2{display:flex;flex-direction:column;gap:10px;z-index:1}' +
+      '.ov-n{animation:ovIn .45s ease both;text-align:start;border:1px solid rgba(255,255,255,.13);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));color:#e6fffa;border-radius:12px;padding:9px 12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px;transition:.15s}' +
+      '.ov-n:hover{border-color:#5eead4}.ov-n.sel{border-color:#e5b84a;box-shadow:0 0 0 1px #e5b84a,0 0 18px rgba(229,184,74,.25);background:linear-gradient(180deg,rgba(229,184,74,.18),rgba(229,184,74,.06))}.ov-n.dim{opacity:.28}' +
+      '.ov-nm{font-size:12.5px;color:#cfeee9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ov-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.ov-row b{font-size:17px;color:#fff}.ov-row em{font-style:normal;font-size:11.5px;color:#8fc9c1}' +
+      '.ov-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.ov-bar i{display:block;height:100%;border-radius:4px}' +
+      '.ov-n.l2{padding:7px 10px}.ov-n.l2 .ov-row b{font-size:14px}.ov-empty{color:#8fc9c1;padding:20px;text-align:center}' +
+      '.ov-panel{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;z-index:1}' +
+      '.ov-crumb{font-size:11px;color:#8fc9c1}.ov-ptitle{font-size:18px;font-weight:800;color:#fff;margin:2px 0}.ov-big{font-size:36px;font-weight:800;color:#fff;display:flex;align-items:baseline;gap:8px}.ov-big small{font-size:12px;color:#8fc9c1;font-weight:400}' +
+      '.ov-ticks{display:flex;gap:2px;height:14px;margin:8px 0 12px}.ov-ticks i{flex:1;background:rgba(255,255,255,.14);border-radius:1px}.ov-ticks i.on{background:#2dd4bf}.ov-ticks i.gold{background:#e5b84a}' +
+      '.ov-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:12px}.ov-kv b{display:block;font-size:16px;color:#fff}.ov-kv span{font-size:11px;color:#8fc9c1}.ov-kv .up b{color:#5eead4}.ov-kv .dn b{color:#fb923c}' +
+      '.ov-mt{font-size:11px;color:#8fc9c1;margin-bottom:6px}.ov-months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:92px;align-items:end}.ov-mb{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}.ov-bw{position:relative;flex:1;width:100%;display:flex;align-items:flex-end}.ov-bw i{display:block;width:100%;border-radius:3px 3px 0 0;transition:height .5s}.ov-bw u{position:absolute;left:-1px;right:-1px;height:2px;background:#e5b84a;z-index:2}.ov-mb span{font-size:10px;color:#8fc9c1}' +
+      '.ov-sum{margin-top:12px;font-size:12.5px;line-height:1.7;color:#cfeee9;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}' +
+      '.ov .sg{stroke:#2dd4bf}.ov .sb{stroke:#f97316}.ov .sg,.ov .sb{fill:none;opacity:.92;animation:ovSeg .6s ease both}' +
+      '.ov .gd{background:linear-gradient(90deg,#14b8a6,#5eead4)}.ov .bd{background:linear-gradient(90deg,#ea580c,#fb923c)}' +
+      '.ov .mg{background:linear-gradient(#5eead4,#0d9488)}.ov .mb2{background:linear-gradient(#fdba74,#ea580c)}' +
+      '.ov .core{stroke:#2dd4bf;stroke-opacity:.25}.ov .rt1{fill:#fff}.ov .rt2{fill:#9ccfc8}.ov .ml{stroke:#2dd4bf;stroke-opacity:.35}.ov .mc{fill:#5eead4;fill-opacity:.6}.ov .track{stroke:#fff;stroke-opacity:.05}' +
+      '.ov .lk{stroke:#5eead4;stroke-opacity:.35}.ov .lk.hot{stroke:#e5b84a;stroke-opacity:.95}' +
+      '.ov-ctl #ovMode{white-space:nowrap}' +
+      /* ---- "app colors" mode: follows the program's own light/dark palette ---- */
+      '.ov.app{background:var(--card);color:var(--text);border:1px solid var(--border)}' +
+      '.ov.app .ov-brand{border-color:var(--accent)}.ov.app .ov-brand b,.ov.app .ov-head h3,.ov.app .ov-ptitle,.ov.app .ov-big,.ov.app .ov-row b,.ov.app .ov-kv b,.ov.app .ov-rl b{color:var(--text)}' +
+      '.ov.app .ov-brand span{color:var(--accent)}.ov.app .ov-head small,.ov.app .ov-crumb,.ov.app .ov-big small,.ov.app .ov-kv span,.ov.app .ov-mt,.ov.app .ov-rl span,.ov.app .ov-row em,.ov.app .ov-empty,.ov.app .ov-mb span{color:var(--muted)}' +
+      '.ov.app .ov-nm,.ov.app .ov-sum{color:var(--text)}.ov.app .ov-sum{border-color:var(--border)}' +
+      '.ov.app .ov-ctl input{background:var(--input-bg);border-color:var(--border);color:var(--text)}.ov.app .ov-ctl input::placeholder{color:var(--muted)}' +
+      '.ov.app .ov-ctl button{background:var(--panel-bg);border-color:var(--border);color:var(--text)}' +
+      '.ov.app .ov-tabs{background:var(--panel-bg);border-color:var(--border)}.ov.app .ov-tabs button{color:var(--text)}.ov.app .ov-tabs button.on{background:var(--primary);color:#fff}' +
+      '.ov.app .ov-n{background:var(--panel-bg);border-color:var(--border);color:var(--text)}.ov.app .ov-n:hover{border-color:var(--primary)}' +
+      '.ov.app .ov-n.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--card)}' +
+      '.ov.app .ov-bar{background:var(--border)}.ov.app .gd{background:var(--primary)}.ov.app .bd{background:var(--warn)}.ov.app .mg{background:var(--primary)}.ov.app .mb2{background:var(--warn)}' +
+      '.ov.app .ov-panel{background:var(--panel-bg);border-color:var(--border)}.ov.app .ov-ticks i{background:var(--border)}.ov.app .ov-ticks i.on{background:var(--primary)}.ov.app .ov-ticks i.gold,.ov.app .ov-bw u{background:var(--accent)}' +
+      '.ov.app .ov-kv .up b{color:var(--success)}.ov.app .ov-kv .dn b{color:var(--warn)}' +
+      '.ov.app .sg{stroke:var(--primary)}.ov.app .sb{stroke:var(--warn)}.ov.app .rt1{fill:var(--text)}.ov.app .rt2{fill:var(--muted)}.ov.app .core{stroke:var(--primary)}.ov.app .ml{stroke:var(--primary)}.ov.app .mc{fill:var(--primary)}.ov.app .track{stroke:var(--text)}' +
+      '.ov.app .lk{stroke:var(--primary)}.ov.app .lk.hot{stroke:var(--accent)}' +
+      '.ov.app stop:first-child{stop-color:var(--panel-bg)}.ov.app stop:last-child{stop-color:var(--card)}' +
+      '@media(max-width:900px){.ov-body{grid-template-columns:1fr;gap:18px}.ov-links{display:none}.ov-ring{width:220px;height:220px;margin-bottom:46px}.ov-c2:empty{display:none}.ov-head h3{font-size:18px}.ov-ctl input{width:120px}}';
+    document.head.appendChild(s);
+  }
+  function links() {
+    var root = document.getElementById('ovRoot'); if (!root) return;
+    var svg = document.getElementById('ovLinks'); if (!svg) return;
+    if (getComputedStyle(svg).display === 'none') return;
+    var b = root.querySelector('.ov-body').getBoundingClientRect(), W = b.width, H = b.height;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var rg = document.getElementById('ovRing').getBoundingClientRect();
+    var rx = rg.left - b.left + 26, ry = rg.top - b.top + rg.height / 2;   /* RTL: cards are to the left of the ring */
+    var d = '';
+    function path(x1, y1, x2, y2, hot) {
+      var mx = (x1 + x2) / 2;
+      return '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C' + mx.toFixed(1) + ' ' + y1.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none" class="' + (hot ? 'lk hot' : 'lk') + '" stroke-width="' + (hot ? 2 : 1.2) + '"/>';
+    }
+    var cards1 = [].slice.call(root.querySelectorAll('#ovC1 .ov-n'));
+    cards1.forEach(function (c, i) { var r = c.getBoundingClientRect(); d += path(rx, ry, r.right - b.left, r.top - b.top + r.height / 2, i === UI.a); });
+    var sel1 = cards1[UI.a];
+    if (sel1) {
+      var r1 = sel1.getBoundingClientRect();
+      [].slice.call(root.querySelectorAll('#ovC2 .ov-n')).forEach(function (c, i) { var r = c.getBoundingClientRect(); d += path(r1.left - b.left, r1.top - b.top + r1.height / 2, r.right - b.left, r.top - b.top + r.height / 2, i === UI.b); });
+    }
+    svg.innerHTML = d;
+  }
+  function draw() {
+    var host = document.getElementById(HOSTID); if (!host) return;
+    try { DATA = build(); } catch (e) { host.innerHTML = '<div class="alert warn">' + E(String(e && e.message || e)) + '</div>'; console.error('overview', e); return; }
+    var tab = DATA.tabs[UI.tab]; if (UI.a >= tab.list.length) UI.a = -1;
+    host.innerHTML = html();
+    wire(host); requestAnimationFrame(function () { links(); setTimeout(links, 400); });
+  }
+  function redrawParts() {
+    var S = sel();
+    document.getElementById('ovC1').innerHTML = S.tab.list.map(function (n, i) { return cardHtml(n, 'l1', i, 1, i === UI.a); }).join('') || '<div class="ov-empty">' + T('لا توجد بيانات في هذه الفترة', 'No data in this period') + '</div>';
+    document.getElementById('ovC2').innerHTML = S.a ? S.a.kids.map(function (k, i) { return cardHtml(k, 'l2', i, 2, i === UI.b); }).join('') : '';
+    document.getElementById('ovPanel').innerHTML = panelHtml(S);
+    requestAnimationFrame(links);
+  }
+  function wire(host) {
+    host.onclick = function (e) {
+      var t = e.target.closest('[data-tab]'); if (t) { UI.tab = t.dataset.tab; UI.a = -1; UI.b = -1; return draw(); }
+      var n = e.target.closest('.ov-n');
+      if (n) { var i = +n.dataset.i; if (n.dataset.l === '1') { UI.a = UI.a === i ? -1 : i; UI.b = -1; } else UI.b = UI.b === i ? -1 : i; return redrawParts(); }
+      if (e.target.closest('#ovMode')) { setMode(getMode() === 'app' ? 'classic' : 'app'); return draw(); }
+      if (e.target.closest('#ovReplay')) { UI.a = -1; UI.b = -1; draw(); }
+    };
+    var q = document.getElementById('ovQ');
+    if (q) q.oninput = function () { UI.q = q.value.trim(); var pos = q.selectionStart; redrawParts(); };
+  }
+
+  window.rodoOverviewHtml = function (kind) { useKind(kind); css(); return '<div id="' + HOSTID + '"></div>'; };
+  window.rodoOverviewAfter = function (kind) { useKind(kind); css(); draw(); };
+  window.addEventListener('resize', function () { try { links(); } catch (e) {} });
 })();
 
 </script>
