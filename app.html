@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"2.8.9","build":2701010152,"native":1,"date":"2027-01-01T01:52:19Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"2.8.9","build":2701011235,"native":1,"date":"2027-01-01T12:35:16Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -140,8 +140,9 @@ window.RODO_APP={"version":"2.8.9","build":2701010152,"native":1,"date":"2027-01
   function uploadNow() {
     if (running || !driveReady() || !navigator.onLine) return;
     running = true;
+    var guard = setTimeout(function () { running = false; }, 200000);   /* never stay "running" forever */
     Promise.resolve().then(function () { return window.__rodoDrive.upload(false); })
-      .catch(function () {}).then(function () { running = false; });
+      .catch(function () {}).then(function () { clearTimeout(guard); running = false; });
   }
   function schedule() {
     if (running || !driveReady()) return;
@@ -3233,19 +3234,18 @@ var ITEMS=[
  {k:'theme',i:'🌙',ar:'الوضع الليلي/النهاري',en:'Dark / light toggle',m:function(e){return e.id==='themeBtn'}},
  {k:'tabs',i:'🗂️',ar:'شريط التبويبات',en:'Tab strip',m:function(e){return e.id==='rodoPaneTabs'}},
  {k:'ws',i:'📊',ar:'زر التبويبات',en:'Tabs button',m:function(e){return e.id==='rodoWSBtn'}},
- {k:'refresh',i:'↻',ar:'زر التحديث',en:'Refresh button',m:function(e){return e.id==='rodoGlobalRefresh'}},
- {k:'lock',i:'🔒',ar:'زر القفل',en:'Lock button',m:function(e){return e.id==='rodoLockBtn'}}
+ {k:'refresh',i:'↻',ar:'زر التحديث',en:'Refresh button',m:function(e){return e.id==='rodoGlobalRefresh'}}
 ];
 var KEYS=ITEMS.map(function(x){return x.k}),BY={};ITEMS.forEach(function(x){BY[x.k]=x});
 function conf(){var c;try{c=JSON.parse(localStorage.getItem(K))||{}}catch(e){c={}}
  var o=(c.o||[]).filter(function(k){return BY[k]});KEYS.forEach(function(k){if(o.indexOf(k)<0)o.push(k)});
- c.o=o;c.h=c.h||{};c.b=c.b||{};delete c.h.settings;if(!('refresh' in c.h))c.h.refresh=true;return c}
+ c.o=o;c.h=c.h||{};c.b=c.b||{};delete c.h.settings;delete c.h.lock;delete c.b.lock;if(!c.v3){c.v3=1;delete c.h.refresh;put(c)}return c}
 function put(c){try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}}
 var bar=null;
 function ensureBar(){if(bar&&bar.isConnected)return bar;bar=document.getElementById('rodoBottomBar');if(bar)return bar;
  bar=document.createElement('div');bar.id='rodoBottomBar';bar.className='topbar-right rodo-bottombar rodo-bb-empty';
  (document.querySelector('.main')||document.body).appendChild(bar);return bar}
-function find(k){if(k==='branch')return document.getElementById('rodoBranchBtn');if(k==='tabs'||k==='refresh'||k==='lock')return document.getElementById(k==='tabs'?'rodoPaneTabs':k==='refresh'?'rodoGlobalRefresh':'rodoLockBtn');var top=document.querySelector('.topbar-right'),b=ensureBar(),els=[];
+function find(k){if(k==='branch')return document.getElementById('rodoBranchBtn');if(k==='tabs'||k==='refresh')return document.getElementById(k==='tabs'?'rodoPaneTabs':'rodoGlobalRefresh');var top=document.querySelector('.topbar-right'),b=ensureBar(),els=[];
  if(top)els=els.concat([].slice.call(top.children));els=els.concat([].slice.call(b.children));
  for(var i=0;i<els.length;i++)if(BY[k].m(els[i]))return els[i];return null}
 function apply(){var top=document.querySelector('.topbar-right');if(!top)return;var b=ensureBar(),c=conf();
@@ -3272,7 +3272,7 @@ function panelHtml(){var c=conf(),t=c.o.filter(function(k){return !c.b[k]}),bt=c
 function onPanel(e){var el=e.target.closest('[data-act]');if(!el)return;if(e.type==='click'&&!/^(up|down|reset)$/.test(el.dataset.act))return;
  if(e.type==='change'&&!/^(show|pos)$/.test(el.dataset.act))return;
  var host=e.currentTarget,rw=el.closest('.rodo-tbr'),k=rw&&rw.dataset.k,c=conf(),a=el.dataset.act;
- if(a==='reset'){c={o:KEYS.slice(),h:{},b:{}}}
+ if(a==='reset'){c={o:KEYS.slice(),h:{},b:{},v3:1}}
  else if(a==='show'){if(el.checked)delete c.h[k];else if(k!=='settings')c.h[k]=1}
  else if(a==='pos'){if(el.value==='b')c.b[k]=1;else delete c.b[k]}
  else if(a==='up'||a==='down'){var inB=!!c.b[k],g=c.o.filter(function(x){return !!c.b[x]===inB}),i=g.indexOf(k),j=a==='up'?i-1:i+1;
@@ -10381,6 +10381,12 @@ else setTimeout(init, 60);
   /* network                                                          */
   /* ---------------------------------------------------------------- */
   var st = { busy: false, err: '', lastAt: 0, lastMsg: '', phase: '' };
+  /* watchdog: a request that never returns must not block every later sync */
+  (function () {
+    var b = false, at = 0;
+    Object.defineProperty(st, 'busy', { get: function () { return b; }, set: function (v) { b = !!v; at = v ? Date.now() : 0; }, enumerable: true });
+    setInterval(function () { if (b && Date.now() - at > 120000) { b = false; at = 0; st.err = ''; try { paintCard(); } catch (e) {} } }, 10000);
+  })();
 
   async function rpc(fn, body) {
     var c = cfg();
@@ -10806,7 +10812,7 @@ else setTimeout(init, 60);
       paintCard();
       return;
     }
-    if (st.busy) return;
+    if (st.busy) { if (manual) say(T('جارٍ مزامنة أخرى الآن، انتظر لحظات…', 'Another sync is running, wait a moment…'), ''); return; }
     st.busy = true; st.err = ''; st.phase = ''; paintCard();
     try {
       scan();
@@ -11479,7 +11485,7 @@ else setTimeout(init, 60);
     if (!active()) { say(T('أكمل إعداد المزامنة أولًا', 'Finish the sync setup first'), 'err'); return; }
     if (!navigator.onLine) { say(T('لا يوجد اتصال — حاول لاحقًا', 'Offline — try again later'), 'err'); return; }
     if (isReadOnly()) { say(T('وضع العرض فقط — لا يمكن رفع تعديلات من هذا الجهاز', 'View-only mode — this device cannot upload edits'), 'err'); return; }
-    if (st.busy) return;
+    if (st.busy) { say(T('جارٍ مزامنة أخرى الآن، انتظر لحظات…', 'Another sync is running, wait a moment…'), ''); return; }
     st.busy = true; st.err = ''; st.phase = T('جارٍ إرسال التحديثات…', 'Sending updates…'); paintCard();
     try {
       /* Sending is only safe after receiving: an un-pulled newer cloud row
@@ -11509,7 +11515,7 @@ else setTimeout(init, 60);
   window.rodoSyncPullOnly = async function () {
     if (!active()) { say(T('أكمل إعداد المزامنة أولًا', 'Finish the sync setup first'), 'err'); return; }
     if (!navigator.onLine) { say(T('لا يوجد اتصال — حاول لاحقًا', 'Offline — try again later'), 'err'); return; }
-    if (st.busy) return;
+    if (st.busy) { say(T('جارٍ مزامنة أخرى الآن، انتظر لحظات…', 'Another sync is running, wait a moment…'), ''); return; }
     st.busy = true; st.err = ''; st.phase = T('جارٍ استقبال التحديثات…', 'Receiving updates…'); paintCard();
     try {
       scan();
@@ -11533,7 +11539,7 @@ else setTimeout(init, 60);
   window.rodoSyncReceiveNow = async function () {
     if (!active()) { say(T('أكمل إعداد المزامنة أولًا', 'Finish the sync setup first'), 'err'); return; }
     if (!navigator.onLine) { say(T('لا يوجد اتصال — حاول لاحقًا', 'Offline — try again later'), 'err'); return; }
-    if (st.busy) return;
+    if (st.busy) { say(T('جارٍ مزامنة أخرى الآن، انتظر لحظات…', 'Another sync is running, wait a moment…'), ''); return; }
     st.busy = true; st.err = ''; st.phase = T('جارٍ استقبال التحديثات…', 'Receiving updates…'); paintCard();
     try {
       /* Queue this device's last edits BEFORE downloading, so a just-saved
@@ -29654,7 +29660,12 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
   async function drive(tk, url, init) {
     init = init || {};
     init.headers = Object.assign({ authorization: 'Bearer ' + tk }, init.headers || {});
-    var r = await fetch(url, init);
+    var ac = (typeof AbortController === 'function') ? new AbortController() : null, tm = null;
+    if (ac) { init.signal = ac.signal; tm = setTimeout(function () { try { ac.abort(); } catch (e) {} }, /upload/.test(url) ? 120000 : 45000); }
+    var r;
+    try { r = await fetch(url, init); }
+    catch (e) { throw new Error(T('انقطع الاتصال بـ Google Drive أو تأخر الرد', 'Connection to Google Drive failed or timed out')); }
+    finally { if (tm) clearTimeout(tm); }
     if (!r.ok) throw new Error('Google Drive ' + r.status);
     return r;
   }
@@ -29699,13 +29710,18 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
     }
   }
   var adoptKey = function () { return 'rodo_drv_adopt__' + slot(); };
+  var busyAt = 0;
+  function bkNote(manual, m, kind) { say(m); if (manual) { try { toast(m, kind || 'ok', 4500); } catch (e) {} } }
   async function upload(manual) {
-    if (busy || gateOpen() || !linked()) return;
-    if (!navigator.onLine) { if (manual) say(T('لا يوجد إنترنت', 'Offline')); return; }
+    if (busy && Date.now() - busyAt > 180000) busy = false;   /* stuck upload: release */
+    if (busy) { if (manual) bkNote(true, T('جارٍ رفع نسخة الآن، انتظر لحظات…', 'A backup is uploading, wait a moment…'), ''); return; }
+    if (gateOpen()) return;
+    if (!linked()) { if (manual) bkNote(true, T('Google Drive غير مرتبط — اربطه من الإعدادات ← النسخ الاحتياطي', 'Google Drive is not linked — link it in Settings ▸ Backup'), 'err'); return; }
+    if (!navigator.onLine) { if (manual) bkNote(true, T('لا يوجد إنترنت', 'Offline'), 'err'); return; }
     var st = saved(), data = JSON.parse(JSON.stringify(db)), d = diff(data, st && st.snap);
     if (recCount(data) === 0) { say(T('لا توجد بيانات على هذا الجهاز، لم يتم رفع نسخة فارغة. للحصول على بياناتك اضغط «استعادة».', 'This device has no data, so no empty backup was uploaded. Press Restore to get your data.')); return; }
-    if (st && !d.count) { if (manual) say(T('✔ لا توجد تغييرات جديدة، النسخة محدثة', '✔ Already up to date')); return; }
-    busy = true;
+    if (st && !d.count) { if (manual) bkNote(true, T('✔ لا توجد تغييرات جديدة، النسخة محدثة', '✔ Already up to date')); return; }
+    busy = true; busyAt = Date.now();
     var key = stateKey();
     try {
       say(T('جارٍ الرفع…', 'Uploading…'));
@@ -29752,9 +29768,9 @@ decrypt:function(b){try{return A.decrypt(String(b))||""}catch(e){return ""}}};
       }
       db.settings.bkLastAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
       save();
-      say((full ? T('✔ تم رفع النسخة الكاملة — ', '✔ Full backup uploaded — ') : T('✔ تم رفع التحديثات — ', '✔ Changes uploaded — ')) + now);
+      bkNote(manual, (full ? T('✔ تم رفع النسخة الكاملة — ', '✔ Full backup uploaded — ') : T('✔ تم رفع التحديثات — ', '✔ Changes uploaded — ')) + now);
     } catch (e) {
-      say(T('تعذر الرفع، البيانات محفوظة على الجهاز. ', 'Upload failed, data is safe on this device. ') + e.message);
+      bkNote(manual, T('تعذر الرفع، البيانات محفوظة على الجهاز. ', 'Upload failed, data is safe on this device. ') + ((e && e.message) || e), 'err');
     } finally { busy = false; }
   }
   async function download(tk, id) { return (await drive(tk, API + '/' + encodeURIComponent(id) + '?alt=media')).json(); }
@@ -33125,7 +33141,9 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
       k = k || await auth();
       init = init || {}; init.headers = Object.assign({ authorization: 'Bearer ' + k.token }, init.headers || {});
       var r;
-      try { r = await fetch(url, init); } catch (e) { throw new Error(T('تعذر الاتصال بـ Google Drive', 'Cannot reach Google Drive')); }
+      var ac = (typeof AbortController === 'function') ? new AbortController() : null, tm = null;
+      if (ac) { init.signal = ac.signal; tm = setTimeout(function () { try { ac.abort(); } catch (e) {} }, /upload/.test(url) ? 90000 : 40000); }
+      try { r = await fetch(url, init); } catch (e) { throw new Error(T('تعذر الاتصال بـ Google Drive أو تأخر الرد', 'Cannot reach Google Drive or it timed out')); } finally { if (tm) clearTimeout(tm); }
       if (r.status === 401 || r.status === 403) throw new Error('NOTLINKED');
       if (!r.ok) throw new Error('Drive ' + r.status);
       return r;
