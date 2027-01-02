@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script id="rodo-mod-app">
-window.RODO_APP={"version":"2.9.3","build":2701021103,"native":1,"date":"2027-01-02T11:03:10Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
+window.RODO_APP={"version":"2.9.5","build":2701021518,"native":1,"date":"2027-01-02T15:18:12Z","updateUrl":"https://rodoacc2030-source.github.io/rodo-updates/"};
 </script>
 <script id="rodo-mod-otaboot">
 /* rodo-ota-boot.js — FIRST script in <head>. If a newer, verified copy of the program was downloaded earlier
@@ -822,7 +822,7 @@ for(var o in m){try{var n=m[o];if(localStorage.getItem(n)===null&&localStorage.g
   }
 
   window.rodoGuard = {
-    version: '2.9.3',
+    version: '2.9.5',
     isRecovery: function () { return !!rec; },
     raw: function () { return rec && rec.raw; },
     download: downloadCorrupt,
@@ -1425,7 +1425,7 @@ body{background:var(--bg)}
    KHUDRA — Accounting theme (day / night), typography, icons
    ===================================================================== */
 :root{
-  --font:'Tajawal','Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;
+  --font:RodoDigits,'Tajawal','Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;
   --primary:#1f4e8c; --primary-d:#173a69; --primary-l:#3d73b5;
   --accent:#0f7a8a; --success:#177a4a; --danger:#b42318; --warn:#b7791f; --purple:#5b4b9a;
   --green:#177a4a; --green-d:#116039;
@@ -3123,7 +3123,7 @@ window.rodoSync={now:function(){return sync('manual')},open:dialog,status:functi
 <script id="rodo-v2-ui">
 /* ===== Rodo settings hub (tiles that open each section) + About ===== */
 (function(){'use strict';
-var VER='2.9.3',BUILD='2027-01-01',OK='rodo_hub_open';window.RODO_VER=VER;
+var VER='2.9.5',BUILD='2027-01-02',OK='rodo_hub_open';window.RODO_VER=VER;
 function relDate(){try{var d=window.RODO_APP&&RODO_APP.date;if(d){return new Date(d).toLocaleString(localStorage.getItem('rodo_lang')==='en'?'en-GB':'ar-EG',{dateStyle:'medium',timeStyle:'short'})}}catch(e){}return BUILD}
 var isEn=function(){return localStorage.getItem('rodo_lang')==='en'},T=function(a,e){return isEn()?e:a};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -5270,6 +5270,7 @@ if(!document.getElementById('naStyles')){
   + '.na-cart input.qty{width:64px;padding:5px;text-align:center}'
   + '.na-total{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-top:1px dashed var(--border)}'
   + '.na-total.big{font-size:17px;font-weight:900;border-top:2px solid var(--border);padding-top:9px;margin-top:4px}'
+  + '.na-bom-new{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}.na-bom-new input{flex:1 1 90px;min-width:0}.na-bom-wrap{margin-bottom:4px}'
   + '.na-bom-row{display:grid;grid-template-columns:1fr 110px 38px;gap:8px;margin-bottom:6px;align-items:center}'
   + '.na-bom-row select,.na-bom-row input{width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--input-bg,var(--card));color:var(--text)}'
   + '.na-reminder{position:fixed;z-index:9999;top:14px;left:50%;transform:translateX(-50%);max-width:720px;width:calc(100% - 28px);background:var(--card);border:2px solid var(--primary);border-radius:16px;box-shadow:0 16px 44px rgba(0,0,0,.22);padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}'
@@ -5586,7 +5587,8 @@ window.naBomForm = function(id){
   var html = '<div class="rv3-f">'
     + NA.fieldHtml({k:'name', ar:'اسم القائمة / المنتج التام', en:'BOM / finished product name', req:true, full:true}, b.name||'')
     + NA.fieldHtml({k:'code', ar:'كود القائمة', en:'BOM code', dir:'ltr', def:b.code||('BOM-'+pad((db.mfgBoms||[]).length+1,3))}, b.code||'')
-    + NA.fieldHtml({k:'productId', ar:'المنتج التام', en:'Finished product', t:'select', opts:(db.products||[]).map(function(p){ return [p.id, (p.code?p.code+' — ':'') + p.name]; }), req:true}, b.productId||'')
+    + NA.fieldHtml({k:'productId', ar:'المنتج التام', en:'Finished product', t:'select', opts:[['__new__', L('➕ منتج تام جديد (يُنشأ تلقائيًا باسم القائمة)','➕ New finished product (created from the BOM name)')]].concat((db.products||[]).map(function(p){ return [p.id, (p.code?p.code+' — ':'') + p.name]; })), req:true}, b.productId || '__new__')
+    + '<div id="naBomNewFin" class="na-bom-new" style="display:' + (b.productId ? 'none' : 'flex') + '"><input id="naBomFinUnit" placeholder="' + L('وحدة القياس (قطعة)','Unit (pcs)') + '"><input id="naBomFinSell" type="number" step="any" min="0" placeholder="' + L('سعر بيع المنتج التام (اختياري)','Selling price (optional)') + '"></div>'
     + NA.fieldHtml({k:'outputQty', ar:'الكمية المنتجة من القائمة', en:'Output quantity per BOM', t:'number', min:0.0001, def:1}, b.outputQty||1)
     + NA.fieldHtml({k:'labor', ar:'تكلفة العمل المباشر (لكل القائمة)', en:'Direct labour cost (per BOM)', t:'number', def:0}, b.labor||0)
     + NA.fieldHtml({k:'overhead', ar:'تكاليف صناعية غير مباشرة (لكل القائمة)', en:'Manufacturing overhead (per BOM)', t:'number', def:0}, b.overhead||0)
@@ -5602,10 +5604,15 @@ window.naBomForm = function(id){
     + '<button class="btn ghost" onclick="closeModal()">' + L('إلغاء','Cancel') + '</button>', true);
 };
 function bomRow(pid, qty){
-  return '<div class="na-bom-row"><select class="na-bomp">' + prodOpts(pid, true) + '</select>'
+  return '<div class="na-bom-wrap"><div class="na-bom-row"><select class="na-bomp" onchange="naBomPick(this)"><option value="">' + L('— اختر مكوّنًا —','— Choose component —') + '</option><option value="__new__">' + L('➕ مكوّن جديد…','➕ New component…') + '</option>' + prodOpts(pid, false) + '</select>'
     + '<input class="na-bomq" type="number" step="any" min="0" value="' + num(qty) + '" placeholder="' + L('الكمية','Qty') + '">'
-    + '<button type="button" class="btn red sm" onclick="this.parentNode.remove()">×</button></div>';
+    + '<button type="button" class="btn red sm" onclick="this.closest(\'.na-bom-wrap\').remove()">×</button></div>'
+    + '<div class="na-bom-new" style="display:none"><input class="na-bomn" placeholder="' + L('اسم المكوّن','Component name') + '"><input class="na-bomu" placeholder="' + L('الوحدة','Unit') + '"><input class="na-bomc" type="number" step="any" min="0" placeholder="' + L('التكلفة للوحدة','Unit cost') + '"></div></div>';
 }
+window.naBomPick = function(sel){
+  var w = sel.closest('.na-bom-wrap'), nb = w && w.querySelector('.na-bom-new');
+  if(nb){ nb.style.display = sel.value === '__new__' ? 'flex' : 'none'; if(sel.value === '__new__'){ var i = nb.querySelector('.na-bomn'); if(i) i.focus(); } }
+};
 window.naBomAddRow = function(){
   var box = document.getElementById('naBomRows');
   if(box) box.insertAdjacentHTML('beforeend', bomRow('', 1));
@@ -5618,25 +5625,58 @@ window.naBomSave = function(id){
   if(!name) return toast(L('أدخل اسم القائمة','Enter a BOM name'),'err');
   if(!productId) return toast(L('اختر المنتج التام','Choose the finished product'),'err');
   if(outputQty <= 0) return toast(L('الكمية يجب أن تكون أكبر من صفر','Quantity must be greater than zero'),'err');
-  var comps = [];
-  Array.prototype.slice.call(document.querySelectorAll('#naBomRows .na-bom-row')).forEach(function(row){
-    var pid = row.querySelector('.na-bomp').value;
-    var q = num(row.querySelector('.na-bomq').value);
-    if(pid && q > 0){
-      var ex = comps.filter(function(c){ return c.productId === pid; })[0];
-      if(ex) ex.qty += q; else comps.push({productId:pid, qty:q});
+  var comps = [], pending = [];   /* pending = components that must be created first */
+  var bad = false;
+  Array.prototype.slice.call(document.querySelectorAll('#naBomRows .na-bom-wrap')).forEach(function(w){
+    var pid = w.querySelector('.na-bomp').value;
+    var q = num(w.querySelector('.na-bomq').value);
+    if(!pid || q <= 0) return;
+    if(pid === '__new__'){
+      var nm = String(w.querySelector('.na-bomn').value||'').trim();
+      if(!nm){ bad = true; return; }
+      pending.push({name:nm, unit:String(w.querySelector('.na-bomu').value||'').trim(), cost:num(w.querySelector('.na-bomc').value), qty:q});
+      return;
     }
+    var ex = comps.filter(function(c){ return c.productId === pid; })[0];
+    if(ex) ex.qty += q; else comps.push({productId:pid, qty:q});
   });
-  if(!comps.length) return toast(L('أضف مكوّنًا واحدًا على الأقل','Add at least one component'),'err');
-  if(comps.some(function(c){ return c.productId === productId; })) return toast(L('لا يمكن أن يكون المنتج التام مكوّنًا لنفسه','The finished product cannot be one of its own components'),'err');
+  if(bad) return toast(L('اكتب اسم المكوّن الجديد','Enter the new component name'),'err');
+  if(!comps.length && !pending.length) return toast(L('أضف مكوّنًا واحدًا على الأقل','Add at least one component'),'err');
+  if(productId !== '__new__' && comps.some(function(c){ return c.productId === productId; })) return toast(L('لا يمكن أن يكون المنتج التام مكوّنًا لنفسه','The finished product cannot be one of its own components'),'err');
+  /* validation passed: create the missing products (matching by name if it already exists) */
+  var mk = function(nm, unit, cost, sell){
+    var key = String(nm).trim().toLowerCase();
+    var hit = (db.products||[]).filter(function(p){ return String(p.name||'').trim().toLowerCase() === key; })[0];
+    if(hit) return hit;
+    var code = (typeof nextProductCode === 'function') ? nextProductCode() : ('P-' + pad((db.products||[]).length + 1, 4));
+    var np = {id:NA.uid(), name:nm, code:code, barcode:'', category:'', unit:unit || L('قطعة','pcs'), costPrice:cost||0, salePrice:sell||0, qty:0, minQty:0, notes:L('أُنشئ من شاشة التصنيع','Created from Manufacturing'), active:true, createdAt:(typeof nowStr === 'function' ? nowStr() : new Date().toISOString())};
+    db.products.push(np); return np;
+  };
+  var created = 0, before = (db.products||[]).length;
+  pending.forEach(function(x){
+    var p = mk(x.name, x.unit, x.cost, 0);
+    if(productId !== '__new__' && p.id === productId){ return; }
+    var ex = comps.filter(function(c){ return c.productId === p.id; })[0];
+    if(ex) ex.qty += x.qty; else comps.push({productId:p.id, qty:x.qty});
+  });
+  if(productId === '__new__'){
+    var fp = mk(name, String((document.getElementById('naBomFinUnit')||{}).value||'').trim(), 0, num((document.getElementById('naBomFinSell')||{}).value));
+    productId = fp.id;
+    comps = comps.filter(function(c){ return c.productId !== productId; });
+    if(!comps.length){ db.products = db.products.slice(0, before); return toast(L('المنتج التام لا يمكن أن يكون مكوّنًا لنفسه','The finished product cannot be one of its own components'),'err'); }
+  }
+  created = (db.products||[]).length - before;
   var o = {
     name:name, code:String(g('code')||'').trim() || ('BOM-'+pad((db.mfgBoms||[]).length+1,3)),
     productId:productId, outputQty:outputQty, labor:num(g('labor')), overhead:num(g('overhead')),
     components:comps, notes:String(g('notes')||'').trim(), active:!!(document.getElementById('naf_active')||{}).checked
   };
+  /* keep the finished product's cost in step with the recipe when it has none yet */
+  try { var fin = prod(productId); if(fin && !num(fin.costPrice)) fin.costPrice = Math.round(bomCost(o).total / outputQty * 100) / 100; } catch(e){}
   if(id) Object.assign(bomById(id), o);
   else db.mfgBoms.push(Object.assign({id:NA.uid(), created:NA.now()}, o));
-  save(); closeModal(); render(); toast(L('تم حفظ قائمة المواد','Bill of materials saved'),'ok');
+  save(); closeModal(); render();
+  toast(L('تم حفظ قائمة المواد','Bill of materials saved') + (created ? ' — ' + L('وأُنشئ ','and created ') + created + L(' صنف جديد في المخزون',' new item(s) in stock') : ''),'ok');
 };
 window.naBomDelete = function(id){
   if((db.mfgOrders||[]).some(function(o){ return o.bomId === id; })) return toast(L('القائمة مستخدمة في أوامر إنتاج — احذف الأوامر أولًا','This BOM is used by production orders — delete them first'),'err',4200);
@@ -13584,7 +13624,7 @@ setTimeout(fixAppIcons, 2600);
     }
     out.__meta = {
       app: 'Rodo',
-      version: '2.9.3',
+      version: '2.9.5',
       at: new Date().toISOString(),
       device: (function () { try { return typeof deviceCode === 'function' ? deviceCode() : ''; } catch (e) { return ''; } })(),
       counts: {
@@ -14208,7 +14248,7 @@ setTimeout(fixAppIcons, 2600);
   function destMode() {
     try {
       var v = localStorage.getItem('rodo_bk_dest');
-      /* 2.9.3 — email option removed: the backup always goes to this device */
+      /* 2.9.4 — email option removed: the backup always goes to this device */
       /* 2.8.7 — “email only” is the friendly default: when the app already
          knows the account e-mail, backups are prepared to be sent there and
          the user can still switch to “on this device”. */
@@ -16916,19 +16956,25 @@ function bucketIndex(buckets, date){
 function reoRetAmt(r){ var v = Number(r && r.total); return isFinite(v) ? v : 0; }
 /* صافي الربح من دفتر الأستاذ نفسه (نفس مصدر تقرير الأرباح والخسائر) موزعًا على فترات */
 window.reoLedgerProfit = function(from, to, keyOf, size){
-  var out = []; for(var i=0;i<size;i++) out.push(0);
+  var out = [], lost = 0; for(var i=0;i<size;i++) out.push(0);
   if(typeof acJ !== 'function' || typeof acList !== 'function') return null;
   var types = {};
   acList().forEach(function(a){ if(!a.g) types[a.id] = a.t; });
   acJ().forEach(function(e){
     var d = String(e.date||'').slice(0,10);
     if(!d || d < from || d > to) return;
-    var k = keyOf(d); if(k == null || k < 0) return;
+    var k = keyOf(d);
+    var orphan = (k == null || k < 0);   /* dated outside the chart buckets (e.g. this month's depreciation) */
     e.lines.forEach(function(l){
       var t = types[l.a];
-      if(t === 'r' || t === 'x') out[k] += (Number(l.c)||0) - (Number(l.d)||0);
+      if(t === 'r' || t === 'x'){
+        var amt = (Number(l.c)||0) - (Number(l.d)||0);
+        if(orphan) lost += amt; else out[k] += amt;
+      }
     });
   });
+  /* never drop ledger movements: the total must equal the P&L for the same period */
+  if(lost && size > 0) out[size-1] += lost;
   return out;
 };
 function chartData(){
@@ -21969,7 +22015,7 @@ setTimeout(function(){
   setTimeout(function () { try { installCss(); buildDock(); } catch (e) {} }, 1800);
 
   window.rodoUI = {
-    version: '2.9.3',
+    version: '2.9.5',
     density: readDensity,
     setDensity: setDensity,
     focusSearch: focusSearch,
@@ -27983,7 +28029,7 @@ if(!document.getElementById('calStyles')){
     if (e.type === 'change' && !/^(show|pos|digits)$/.test(el.dataset.act)) return;
     var host = e.currentTarget, c = moreConf(), a = el.dataset.act;
     if (a === 'digits') {
-      try { localStorage.setItem('rodo_digit_style', el.value === 'ar' ? 'ar' : 'en'); } catch (err) {}
+      try { localStorage.setItem('rodo_digit_style', el.value === 'ar' ? 'ar' : 'en'); } catch (err) {} try { if (window.rodoDigitsApply) window.rodoDigitsApply(); } catch (err) {}
       try { if (window.rodoDigitsRefresh) window.rodoDigitsRefresh(); } catch (err) {}
       host.innerHTML = morePanelHtml();
       applyNumSamples(host);
@@ -28757,8 +28803,8 @@ if(!document.getElementById('calStyles')){
     var zoom = (c.size / 100).toFixed(2);
     var css = ''
       + ':root{--rodo-font-ar:' + arStack + ';--rodo-font-en:' + enStack + ';--rodo-zoom:' + zoom + '}'
-      + 'html[lang="en"] body,body.rodo-lang-en{font-family:var(--rodo-font-en),var(--rodo-font-ar),sans-serif!important}'
-      + 'body{font-family:var(--rodo-font-ar),var(--rodo-font-en),system-ui,sans-serif!important}'
+      + 'html[lang="en"] body,body.rodo-lang-en{font-family:RodoDigits,var(--rodo-font-en),var(--rodo-font-ar),sans-serif!important}'
+      + 'body{font-family:RodoDigits,var(--rodo-font-ar),var(--rodo-font-en),system-ui,sans-serif!important}'
       + 'input,select,textarea,button{font-family:inherit!important}'
       + 'body{zoom:var(--rodo-zoom,1)}'
       + 'body.rodo-zoom-off{zoom:1!important}'
@@ -35833,6 +35879,76 @@ window.RodoQR={svg:function(text,opt){opt=opt||{};var ecc=opt.ecc==null?QRCode.E
     window.addEventListener('beforeprint', restoreAll);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+
+</script>
+<script id="rodo-mod-digits">
+/* ==========================================================================
+   Rodo 2.9.5 — Latin digits everywhere (inputs, dates, numbers).
+   On phones whose language is Arabic, number/date inputs show Arabic-Indic
+   digits (٠١٢٣…). Three layers make them show 0123… instead:
+   1) inputs get lang="en-GB": the browser then renders digits and the
+      date layout (dd/mm/yyyy) in Latin form;
+   2) a tiny font that only covers the Arabic-Indic digits code points and
+      draws them as Latin digits (safety net for any place, any WebView);
+   3) typed Arabic digits in numeric fields are converted to Latin.
+   Turned off when Settings → Digits is set to Arabic.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__rodoDigits) return;
+  window.__rodoDigits = true;
+  var F400 = 'data:font/otf;base64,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', F700 = 'data:font/otf;base64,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';
+  var SEL = 'input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]';
+  var NUMSEL = 'input[type=number],input[inputmode=numeric],input[inputmode=decimal],input[type=tel]';
+  var MAP = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9', '٫': '.', '٬': ',' };
+  function latin() { try { return localStorage.getItem('rodo_digit_style') !== 'ar'; } catch (e) { return true; } }
+  function toLat(v) { return String(v).replace(/[٠-٩۰-۹٫٬]/g, function (c) { return MAP[c]; }); }
+
+  function face() {
+    var st = document.getElementById('rodoDigitsFace');
+    if (!latin()) { if (st) st.remove(); return; }
+    if (st) return;
+    st = document.createElement('style'); st.id = 'rodoDigitsFace';
+    var ur = 'unicode-range:U+0660-0669,U+06F0-06F9,U+066B,U+066C;';
+    st.textContent = "@font-face{font-family:'RodoDigits';src:url(" + F400 + ") format('opentype');font-weight:100 600;" + ur + "}"
+      + "@font-face{font-family:'RodoDigits';src:url(" + F700 + ") format('opentype');font-weight:601 900;" + ur + "}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function tag(el) {
+    if (latin()) {
+      if (el.getAttribute('lang') !== 'en-GB') { el.setAttribute('lang', 'en-GB'); el.setAttribute('data-rdl', '1'); }
+    } else if (el.getAttribute('data-rdl')) { el.removeAttribute('lang'); el.removeAttribute('data-rdl'); }
+  }
+  function sweep(root) {
+    try {
+      if (root.nodeType === 1 && root.matches && root.matches(SEL)) tag(root);
+      var l = root.querySelectorAll ? root.querySelectorAll(SEL) : [];
+      for (var i = 0; i < l.length; i++) tag(l[i]);
+    } catch (e) {}
+  }
+  var mo = new MutationObserver(function (recs) {
+    for (var i = 0; i < recs.length; i++) {
+      var r = recs[i];
+      if (r.type === 'attributes') { if (r.target.matches && r.target.matches(SEL)) tag(r.target); continue; }
+      for (var j = 0; j < r.addedNodes.length; j++) { var n = r.addedNodes[j]; if (n.nodeType === 1) sweep(n); }
+    }
+  });
+  function start() {
+    face(); sweep(document);
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
+  }
+  /* typed Arabic digits → Latin in numeric fields */
+  document.addEventListener('input', function (e) {
+    if (!latin()) return;
+    var t = e.target;
+    if (!t || !t.matches || !t.matches('input[inputmode=numeric],input[inputmode=decimal],input[type=tel],input.num,input[data-num]')) return;
+    var v = t.value;
+    if (/[٠-٩۰-۹٫٬]/.test(v)) { var s = t.selectionStart; t.value = toLat(v); try { t.setSelectionRange(s, s); } catch (x) {} }
+  }, true);
+  window.rodoDigitsApply = function () { face(); sweep(document); };
+  window.addEventListener('storage', function (e) { if (e.key === 'rodo_digit_style') window.rodoDigitsApply(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
 </script>
